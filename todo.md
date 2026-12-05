@@ -6,13 +6,13 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 ---
 
 ## 0. Socle
-- [ ] Choisir stack + créer le projet
-- [ ] Schéma BDD : `users(id, nom, email, mot_de_passe_hash, role, langue, email_verifie)`
-- [ ] Schéma BDD : `tasks(id, titre, description, statut, priorite, echeance, proprietaire_id, deleted_at)`
-- [ ] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)`
-- [ ] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)`
-- [ ] Schéma BDD : `audit_log(id, user_id, action, cible, created_at)`
-- [ ] Jeu de données de test (1 admin, 2 membres, ~30 tâches)
+- [x] Choisir stack + créer le projet
+- [x] Schéma BDD : `users(id, nom, email, mdp, role)`
+- [x] Schéma BDD : `tasks(id, titre, description, statut, echeance, proprietaire_id)`
+- [x] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)`
+- [x] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)`
+- [x] Schéma BDD : `audit_log(id, user_id, action, cible, created_at)`
+- [x] Jeu de données de test (1 admin, 2 membres, ~30 tâches)
 - [ ] Secrets en variables d'environnement (jamais dans le code)
 
 ## 1. Authentification
