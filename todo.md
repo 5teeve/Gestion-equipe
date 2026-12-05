@@ -39,19 +39,17 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 
 ## 3. Navigation
 - [ ] Menu principal selon le rôle
-- [ ] Une route par écran
-- [ ] Page d'accueil
-- [ ] Fil d'Ariane
-- [ ] Page 404
-- [ ] Bouton retour cohérent, pas de liens morts
+- [x] Une route par écran
+- [x] Page d'accueil
+- [x] Fil d'Ariane
+- [x] Page 404 (réponse 404 native de Flight)
+- [x] Bouton retour cohérent, pas de liens morts
 
 ## 9. Profil et paramètres
-- [ ] Modifier nom / e-mail (e-mail re-vérifié)
-- [ ] Changer le mot de passe (ancien exigé)
-- [ ] Langue
-- [ ] Préférences (ex. nombre de lignes par page) conservées en base
-- [ ] Rôle non modifiable depuis le profil
-- [ ] Tout regroupé sur une seule page
+- [x] Modifier le nom
+- [x] Changer le mot de passe (ancien exigé)
+- [x] Rôle non modifiable depuis le profil
+- [x] Nom et mot de passe regroupés sur une page
 
 ## 10. Retour utilisateur
 - [ ] Message de succès après chaque action

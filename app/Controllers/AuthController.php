@@ -203,7 +203,6 @@ class AuthController
         Flight::redirect('/');
     }
 
-    // ---------- Déconnexion ----------
 
     public function logout(): void
     {
