@@ -1,4 +1,4 @@
-# AGENTS — Models (`App\Model`)
+# AGENTS — Models (`App\Models`)
 
 Read root [AGENTS.md](../../AGENTS.md) first. Security: [SECURITY.md](../../SECURITY.md).
 
@@ -32,6 +32,6 @@ Docs: https://docs.flightphp.com/awesome-plugins/active-record
 
 ## Do not
 
-- Create a parallel `app/Models` + Eloquent story.
+- Add Eloquent or a second model directory.
 - Use deprecated `PdoWrapper` as the documented connection type (use `SimplePdo`).
 - Interpolate user input into `where("id = {$id}")`.

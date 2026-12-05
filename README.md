@@ -84,18 +84,18 @@ project-root/
 ├── app/
 │   ├── config/           # bootstrap, routes, services + AGENTS.md
 │   ├── Utils/            # Config, Env, DatabaseFactory + AGENTS.md
-│   ├── Controller/       # App\Controller\* + AGENTS.md
+│   ├── Controllers/      # App\Controllers\* + AGENTS.md
 │   ├── Middleware/       # App\Middleware\* + AGENTS.md
-│   ├── Model/            # App\Model\* + AGENTS.md
+│   ├── Models/           # App\Models\* + AGENTS.md
 │   ├── commands/         # Runway CLI + AGENTS.md
-│   ├── views/            # Twig + AGENTS.md
+│   ├── views/            # Twig and PHP templates
 │   ├── cache/
 │   └── log/
 ├── migrations/           # SQL + AGENTS.md
 └── tests/                # PHPUnit + AGENTS.md
 ```
 
-Namespaces are **`App\…`** (PascalCase folders: `Controller`, not `controllers`). Framework code stays **`flight\…`**.
+Namespaces are **`App\…`** (PascalCase folders: `Controllers`, `Models`). Framework code stays **`flight\…`**.
 
 ---
 
@@ -104,14 +104,14 @@ Namespaces are **`App\…`** (PascalCase folders: `Controller`, not `controllers
 You do not need an AI tool. The loop is:
 
 1. **Route** — add a line in `app/config/routes.php`
-2. **Controller** — class under `app/Controller/` with constructor injection
-3. **View or JSON** — Twig under `app/views/`, or `$this->app->json(...)`
-4. **Database (optional)** — migration in `migrations/`, model under `app/Model/`, inject `SimplePdo`
+2. **Controller** — class under `app/Controllers/` with constructor injection
+3. **View or JSON** — templates under `app/views/`, or `$this->app->json(...)`
+4. **Database (optional)** — migration in `migrations/`, model under `app/Models/`, inject `SimplePdo`
 
 ### Minimal controller
 
 ```php
-namespace App\Controller;
+namespace App\Controllers;
 
 use flight\Engine;
 
@@ -144,7 +144,7 @@ Dice builds the controller and injects the **same** `Engine` instance used at bo
 
 Three layers:
 
-1. **`.env`** — secrets and deploy overrides (`DB_PASSWORD`, `APP_ENV`, Docker)
+1. **`.env`** — secrets and deploy overrides (`APP_SECRET`, `DB_PASSWORD`, `APP_ENV`, Docker)
 2. **`app/config/config.php`** — structured **literal** defaults (safe for `runway config:set`)
 3. **Bootstrap merge** — mapped env keys win when set (`App\Utils\Config::mergeEnv`)
 
@@ -155,6 +155,7 @@ Three layers:
 | Read file config | `php runway config:get` |
 
 Do **not** put `$_ENV[...]` expressions inside `config.php`. Runway rewrites that file as static PHP and would bake resolved values (including secrets) into the file.
+Set a non-empty `APP_SECRET` in `.env` or the process environment; the web entry point refuses to start without it.
 
 Full env→config map: **`AGENTS.md`**.
 
@@ -199,11 +200,11 @@ Docs teach the **framework**. The skeleton fixes an **application shape** so cop
 |-------|-----------------|------------------------|
 | Entry / demo style | `Flight::route(...)`, sometimes one-file | `public/index.php` → bootstrap → `routes.php` + controllers |
 | App handle | `Flight::…` static facade | Inject `flight\Engine $app` in controllers/middleware; bootstrap may still call `Flight::app()` |
-| Controllers | Various namespaces / ad hoc classes | `App\Controller\…` → `app/Controller/` |
+| Controllers | Various namespaces / ad hoc classes | `App\Controllers\…` → `app/Controllers/` |
 | Routing file | Inline in index or mixed | All HTTP routes in `app/config/routes.php` |
-| Views | Built-in PHP views, Latte examples, etc. | **Twig only** under `app/views/`; `$app->render('name', $data)` |
+| Views | Built-in PHP views, Latte examples, etc. | Twig by default; auth forms use PHP templates under `app/views/` |
 | Database helper | Older **PdoWrapper** examples still around | **`SimplePdo`** (PdoWrapper is deprecated as of core 3.18) |
-| Models | Raw SQL, or ActiveRecord in plugin docs | ActiveRecord under `App\Model\`; connection is SimplePdo |
+| Models | Raw SQL, or ActiveRecord in plugin docs | ActiveRecord under `App\Models\`; connection is SimplePdo |
 | Config | Arrays, env snippets, register() | Literal `config.php` + `.env` overlay; inject `App\Utils\Config` |
 | DI | Optional / several containers | Dice wired in `services.php` with **Engine substitutions** |
 | Testing | Construct controller with `new Engine()` + mocks | Same idea; see `tests/Unit/` and the [unit testing guide](https://docs.flightphp.com/en/v3/guides/unit-testing) |
@@ -211,7 +212,7 @@ Docs teach the **framework**. The skeleton fixes an **application shape** so cop
 **Reading docs without fighting the skeleton**
 
 1. Learn the API from docs (`request()`, `json()`, `route` patterns, middleware `before`, ActiveRecord methods, SimplePdo helpers).
-2. Place new code in this tree (`Controller`, `Middleware`, `Model`, `views`, `routes.php`, `services.php`).
+2. Place new code in this tree (`Controllers`, `Middleware`, `Models`, `views`, `routes.php`, `services.php`).
 3. Prefer constructor injection over new static `Flight::` calls inside app classes.
 4. If a doc example uses `Flight::db()` or `Flight::render()`, the equivalent here is usually injected `SimplePdo` / `$this->app->render()` (render is already mapped to Twig).
 
@@ -252,9 +253,9 @@ Hand-written and AI-generated code should look the same: one controller style, o
 ## First customization checklist
 
 1. Add a route in `app/config/routes.php`
-2. Add `app/Controller/YourController.php` (constructor injection)
+2. Add `app/Controllers/YourController.php` (constructor injection)
 3. Add a Twig template under `app/views/` **or** return JSON from the controller
-4. For DB: SQL file in `migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Model/`, inject `SimplePdo`
+4. For DB: SQL file in `migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Models/`, inject `SimplePdo`
 5. After code changes: add/update tests, then run `composer check` (PHPUnit + PHPStan level 8)
 
 ---
