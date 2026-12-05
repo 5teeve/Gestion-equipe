@@ -69,6 +69,25 @@ class User
         return $st->execute([':nom' => $nom, ':email' => $email, ':id' => $id]);
     }
 
+    public function updateName(int $id, string $nom): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET nom = :nom WHERE id = :id');
+        return $st->execute([':nom' => $nom, ':id' => $id]);
+    }
+
+    public function changePasswordForUser(int $id, string $ancien, string $nouveau): bool
+    {
+        $st = $this->db->prepare('SELECT mdp FROM users WHERE id = :id');
+        $st->execute([':id' => $id]);
+        $hash = $st->fetchColumn();
+        if (!is_string($hash) || !password_verify($ancien, $hash)) {
+            return false;
+        }
+
+        $st = $this->db->prepare('UPDATE users SET mdp = :mdp WHERE id = :id');
+        return $st->execute([':mdp' => password_hash($nouveau, PASSWORD_DEFAULT), ':id' => $id]);
+    }
+
     public function changePassword(string $email , string $ancien, string $nouveau): bool
     {
         $st = $this->db->prepare('SELECT mdp FROM users WHERE email = :email');

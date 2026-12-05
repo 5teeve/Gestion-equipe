@@ -9,12 +9,13 @@
  */
 
 use App\Controllers\AuthController;
+use App\Controllers\ProfileController;
+use App\Controllers\TeamHomeController;
+use App\Middleware\AuthMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
 $router->group('', function (Router $router) {
-    $router->get('/', [AuthController::class, 'showLogin']);
-
     $router->get('/login', [AuthController::class, 'showLogin']);
     $router->post('/login', [AuthController::class, 'login']);
 
@@ -24,5 +25,10 @@ $router->group('', function (Router $router) {
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
     $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
 
-    $router->post('/logout', [AuthController::class, 'logout']);
+    $router->group('', function (Router $router) {
+        $router->get('/', [TeamHomeController::class, 'index']);
+        $router->get('/profile', [ProfileController::class, 'show']);
+        $router->post('/profile', [ProfileController::class, 'update']);
+        $router->post('/logout', [AuthController::class, 'logout']);
+    }, [AuthMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
