@@ -9,6 +9,7 @@
  */
 
 use App\Controllers\AuthController;
+use App\Middleware\AuthMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
@@ -24,5 +25,7 @@ $router->group('', function (Router $router) {
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
     $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
 
-    $router->post('/logout', [AuthController::class, 'logout']);
+    $router->group('', function (Router $router) {
+        $router->post('/logout', [AuthController::class, 'logout']);
+    }, [AuthMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
