@@ -144,7 +144,7 @@ Dice builds the controller and injects the **same** `Engine` instance used at bo
 
 Three layers:
 
-1. **`.env`** — secrets and deploy overrides (`DB_PASSWORD`, `APP_ENV`, Docker)
+1. **`.env`** — secrets and deploy overrides (`APP_SECRET`, `DB_PASSWORD`, `APP_ENV`, Docker)
 2. **`app/config/config.php`** — structured **literal** defaults (safe for `runway config:set`)
 3. **Bootstrap merge** — mapped env keys win when set (`App\Utils\Config::mergeEnv`)
 
@@ -155,6 +155,7 @@ Three layers:
 | Read file config | `php runway config:get` |
 
 Do **not** put `$_ENV[...]` expressions inside `config.php`. Runway rewrites that file as static PHP and would bake resolved values (including secrets) into the file.
+Set a non-empty `APP_SECRET` in `.env` or the process environment; the web entry point refuses to start without it.
 
 Full env→config map: **`AGENTS.md`**.
 

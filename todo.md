@@ -6,9 +6,10 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 ---
 
 ## 0. Socle
-- [x] Choisir stack + créer le projet
-- [x] Schéma BDD : `users(id, nom, email, mdp, role)`
-- [x] Schéma BDD : `tasks(id, titre, description, statut, echeance, proprietaire_id)`
+- [x] Stack : Flight PHP + SQLite — installer Flight (composer), créer la structure (routes, contrôleurs, vues, modèles)
+- [x] Fichier SQLite + script de création des tables
+- [x] Schéma BDD : `users(id, nom, email, mot_de_passe_hash, role, langue, email_verifie)`
+- [x] Schéma BDD : `tasks(id, titre, description, statut, priorite, echeance, proprietaire_id, deleted_at)`
 - [x] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)`
 - [x] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)`
 - [x] Schéma BDD : `audit_log(id, user_id, action, cible, created_at)`
