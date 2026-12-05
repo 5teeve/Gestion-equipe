@@ -4,10 +4,19 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use Flight;
+use flight\Session;
 
 class AuthController
 {
     private const PASSWORD_MIN = 8;
+
+    /** @var Session */
+    private $session;
+
+    public function __construct(Session $session)
+    {
+        $this->session = $session;
+    }
 
     public function showRegister(): void
     {
@@ -67,16 +76,23 @@ class AuthController
 
         Flight::user()->create($nom, $email, $password);
 
-        $_SESSION['flash'] = ['type' => 'success', 'message' => 'Compte créé. Vous pouvez vous connecter.'];
+        $this->session->set('flash', [
+            'type' => 'success',
+            'message' => 'Compte créé. Vous pouvez vous connecter.',
+        ]);
         Flight::redirect('/login');
     }
 
 
     public function showLogin(): void
     {
+        $flash = $this->session->get('flash');
+        $this->session->delete('flash');
+
         Flight::render('auth/login.php', [
             'error' => null,
             'old' => [],
+            'flash' => is_array($flash) ? $flash : [],
             'csrf_token' => $this->csrfToken(),
         ]);
     }
@@ -111,12 +127,11 @@ class AuthController
         }
 
         // Contre la fixation de session.
-        session_regenerate_id(true);
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-
-        $_SESSION['user_id']       = (int) $user['id'];
-        $_SESSION['role']          = $user['role'];   // lu en base, jamais envoyé par le client
-        $_SESSION['last_activity'] = time();           // sert à l'expiration (middleware)
+        $this->session->regenerate(true);
+        $this->session->set('csrf_token', bin2hex(random_bytes(32)));
+        $this->session->set('user_id', (int) $user['id']);
+        $this->session->set('role', $user['role']);
+        $this->session->set('last_activity', time());
 
         Flight::redirect('/');
     }
@@ -135,31 +150,27 @@ class AuthController
             return;
         }
 
-        $_SESSION = [];
-
-        if (ini_get('session.use_cookies')) {
-            $p = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
-        }
-
-        session_destroy();
+        $this->session->clear()->regenerate(true);
         Flight::redirect('/login');
     }
 
     private function csrfToken(): string
     {
-        if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token)) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
         }
 
-        return $_SESSION['csrf_token'];
+        return $token;
     }
 
     private function hasValidCsrfToken($submittedToken): bool
     {
+        $storedToken = $this->session->get('csrf_token');
+
         return is_string($submittedToken)
-            && isset($_SESSION['csrf_token'])
-            && is_string($_SESSION['csrf_token'])
-            && hash_equals($_SESSION['csrf_token'], $submittedToken);
+            && is_string($storedToken)
+            && hash_equals($storedToken, $submittedToken);
     }
 }

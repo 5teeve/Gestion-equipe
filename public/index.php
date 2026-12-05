@@ -54,6 +54,10 @@ if (!is_string($dbPath) || trim($dbPath) === '') {
     throw new RuntimeException('DB_PATH must be set to a non-empty SQLite database path.');
 }
 
+if ($dbPath[0] !== $ds && preg_match('/^[A-Za-z]:[\\\\\/]/', $dbPath) !== 1) {
+    $dbPath = $projectRoot . $ds . $dbPath;
+}
+
 $pdo = new PDO('sqlite:' . $dbPath, null, null, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

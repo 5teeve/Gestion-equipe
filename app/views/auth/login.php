@@ -20,6 +20,10 @@ $escape = static function ($value): string {
         <p class="form-error" role="alert"><?= $escape($error) ?></p>
     <?php endif; ?>
 
+    <?php if (!empty($flash['message'])): ?>
+        <p class="form-success" role="status"><?= $escape($flash['message']) ?></p>
+    <?php endif; ?>
+
     <form method="post" action="<?= $escape($base_url) ?>login">
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
 
