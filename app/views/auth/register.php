@@ -17,10 +17,10 @@ $escape = static function ($value): string {
     <p class="auth-intro">Remplissez les champs pour vous inscrire.</p>
 
     <?php if (isset($errors['form'])): ?>
-        <p class="form-error" role="alert"><?= $escape($errors['form']) ?></p>
+        <p class="form-error" role="alert">⚠ <?= $escape($errors['form']) ?></p>
     <?php endif; ?>
 
-    <form method="post" action="<?= $escape($base_url) ?>register">
+    <form method="post" action="<?= $escape($base_url) ?>register" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
 
         <div class="form-field">
@@ -35,7 +35,7 @@ $escape = static function ($value): string {
                 required
             >
             <?php if (isset($errors['nom'])): ?>
-                <p class="field-error" role="alert"><?= $escape($errors['nom']) ?></p>
+                <p class="field-error" role="alert">⚠ <?= $escape($errors['nom']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -50,7 +50,7 @@ $escape = static function ($value): string {
                 required
             >
             <?php if (isset($errors['email'])): ?>
-                <p class="field-error" role="alert"><?= $escape($errors['email']) ?></p>
+                <p class="field-error" role="alert">⚠ <?= $escape($errors['email']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -80,7 +80,7 @@ $escape = static function ($value): string {
                 </button>
             </div>
             <?php if (isset($errors['password'])): ?>
-                <p class="field-error" role="alert"><?= $escape($errors['password']) ?></p>
+                <p class="field-error" role="alert">⚠ <?= $escape($errors['password']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -110,7 +110,7 @@ $escape = static function ($value): string {
                 </button>
             </div>
             <?php if (isset($errors['password_confirm'])): ?>
-                <p class="field-error" role="alert"><?= $escape($errors['password_confirm']) ?></p>
+                <p class="field-error" role="alert">⚠ <?= $escape($errors['password_confirm']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -123,5 +123,6 @@ $escape = static function ($value): string {
     </p>
 </main>
 <script src="<?= $escape($base_url) ?>js/password-toggle.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 </html>

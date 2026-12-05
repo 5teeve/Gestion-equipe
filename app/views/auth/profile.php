@@ -16,12 +16,18 @@ $escape = static function ($value): string {
     <nav aria-label="Navigation principale">
         <a href="<?= $escape($base_url) ?>">Accueil</a>
         <span aria-current="page"> / Mon profil</span>
-        <span> · <?= $escape($user['role']) ?></span>
+        <span> · <?= $user['role'] === 'admin' ? 'Administrateur' : 'Membre' ?></span>
     </nav>
     <h1>Mon profil</h1>
-    <?php if ($flash !== ''): ?><p class="form-success" role="status">✓ <?= $escape($flash) ?></p><?php endif; ?>
+    <?php if (!empty($flash['message'])): ?>
+        <div class="toast form-success" role="status" aria-live="polite" data-toast>
+            <span aria-hidden="true">✓</span>
+            <span><?= $escape($flash['message']) ?></span>
+            <button type="button" data-toast-dismiss aria-label="Fermer le message">×</button>
+        </div>
+    <?php endif; ?>
     <?php if (isset($errors['form'])): ?><p class="form-error" role="alert">⚠ <?= $escape($errors['form']) ?></p><?php endif; ?>
-    <form method="post" action="<?= $escape($base_url) ?>profile">
+    <form method="post" action="<?= $escape($base_url) ?>profile" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
         <div class="form-field">
             <label for="nom">Nom</label>
@@ -64,11 +70,12 @@ $escape = static function ($value): string {
         </div>
         <button type="submit">Enregistrer</button>
     </form>
-    <form method="post" action="<?= $escape($base_url) ?>logout">
+    <form method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
         <button type="submit">Se déconnecter</button>
     </form>
 </main>
 <script src="<?= $escape($base_url) ?>js/password-toggle.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 </html>

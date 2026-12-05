@@ -18,14 +18,18 @@ $escape = static function ($value): string {
         <h1>Mot de passe oublié ?</h1>
 
         <?php if (!empty($error)): ?>
-            <p class="form-error" role="alert"><?= $escape($error) ?></p>
+            <p class="form-error" role="alert">⚠ <?= $escape($error) ?></p>
         <?php endif; ?>
 
         <?php if (!empty($success)): ?>
-            <p class="form-success" role="status"><?= $escape($success) ?></p>
+            <div class="toast form-success" role="status" aria-live="polite" data-toast>
+                <span aria-hidden="true">✓</span>
+                <span><?= $escape($success) ?></span>
+                <button type="button" data-toast-dismiss aria-label="Fermer le message">×</button>
+            </div>
         <?php endif; ?>
 
-        <form method="post" action="<?= $escape($base_url) ?>forgot-password">
+        <form method="post" action="<?= $escape($base_url) ?>forgot-password" data-loading-form>
             <?php if (isset($csrf_token)): ?>
                 <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
             <?php endif; ?>
@@ -68,6 +72,7 @@ $escape = static function ($value): string {
         </p>
     </main>
     <script src="<?= $escape($base_url) ?>js/password-toggle.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+    <script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 
 </html>

@@ -199,6 +199,7 @@ class AuthController
         $this->session->set('user_id', (int) $user['id']);
         $this->session->set('role', $user['role']);
         $this->session->set('last_activity', time());
+        $this->session->set('flash', ['type' => 'success', 'message' => 'Connexion réussie.']);
 
         Flight::redirect('/');
     }
@@ -217,6 +218,7 @@ class AuthController
         }
 
         $this->session->clear()->regenerate(true);
+        $this->session->set('flash', ['type' => 'success', 'message' => 'Vous êtes déconnecté.']);
         Flight::redirect('/login');
     }
 

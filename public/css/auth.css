@@ -152,3 +152,55 @@ a {
     margin: 0.4rem 0 0;
     font-size: 0.9rem;
 }
+
+.toast {
+    position: fixed;
+    z-index: 10;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(420px, calc(100vw - 2rem));
+    padding: 0.75rem 1rem;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: #14532d;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+    transition: opacity 250ms ease, transform 250ms ease;
+}
+
+.toast-leaving {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+}
+
+.toast button {
+    width: auto;
+    padding: 0.25rem 0.5rem;
+    background: transparent;
+    color: inherit;
+}
+
+form[aria-busy="true"] button[type="submit"]::before {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.5rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: "";
+    vertical-align: -0.08em;
+    animation: submit-spin 700ms linear infinite;
+}
+
+@keyframes submit-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { transition: none; }
+    form[aria-busy="true"] button[type="submit"]::before { animation-duration: 1800ms; }
+}

@@ -18,12 +18,20 @@ $escape = static function ($value): string {
         <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </nav>
     <h1>Bonjour, <?= $escape($user['nom']) ?></h1>
+    <?php if (!empty($flash['message'])): ?>
+        <div class="toast form-success" role="status" aria-live="polite" data-toast>
+            <span aria-hidden="true">✓</span>
+            <span><?= $escape($flash['message']) ?></span>
+            <button type="button" data-toast-dismiss aria-label="Fermer le message">×</button>
+        </div>
+    <?php endif; ?>
     <p>Connecté en tant que <?= $user['role'] === 'admin' ? 'administrateur' : 'membre' ?>.</p>
     <p>La gestion des tâches sera disponible ici.</p>
-    <form method="post" action="<?= $escape($base_url) ?>logout">
+    <form method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
         <button type="submit">Se déconnecter</button>
     </form>
 </main>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 </html>
