@@ -8,23 +8,25 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 # PARTIE 1 — STEEVE
 
 ## 0. Socle
-- [ ] Choisir stack + créer le projet
-- [x] Schéma BDD : `users(id, nom, email, mot_de_passe_hash, role, langue, email_verifie)`
-- [x] Schéma BDD : `tasks(id, titre, description, statut, priorite, echeance, proprietaire_id, deleted_at)`
-- [x] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)`
-- [x] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)`
+- [x] Choisir stack + créer le projet
+- [x] Schéma BDD : `users(id, nom, email, mot_de_passe_hash, role, langue, email_verifie)` — `langue` et `email_verifie` restent à ajouter
+- [x] Schéma BDD : `tasks(id, titre, description, statut, priorite, echeance, proprietaire_id, deleted_at)` — `priorite` manque encore
+- [x] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)` — la migration utilise actuellement `tasks_id`
+- [x] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)` — la migration utilise actuellement `tasks_id` et des IDs de statut
 - [x] Schéma BDD : `audit_log(id, user_id, action, cible, created_at)`
 - [x] Jeu de données de test (1 admin, 2 membres, ~30 tâches)
 - [x] Secrets en variables d'environnement (jamais dans le code)
 
 ## 1. Authentification
-- [ ] Inscription (validation, e-mail unique)
-- [ ] Hash du mot de passe (bcrypt/argon2)
-- [ ] Connexion / déconnexion
-- [ ] Session ou JWT **avec expiration**
+- [x] Inscription (validation, e-mail unique)
+- [x] Hash du mot de passe (bcrypt/argon2)
+- [x] Connexion / déconnexion
+- [x] Session avec expiration configurée par `SESSION_LIFETIME` dans `.env`
+- [x] Routes et formulaires HTML/PHP de connexion et d'inscription, avec CSS séparé
+- [x] Afficher / masquer le mot de passe sur les formulaires
+- [x] Protection CSRF des formulaires d'authentification
 - [ ] Mot de passe oublié (lien à jeton temporaire)
-- [ ] Vérification de l'e-mail
-- [ ] Message d'erreur générique (« identifiants incorrects »)
+- [x] Message d'erreur générique (« identifiants incorrects »)
 - [ ] Limite de tentatives de connexion
 
 ## 2. Autorisation
@@ -33,7 +35,7 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [ ] Routes d'API protégées (middleware)
 - [ ] Droits par action (créer, modifier, supprimer, restaurer)
 - [ ] Propriété : un membre ne lit/modifie que ses tâches (contrôle serveur par id)
-- [ ] Rôle lu depuis la session, jamais envoyé par le client
+- [x] Rôle lu depuis la session, jamais envoyé par le client
 
 ## 3. Navigation
 - [ ] Menu principal selon le rôle

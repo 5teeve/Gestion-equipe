@@ -53,7 +53,6 @@ class User
     {
         $user = $this->findByEmailWithHash($email);
 
-        // Hash factice : le temps de réponse reste proche si l'e-mail n'existe pas.
         $hash = $user['mdp'] ?? '$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
 
         if (!password_verify($password, $hash) || $user === null) {
@@ -70,21 +69,20 @@ class User
         return $st->execute([':nom' => $nom, ':email' => $email, ':id' => $id]);
     }
 
-    /** Change le mot de passe : exige l'ancien. false si l'ancien est faux. */
-    public function changePassword(int $id, string $ancien, string $nouveau): bool
+    public function changePassword(string $email , string $ancien, string $nouveau): bool
     {
-        $st = $this->db->prepare('SELECT mdp FROM users WHERE id = :id');
-        $st->execute([':id' => $id]);
+        $st = $this->db->prepare('SELECT mdp FROM users WHERE email = :email');
+        $st->execute([':email' => $email]);
         $hash = $st->fetchColumn();
 
         if ($hash === false || !password_verify($ancien, $hash)) {
             return false;
         }
 
-        $up = $this->db->prepare('UPDATE users SET mdp = :mdp WHERE id = :id');
+        $up = $this->db->prepare('UPDATE users SET mdp = :mdp WHERE email = :email');
         return $up->execute([
             ':mdp' => password_hash($nouveau, PASSWORD_DEFAULT),
-            ':id'  => $id,
+            ':email'  => $email,
         ]);
     }
 

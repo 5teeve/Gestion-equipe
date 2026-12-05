@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\User;
 use Flight;
 use flight\Session;
 
@@ -13,9 +14,62 @@ class AuthController
     /** @var Session */
     private $session;
 
-    public function __construct(Session $session)
+    /** @var User */
+    private $user;
+
+    public function __construct(Session $session, User $user)
     {
         $this->session = $session;
+        $this->user = $user;
+    }
+
+    public function forgotPassword(): void
+    {
+        $data = Flight::request()->data;
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
+        $ancienne = (string) ($data->ancienne ?? '');
+        $nouvelle = (string) ($data->nouvelle ?? '');
+
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('auth/forgot-password.php', [
+                'error' => 'Votre session a expiré. Veuillez réessayer.',
+                'old' => ['email' => $email],
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
+
+        $user = $this->user->changePassword($email, $ancienne, $nouvelle);
+
+        if (!$user) {
+            Flight::response()->status(401);
+            Flight::render('auth/forgot-password.php', [
+                'error' => 'Identifiants incorrects.',
+                'old' => ['email' => $email],
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
+
+        $this->session->regenerate(true);
+        $this->session->set('csrf_token', bin2hex(random_bytes(32)));
+        $this->session->set('last_activity', time());
+        $this->session->set('flash', [
+            'type' => 'success',
+            'message' => 'Votre mot de passe a été changé avec succès.',
+        ]);
+
+        Flight::redirect('/login');
+    }
+
+    public function showForgotPassword(): void
+    {
+        Flight::render('auth/forgot-password.php', [
+            'errors' => [],
+            'old' => [],
+            'csrf_token' => $this->csrfToken(),
+        ]);
     }
 
     public function showRegister(): void
@@ -29,11 +83,11 @@ class AuthController
 
     public function register(): void
     {
-        $data     = Flight::request()->data;
-        $nom      = trim((string) ($data->nom ?? ''));
-        $email    = mb_strtolower(trim((string) ($data->email ?? '')));
+        $data = Flight::request()->data;
+        $nom = trim((string) ($data->nom ?? ''));
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
         $password = (string) ($data->password ?? '');
-        $confirm  = (string) ($data->password_confirm ?? '');
+        $confirm = (string) ($data->password_confirm ?? '');
 
         if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
             Flight::response()->status(403);
@@ -53,7 +107,7 @@ class AuthController
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Adresse e-mail invalide.';
-        } elseif (Flight::user()->emailExists($email)) {
+        } elseif ($this->user->emailExists($email)) {
             $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
@@ -65,16 +119,15 @@ class AuthController
 
         if ($errors) {
             Flight::response()->status(422);
-            // La saisie est conservée (sauf les mots de passe).
             Flight::render('auth/register.php', [
                 'errors' => $errors,
-                'old'    => ['nom' => $nom, 'email' => $email],
+                'old' => ['nom' => $nom, 'email' => $email],
                 'csrf_token' => $this->csrfToken(),
             ]);
             return;
         }
 
-        Flight::user()->create($nom, $email, $password);
+        $this->user->create($nom, $email, $password);
 
         $this->session->set('flash', [
             'type' => 'success',
@@ -99,8 +152,8 @@ class AuthController
 
     public function login(): void
     {
-        $data     = Flight::request()->data;
-        $email    = mb_strtolower(trim((string) ($data->email ?? '')));
+        $data = Flight::request()->data;
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
         $password = (string) ($data->password ?? '');
 
         if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
@@ -113,20 +166,18 @@ class AuthController
             return;
         }
 
-        $user = Flight::user()->authenticate($email, $password);
+        $user = $this->user->authenticate($email, $password);
 
         if ($user === null) {
-            // Message générique : on ne dit pas si l'e-mail existe.
             Flight::response()->status(401);
             Flight::render('auth/login.php', [
                 'error' => 'Identifiants incorrects.',
-                'old'   => ['email' => $email],
+                'old' => ['email' => $email],
                 'csrf_token' => $this->csrfToken(),
             ]);
             return;
         }
 
-        // Contre la fixation de session.
         $this->session->regenerate(true);
         $this->session->set('csrf_token', bin2hex(random_bytes(32)));
         $this->session->set('user_id', (int) $user['id']);

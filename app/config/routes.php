@@ -21,5 +21,8 @@ $router->group('', function (Router $router) {
     $router->get('/register', [AuthController::class, 'showRegister']);
     $router->post('/register', [AuthController::class, 'register']);
 
+    $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
+    $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
+
     $router->post('/logout', [AuthController::class, 'logout']);
 }, [SecurityHeadersMiddleware::class]);
