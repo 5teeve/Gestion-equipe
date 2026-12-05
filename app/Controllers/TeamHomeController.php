@@ -33,6 +33,6 @@ class TeamHomeController
             $token = bin2hex(random_bytes(32));
             $this->session->set('csrf_token', $token);
         }
-        $this->app->render('home', ['user' => $user, 'csrf_token' => $token]);
+        $this->app->render('home.php', ['user' => $user, 'csrf_token' => $token]);
     }
 }

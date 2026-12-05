@@ -36,12 +36,30 @@ $escape = static function ($value): string {
         <h2>Changer le mot de passe</h2>
         <div class="form-field">
             <label for="ancien_mot_de_passe">Mot de passe actuel</label>
-            <input id="ancien_mot_de_passe" name="ancien_mot_de_passe" type="password" autocomplete="current-password">
+            <div class="password-input">
+                <input id="ancien_mot_de_passe" name="ancien_mot_de_passe" type="password" autocomplete="current-password">
+                <button class="password-toggle" type="button" data-password-toggle="ancien_mot_de_passe" aria-label="Afficher le mot de passe" aria-pressed="false">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path class="eye-slash" d="M3 3l18 18"></path>
+                    </svg>
+                </button>
+            </div>
             <?php if (isset($errors['ancien_mot_de_passe'])): ?><p class="field-error" role="alert">⚠ <?= $escape($errors['ancien_mot_de_passe']) ?></p><?php endif; ?>
         </div>
         <div class="form-field">
             <label for="nouveau_mot_de_passe">Nouveau mot de passe</label>
-            <input id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" type="password" minlength="8" autocomplete="new-password">
+            <div class="password-input">
+                <input id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" type="password" minlength="8" autocomplete="new-password">
+                <button class="password-toggle" type="button" data-password-toggle="nouveau_mot_de_passe" aria-label="Afficher le mot de passe" aria-pressed="false">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path class="eye-slash" d="M3 3l18 18"></path>
+                    </svg>
+                </button>
+            </div>
             <?php if (isset($errors['nouveau_mot_de_passe'])): ?><p class="field-error" role="alert">⚠ <?= $escape($errors['nouveau_mot_de_passe']) ?></p><?php endif; ?>
         </div>
         <button type="submit">Enregistrer</button>
@@ -51,5 +69,6 @@ $escape = static function ($value): string {
         <button type="submit">Se déconnecter</button>
     </form>
 </main>
+<script src="<?= $escape($base_url) ?>js/password-toggle.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

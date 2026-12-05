@@ -47,10 +47,7 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 
 ## 9. Profil et paramètres
 - [x] Modifier le nom
-- [ ] Modifier l'e-mail (e-mail re-vérifié)
 - [x] Changer le mot de passe (ancien exigé)
-- [ ] Langue
-- [ ] Préférences (ex. nombre de lignes par page) conservées en base
 - [x] Rôle non modifiable depuis le profil
 - [x] Nom et mot de passe regroupés sur une page
 
