@@ -25,6 +25,8 @@ class BootstrapHardeningTest extends TestCase
         $this->assertNotFalse($index);
         $this->assertStringContainsString('Dotenv\\Dotenv::createImmutable($projectRoot)->safeLoad()', $index);
         $this->assertStringContainsString("trim(\$appSecret) === ''", $index);
+        $this->assertStringContainsString("\$_ENV['SESSION_LIFETIME'] ?? 0", $index);
+        $this->assertStringContainsString("'lifetime' => \$sessionLifetime", $index);
         $this->assertStringContainsString("'httponly' => true", $index);
         $this->assertStringContainsString("'samesite' => 'Lax'", $index);
         $this->assertStringContainsString("new PDO('sqlite:' . \$dbPath", $index);

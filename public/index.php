@@ -36,8 +36,13 @@ if (!is_string($appSecret) || trim($appSecret) === '') {
     throw new RuntimeException('APP_SECRET must be set to a non-empty value.');
 }
 
+$sessionLifetime = filter_var($_ENV['SESSION_LIFETIME'] ?? 0, FILTER_VALIDATE_INT);
+if ($sessionLifetime === false || $sessionLifetime < 0) {
+    throw new RuntimeException('SESSION_LIFETIME must be a non-negative integer.');
+}
+
 session_set_cookie_params([
-    'lifetime' => 0,
+    'lifetime' => $sessionLifetime,
     'path' => '/',
     'secure' => isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off',
     'httponly' => true,
