@@ -11,7 +11,11 @@ class AuthController
 
     public function showRegister(): void
     {
-        Flight::render('auth/register', ['errors' => [], 'old' => []]);
+        Flight::render('auth/register.php', [
+            'errors' => [],
+            'old' => [],
+            'csrf_token' => $this->csrfToken(),
+        ]);
     }
 
     public function register(): void
@@ -21,6 +25,16 @@ class AuthController
         $email    = mb_strtolower(trim((string) ($data->email ?? '')));
         $password = (string) ($data->password ?? '');
         $confirm  = (string) ($data->password_confirm ?? '');
+
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('auth/register.php', [
+                'errors' => ['form' => 'Votre session a expiré. Veuillez réessayer.'],
+                'old' => ['nom' => $nom, 'email' => $email],
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
 
         $errors = [];
 
@@ -43,9 +57,10 @@ class AuthController
         if ($errors) {
             Flight::response()->status(422);
             // La saisie est conservée (sauf les mots de passe).
-            Flight::render('auth/register', [
+            Flight::render('auth/register.php', [
                 'errors' => $errors,
                 'old'    => ['nom' => $nom, 'email' => $email],
+                'csrf_token' => $this->csrfToken(),
             ]);
             return;
         }
@@ -56,11 +71,14 @@ class AuthController
         Flight::redirect('/login');
     }
 
-    // ---------- Connexion ----------
 
     public function showLogin(): void
     {
-        Flight::render('auth/login', ['error' => null, 'old' => []]);
+        Flight::render('auth/login.php', [
+            'error' => null,
+            'old' => [],
+            'csrf_token' => $this->csrfToken(),
+        ]);
     }
 
     public function login(): void
@@ -69,20 +87,32 @@ class AuthController
         $email    = mb_strtolower(trim((string) ($data->email ?? '')));
         $password = (string) ($data->password ?? '');
 
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('auth/login.php', [
+                'error' => 'Votre session a expiré. Veuillez réessayer.',
+                'old' => ['email' => $email],
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
+
         $user = Flight::user()->authenticate($email, $password);
 
         if ($user === null) {
             // Message générique : on ne dit pas si l'e-mail existe.
             Flight::response()->status(401);
-            Flight::render('auth/login', [
+            Flight::render('auth/login.php', [
                 'error' => 'Identifiants incorrects.',
                 'old'   => ['email' => $email],
+                'csrf_token' => $this->csrfToken(),
             ]);
             return;
         }
 
         // Contre la fixation de session.
         session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
         $_SESSION['user_id']       = (int) $user['id'];
         $_SESSION['role']          = $user['role'];   // lu en base, jamais envoyé par le client
@@ -95,6 +125,16 @@ class AuthController
 
     public function logout(): void
     {
+        if (!$this->hasValidCsrfToken(Flight::request()->data->csrf_token ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('auth/login.php', [
+                'error' => 'Votre session a expiré. Veuillez réessayer.',
+                'old' => [],
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
+
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
@@ -104,5 +144,22 @@ class AuthController
 
         session_destroy();
         Flight::redirect('/login');
+    }
+
+    private function csrfToken(): string
+    {
+        if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    private function hasValidCsrfToken($submittedToken): bool
+    {
+        return is_string($submittedToken)
+            && isset($_SESSION['csrf_token'])
+            && is_string($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $submittedToken);
     }
 }

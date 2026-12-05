@@ -5,16 +5,17 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 
 ---
 
+# PARTIE 1 — STEEVE
+
 ## 0. Socle
-- [x] Stack : Flight PHP + SQLite — installer Flight (composer), créer la structure (routes, contrôleurs, vues, modèles)
-- [x] Fichier SQLite + script de création des tables
+- [ ] Choisir stack + créer le projet
 - [x] Schéma BDD : `users(id, nom, email, mot_de_passe_hash, role, langue, email_verifie)`
 - [x] Schéma BDD : `tasks(id, titre, description, statut, priorite, echeance, proprietaire_id, deleted_at)`
 - [x] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)`
 - [x] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)`
 - [x] Schéma BDD : `audit_log(id, user_id, action, cible, created_at)`
 - [x] Jeu de données de test (1 admin, 2 membres, ~30 tâches)
-- [ ] Secrets en variables d'environnement (jamais dans le code)
+- [x] Secrets en variables d'environnement (jamais dans le code)
 
 ## 1. Authentification
 - [ ] Inscription (validation, e-mail unique)
@@ -41,6 +42,30 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [ ] Fil d'Ariane
 - [ ] Page 404
 - [ ] Bouton retour cohérent, pas de liens morts
+
+## 9. Profil et paramètres
+- [ ] Modifier nom / e-mail (e-mail re-vérifié)
+- [ ] Changer le mot de passe (ancien exigé)
+- [ ] Langue
+- [ ] Préférences (ex. nombre de lignes par page) conservées en base
+- [ ] Rôle non modifiable depuis le profil
+- [ ] Tout regroupé sur une seule page
+
+## 10. Retour utilisateur
+- [ ] Message de succès après chaque action
+- [ ] Message d'erreur lisible (pas d'erreur technique brute)
+- [ ] Indicateur de chargement (avec fin / timeout)
+- [ ] État « liste vide »
+- [ ] Notifications (toast) qui restent assez longtemps
+- [ ] Ne pas signaler par la couleur seule (icône + texte)
+
+## Recette finale
+- [ ] Parcours admin complet (voir tout, corbeille, suppression définitive)
+- [ ] Appel direct d'une route d'API sans droit refusé
+
+---
+
+# PARTIE 2 — MIHAJA
 
 ## 4. Liste des tâches
 - [ ] Tableau (titre, statut, priorité, échéance, propriétaire)
@@ -92,27 +117,7 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [ ] Totaux identiques à ceux de la liste
 - [ ] Date de mise à jour affichée
 
-## 9. Profil et paramètres
-- [ ] Modifier nom / e-mail (e-mail re-vérifié)
-- [ ] Changer le mot de passe (ancien exigé)
-- [ ] Langue
-- [ ] Préférences (ex. nombre de lignes par page) conservées en base
-- [ ] Rôle non modifiable depuis le profil
-- [ ] Tout regroupé sur une seule page
-
-## 10. Retour utilisateur
-- [ ] Message de succès après chaque action
-- [ ] Message d'erreur lisible (pas d'erreur technique brute)
-- [ ] Indicateur de chargement (avec fin / timeout)
-- [ ] État « liste vide »
-- [ ] Notifications (toast) qui restent assez longtemps
-- [ ] Ne pas signaler par la couleur seule (icône + texte)
-
----
-
 ## Recette finale
 - [ ] Parcours membre complet (inscription → tâche → commentaire → suppression → restauration)
-- [ ] Parcours admin complet (voir tout, corbeille, suppression définitive)
 - [ ] Un membre ne peut pas ouvrir la tâche d'un autre via l'URL
-- [ ] Appel direct d'une route d'API sans droit refusé
 - [ ] Rafraîchissement de page : état conservé

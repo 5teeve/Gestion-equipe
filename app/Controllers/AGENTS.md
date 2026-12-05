@@ -1,4 +1,4 @@
-# AGENTS — Controllers (`App\Controller`)
+# AGENTS — Controllers (`App\Controllers`)
 
 Read root [AGENTS.md](../../AGENTS.md) first. Security: [SECURITY.md](../../SECURITY.md).
 
@@ -22,7 +22,7 @@ HTTP action classes. One public method per route action (or a small coherent set
 ## Pattern
 
 ```php
-namespace App\Controller;
+namespace App\Controllers;
 
 use flight\Engine;
 use App\Utils\Config;

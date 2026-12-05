@@ -61,6 +61,6 @@ $pdo = new PDO('sqlite:' . $dbPath, null, null, [
 ]);
 $pdo->exec('PRAGMA foreign_keys = ON');
 
-Flight::register('user', \App\Model\User::class, [$pdo]);
+Flight::register('user', \App\Models\User::class, [$pdo]);
 
 require $projectRoot . $ds . 'app' . $ds . 'config' . $ds . 'bootstrap.php';
