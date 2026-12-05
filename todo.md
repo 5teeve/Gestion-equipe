@@ -25,9 +25,9 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [x] Routes et formulaires HTML/PHP de connexion et d'inscription, avec CSS séparé
 - [x] Afficher / masquer le mot de passe sur les formulaires
 - [x] Protection CSRF des formulaires d'authentification
-- [ ] Mot de passe oublié (lien à jeton temporaire)
+- [x] Mot de passe oublié (lien à jeton temporaire)
 - [x] Message d'erreur générique (« identifiants incorrects »)
-- [ ] Limite de tentatives de connexion
+- [x] Limite de tentatives de connexion
 
 ## 2. Autorisation
 - [ ] Rôles `admin` / `membre`

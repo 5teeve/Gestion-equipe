@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Models\LoginAttempt;
 use App\Models\User;
 use Flight;
 use flight\Session;
@@ -14,13 +15,15 @@ class AuthController
     /** @var Session */
     private $session;
 
-    /** @var User */
     private $user;
 
-    public function __construct(Session $session, User $user)
+    private $loginAttempt;
+
+    public function __construct(Session $session, User $user, LoginAttempt $loginAttempt)
     {
         $this->session = $session;
         $this->user = $user;
+        $this->loginAttempt = $loginAttempt;
     }
 
     public function forgotPassword(): void
@@ -166,9 +169,21 @@ class AuthController
             return;
         }
 
+        $ip = (string) Flight::request()->ip;
+        if ($this->loginAttempt->isBlocked($email, $ip)) {
+            Flight::response()->status(429);
+            Flight::render('auth/login.php', [
+                'error' => 'Trop de tentatives de connexion. Réessayez dans 15 minutes.',
+                'old' => ['email' => $email],
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
+
         $user = $this->user->authenticate($email, $password);
 
         if ($user === null) {
+            $this->loginAttempt->recordFailure($email, $ip);
             Flight::response()->status(401);
             Flight::render('auth/login.php', [
                 'error' => 'Identifiants incorrects.',
@@ -178,6 +193,7 @@ class AuthController
             return;
         }
 
+        $this->loginAttempt->clear($email, $ip);
         $this->session->regenerate(true);
         $this->session->set('csrf_token', bin2hex(random_bytes(32)));
         $this->session->set('user_id', (int) $user['id']);
