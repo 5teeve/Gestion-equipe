@@ -5,7 +5,6 @@ namespace App\Utils;
 
 use PDO;
 
-/** Central server-side policy for task operations. */
 class TaskAuthorization
 {
     /** @var PDO */

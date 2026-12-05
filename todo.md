@@ -30,11 +30,11 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [x] Limite de tentatives de connexion
 
 ## 2. Autorisation
-- [ ] Rôles `admin` / `membre`
-- [ ] Pages protégées (redirection vers connexion)
-- [ ] Routes d'API protégées (middleware)
-- [ ] Droits par action (créer, modifier, supprimer, restaurer)
-- [ ] Propriété : un membre ne lit/modifie que ses tâches (contrôle serveur par id)
+- [x] Rôles `admin` / `membre`
+- [x] Pages protégées (redirection vers connexion)
+- [x] Routes d'API protégées (middleware)
+- [x] Droits par action (créer, modifier, supprimer, restaurer)
+- [x] Propriété : un membre ne lit/modifie que ses tâches (contrôle serveur par id)
 - [x] Rôle lu depuis la session, jamais envoyé par le client
 
 ## 3. Navigation
