@@ -1,13 +1,5 @@
 <?php
 
-/**
- * Application routes.
- *
- * @var \flight\net\Router $router
- * @var \flight\Engine<object> $app
- * @var \App\Utils\Config $config
- */
-
 use App\Controllers\AuthController;
 use App\Controllers\ProfileController;
 use App\Controllers\TeamHomeController;

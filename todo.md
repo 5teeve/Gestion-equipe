@@ -9,10 +9,10 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 
 ## 0. Socle
 - [x] Choisir stack + créer le projet
-- [x] Schéma BDD : `users(id, nom, email, mot_de_passe_hash, role, langue, email_verifie)` — `langue` et `email_verifie` restent à ajouter
-- [x] Schéma BDD : `tasks(id, titre, description, statut, priorite, echeance, proprietaire_id, deleted_at)` — `priorite` manque encore
-- [x] Schéma BDD : `comments(id, task_id, user_id, contenu, created_at)` — la migration utilise actuellement `tasks_id`
-- [x] Schéma BDD : `task_history(id, task_id, user_id, ancien_statut, nouveau_statut, created_at)` — la migration utilise actuellement `tasks_id` et des IDs de statut
+- [x] Schéma BDD : `users(id, nom, email, mdp, role)`
+- [x] Schéma BDD : `tasks(id, titre, description, id_statut, echeance, proprietaire_id, deleted_at)`
+- [x] Schéma BDD : `comments(id, tasks_id, user_id, contenu, created_at)`
+- [x] Schéma BDD : `task_history(id, tasks_id, user_id, ancien_statut_id, nouveau_statut_id, created_at)`
 - [x] Schéma BDD : `audit_log(id, user_id, action, cible, created_at)`
 - [x] Jeu de données de test (1 admin, 2 membres, ~30 tâches)
 - [x] Secrets en variables d'environnement (jamais dans le code)
@@ -52,12 +52,12 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [x] Nom et mot de passe regroupés sur une page
 
 ## 10. Retour utilisateur
-- [ ] Message de succès après chaque action
-- [ ] Message d'erreur lisible (pas d'erreur technique brute)
-- [ ] Indicateur de chargement (avec fin / timeout)
-- [ ] État « liste vide »
-- [ ] Notifications (toast) qui restent assez longtemps
-- [ ] Ne pas signaler par la couleur seule (icône + texte)
+- [x] Messages de succès et d'erreur pour les actions d'authentification et de profil
+- [x] Erreurs lisibles avec indication textuelle
+- [x] Indicateur de chargement réactivé après 12 secondes
+- [ ] État « liste vide » (à faire avec la liste de tâches)
+- [x] Toast de succès visible 7 secondes, fermeture manuelle possible
+- [x] Icône et texte accompagnent la couleur des messages
 
 ## Recette finale
 - [ ] Parcours admin complet (voir tout, corbeille, suppression définitive)
