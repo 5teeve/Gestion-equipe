@@ -1,0 +1,30 @@
+# Dependencies
+/vendor/
+
+# Local environment and generated configuration
+/.env
+/.env.*
+!/.env.example
+/app/config/config.php
+/.runway-config.json
+
+# Runtime data
+/app/cache/*
+!/app/cache/.gitkeep
+/app/log/*
+!/app/log/.gitkeep
+/database.sqlite
+/database.sqlite-*
+*.sqlite
+*.sqlite3
+
+# Test and analysis caches
+/.phpunit.cache/
+/.phpunit.result.cache
+/.phpstan/
+
+# IDE and operating system files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
