@@ -33,12 +33,6 @@ class TeamHomeController
             $token = bin2hex(random_bytes(32));
             $this->session->set('csrf_token', $token);
         }
-        $flash = $this->session->get('flash');
-        $this->session->delete('flash');
-        $this->app->render('home.php', [
-            'user' => $user,
-            'csrf_token' => $token,
-            'flash' => is_array($flash) ? $flash : [],
-        ]);
+        $this->app->render('home', ['user' => $user, 'csrf_token' => $token]);
     }
 }

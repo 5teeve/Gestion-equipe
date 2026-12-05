@@ -68,7 +68,7 @@ class ProfileController
             return;
         }
 
-        $this->session->set('flash', ['type' => 'success', 'message' => 'Profil mis à jour.']);
+        $this->session->set('flash', 'Profil mis à jour.');
         $this->app->redirect('/profile');
     }
 
@@ -86,7 +86,7 @@ class ProfileController
             'user' => $user,
             'errors' => $errors,
             'old' => $old,
-            'flash' => is_array($flash) ? $flash : [],
+            'flash' => is_string($flash) ? $flash : '',
             'csrf_token' => $this->csrfToken(),
         ]);
     }
