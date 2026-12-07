@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{{ task.titre }}{% endblock %}
+
+{% block body %}
+<a href="{{ base_url }}tasks{% if back_query %}?{{ back_query }}{% endif %}">← Retour à la liste</a>
+
+<h1>{{ task.titre }}</h1>
+<div class="card">
+    {% if task.description %}<p>{{ task.description }}</p>{% else %}<p class="muted">Aucune description</p>{% endif %}
+    <p><strong>Statut :</strong> {{ task.statut }}</p>
+    <p><strong>Priorité :</strong> {{ task.priority }}</p>
+    <p><strong>Échéance :</strong> {{ task.echeance|default('Non définie') }}</p>
+    <p><strong>Propriétaire :</strong> {{ task.proprietaire }}</p>
+</div>
+{% endblock %}
