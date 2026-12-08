@@ -1,0 +1,59 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\Customer;
+use App\Utils\RoleAuthorization;
+use flight\Engine;
+use flight\Session;
+
+class CustomerDetailController
+{
+    private Engine $app;
+    private Customer $customer;
+    private Session $session;
+    private RoleAuthorization $authorization;
+
+    public function __construct(Engine $app, Customer $customer, Session $session, RoleAuthorization $authorization)
+    {
+        $this->app = $app;
+        $this->customer = $customer;
+        $this->session = $session;
+        $this->authorization = $authorization;
+    }
+
+    public function show(int $id): void
+    {
+        $customer = $this->customer->findDetail($id);
+        if ($customer === null) {
+            $this->app->halt(404, 'Client introuvable.');
+            return;
+        }
+
+        $role = (string) $this->session->get('role');
+        $canViewAllOrders = $this->authorization->allows('order.view_all', $role);
+        $orders = $this->customer->ordersForCustomer(
+            $id,
+            $canViewAllOrders ? null : (int) $this->session->get('user_id')
+        );
+        $returnTo = (string) ($this->app->request()->query->return ?? '/customers');
+        if (!$this->isLocalCustomerListUrl($returnTo)) {
+            $returnTo = '/customers';
+        }
+
+        $this->app->render('customers/show.php', [
+            'customer' => $customer,
+            'orders' => $orders,
+            'can_view_orders' => $this->authorization->allows('order.view_all', $role)
+                || $this->authorization->allows('order.view_own', $role),
+            'return_to' => $returnTo,
+        ]);
+    }
+
+    private function isLocalCustomerListUrl(string $url): bool
+    {
+        return strpos($url, '/customers') === 0 && strpos($url, '//') !== 0
+            && strpos($url, "\r") === false && strpos($url, "\n") === false;
+    }
+}

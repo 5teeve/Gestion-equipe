@@ -36,6 +36,21 @@ class ResourceAuthorizationMiddleware
         $method = strtoupper((string) $request->method);
         $role = (string) $this->session->get('role');
         $userId = (int) $this->session->get('user_id');
+
+        if ($method === 'GET' && preg_match('#^/customers/(\d+)$#', $resourcePath, $customerMatch) === 1
+            && !$this->customerExists((int) $customerMatch[1])) {
+            $this->app->response()->status(404);
+            $this->app->response()->write('Client introuvable.');
+            return false;
+        }
+
+        if ($method === 'GET' && preg_match('#^/orders/(\d+)$#', $resourcePath, $orderMatch) === 1
+            && !$this->orderExists((int) $orderMatch[1])) {
+            $this->app->response()->status(404);
+            $this->app->response()->write('Commande introuvable.');
+            return false;
+        }
+
         $allowed = $this->permissionFor($method, rtrim($resourcePath, '/') ?: '/', $role, $userId);
 
         if ($allowed !== false) {
@@ -50,6 +65,20 @@ class ResourceAuthorizationMiddleware
             $this->app->response()->write('Accès interdit.');
         }
         return false;
+    }
+
+    private function orderExists(int $orderId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id AND deleted_at IS NULL');
+        $statement->execute([':id' => $orderId]);
+        return $statement->fetchColumn() !== false;
+    }
+
+    private function customerExists(int $customerId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM customers WHERE id = :id');
+        $statement->execute([':id' => $customerId]);
+        return $statement->fetchColumn() !== false;
     }
 
     private function permissionFor(string $method, string $path, string $role, int $userId): ?bool

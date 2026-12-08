@@ -74,6 +74,14 @@ $last = min($page * $per_page, $total);
         </form>
 
         <div class="table-wrap">
+            <?php $returnToList = '/customers?' . http_build_query([
+                'q' => $search,
+                'status' => $status,
+                'sort' => $sort,
+                'dir' => $direction,
+                'page' => $page,
+                'per_page' => $per_page,
+            ]); ?>
             <table>
                 <thead><tr>
                     <?php foreach (['nom' => 'Nom', 'telephone' => 'Téléphone', 'email' => 'E-mail', 'adresse' => 'Adresse'] as $key => $label):
@@ -93,7 +101,7 @@ $last = min($page * $per_page, $total);
                     </td></tr>
                 <?php else: foreach ($customers as $customer): ?>
                     <tr>
-                        <td class="customer-name"><?= $escape($customer['nom']) ?></td>
+                        <td class="customer-name"><a href="<?= $escape($base_url) ?>customers/<?= (int) $customer['id'] ?>?return=<?= rawurlencode($returnToList) ?>"><?= $escape($customer['nom']) ?></a></td>
                         <td><?= $escape($customer['telephone'] ?: '—') ?></td>
                         <td><?= $escape($customer['email'] ?: '—') ?></td>
                         <td><?= $escape($customer['adresse'] ?: '—') ?></td>

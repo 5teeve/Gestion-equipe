@@ -111,6 +111,7 @@ $last = min($page * $per_page, $total);
         </form>
 
         <div class="table-wrap">
+            <?php $returnToList = '/orders?' . http_build_query($query + ['sort' => $sort, 'dir' => $direction, 'page' => $page]); ?>
             <table>
                 <thead><tr>
                     <?php foreach (['id' => 'N°', 'client' => 'Client', 'date' => 'Date', 'total' => 'Total', 'statut' => 'Statut'] as $key => $label):
@@ -130,7 +131,7 @@ $last = min($page * $per_page, $total);
                     </td></tr>
                 <?php else: foreach ($orders as $order): $timestamp = strtotime((string) $order['date_commande']); ?>
                     <tr>
-                        <td class="customer-name">#<?= (int) $order['id'] ?></td>
+                        <td class="customer-name"><a href="<?= $escape($base_url) ?>orders/<?= (int) $order['id'] ?>?return=<?= rawurlencode($returnToList) ?>">#<?= (int) $order['id'] ?></a></td>
                         <td><?= $escape($order['client']) ?></td>
                         <td><?= $timestamp === false ? '—' : $escape(date('d/m/Y H:i', $timestamp)) ?></td>
                         <td><?= number_format((float) $order['total'], 0, ',', ' ') ?> Ar</td>
