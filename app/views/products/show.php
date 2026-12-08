@@ -3,6 +3,8 @@
 /** @var array<string, mixed> $product */
 /** @var array<int, array{id: int, nom: string}> $categories */
 /** @var bool $can_manage */
+/** @var bool $can_restore */
+/** @var bool $can_force_delete */
 /** @var string $csrf_token */
 /** @var string $flash */
 /** @var array<string, string> $errors */
@@ -80,7 +82,7 @@ $productId = (int) $product['id'];
             <div class="section-heading"><div><p class="eyebrow">Actions</p><h2 id="product-actions-title">Gérer ce produit</h2></div></div>
             <div class="action-content">
                 <form method="post" action="<?= $escape($base_url) ?>products/<?= $productId ?>/delete"
-                      onsubmit="return window.confirm('Déplacer ce produit dans la corbeille ?')">
+                      data-confirm="Déplacer ce produit dans la corbeille ?">
                     <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
                     <input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
                     <button type="submit" class="action-button danger">Supprimer le produit</button>
@@ -88,6 +90,26 @@ $productId = (int) $product['id'];
             </div>
         </section>
     <?php endif; ?>
+    <?php if ($can_restore || $can_force_delete): ?>
+        <section class="detail-card order-actions" aria-labelledby="product-trash-title">
+            <div class="section-heading"><div><p class="eyebrow">Corbeille</p><h2 id="product-trash-title">Gérer ce produit supprimé</h2></div></div>
+            <div class="action-content">
+                <?php if ($can_restore): ?>
+                    <form method="post" action="<?= $escape($base_url) ?>products/<?= $productId ?>/restore">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+                        <button type="submit" class="action-button">Restaurer</button>
+                    </form>
+                <?php endif; ?>
+                <?php if ($can_force_delete): ?>
+                    <form method="post" action="<?= $escape($base_url) ?>products/<?= $productId ?>/force-delete" data-confirm="Supprimer définitivement ce produit ? Cette action est irréversible.">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+                        <button type="submit" class="action-button danger">Supprimer définitivement</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 </main>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>
