@@ -74,11 +74,11 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Droits par action (créer, modifier, supprimer, restaurer)
 - [x] Rôle lu depuis la session, jamais envoyé par le client
 - [x] Passer à **4 rôles** : changer le `CHECK` de `users.role`, migrer les comptes existants, inscription = `utilisateur`
-- [x] Connexion/inscription réservées aux visiteurs et comptes réservés aux administrateurs
-- [ ] Appliquer les droits aux routes clients, produits, commandes et tableau de bord
-- [ ] Propriété : un utilisateur ne modifie que ses commandes (contrôle serveur par id)
+- [x] Pages d’authentification réservées aux visiteurs; comptes réservés aux administrateurs
+- [x] Appliquer les droits aux routes clients, produits, commandes et tableau de bord dans le middleware
+- [x] Propriété : un utilisateur ne modifie que ses commandes en cours (contrôle serveur par id)
 - [x] Page **gestion des comptes** (administrateur) : liste et changement de rôle
-- [ ] Désactivation de compte
+- [x] Désactivation de compte
 - [x] Un administrateur ne peut pas se retirer son propre rôle
 
 ## 3. Navigation

@@ -84,4 +84,30 @@ class AdminUsersController
         $this->session->set('admin_users_flash', ['type' => 'success', 'message' => 'Rôle mis à jour.']);
         $this->app->redirect('/admin/users');
     }
+
+    public function deactivate(): void
+    {
+        $data = $this->app->request()->data;
+        $csrf = $data->csrf_token ?? null;
+        $stored = $this->session->get('csrf_token');
+        $actorId = (int) $this->session->get('user_id');
+        $targetId = filter_var($data->user_id ?? null, FILTER_VALIDATE_INT);
+        $role = (string) $this->session->get('role');
+
+        if (!is_string($csrf) || !is_string($stored) || !hash_equals($stored, $csrf)
+            || !is_int($targetId)
+            || !$this->authorization->canDeactivateAccount($role, $actorId, $targetId)
+            || !$this->user->deactivate($targetId, $actorId)) {
+            $this->app->response()->status(403);
+            $this->session->set('admin_users_flash', [
+                'type' => 'error',
+                'message' => 'La désactivation de ce compte est refusée.',
+            ]);
+            $this->index();
+            return;
+        }
+
+        $this->session->set('admin_users_flash', ['type' => 'success', 'message' => 'Compte désactivé.']);
+        $this->app->redirect('/admin/users');
+    }
 }

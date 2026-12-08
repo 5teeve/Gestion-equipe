@@ -18,7 +18,7 @@ class User
     /** @return array<string, mixed>|null */
     public function findById(int $id): ?array
     {
-        $st = $this->db->prepare('SELECT id, nom, email, role FROM users WHERE id = :id');
+        $st = $this->db->prepare('SELECT id, nom, email, role FROM users WHERE id = :id AND disabled_at IS NULL');
         $st->execute([':id' => $id]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -26,7 +26,7 @@ class User
     /** @return array<string, mixed>|null */
     private function findByEmailWithHash(string $email): ?array
     {
-        $st = $this->db->prepare('SELECT id, nom, email, mdp, role FROM users WHERE email = :email');
+        $st = $this->db->prepare('SELECT id, nom, email, mdp, role FROM users WHERE email = :email AND disabled_at IS NULL');
         $st->execute([':email' => $email]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -91,6 +91,19 @@ class User
         return $statement->execute([':role' => $role, ':id' => $id]);
     }
 
+    public function deactivate(int $id, int $actorId): bool
+    {
+        if ($id < 1 || $actorId < 1 || $id === $actorId) {
+            return false;
+        }
+
+        $statement = $this->db->prepare(
+            'UPDATE users SET disabled_at = CURRENT_TIMESTAMP WHERE id = :id AND disabled_at IS NULL'
+        );
+        $statement->execute([':id' => $id]);
+        return $statement->rowCount() === 1;
+    }
+
     public function changePasswordForUser(int $id, string $ancien, string $nouveau): bool
     {
         $st = $this->db->prepare('SELECT mdp FROM users WHERE id = :id');
@@ -106,7 +119,7 @@ class User
 
     public function changePassword(string $email , string $ancien, string $nouveau): bool
     {
-        $st = $this->db->prepare('SELECT mdp FROM users WHERE email = :email');
+        $st = $this->db->prepare('SELECT mdp FROM users WHERE email = :email AND disabled_at IS NULL');
         $st->execute([':email' => $email]);
         $hash = $st->fetchColumn();
 
@@ -137,7 +150,7 @@ class User
         $total = (int) $count->fetchColumn();
 
         $st = $this->db->prepare(
-            'SELECT id, nom, email, role FROM users
+            'SELECT id, nom, email, role, disabled_at FROM users
              WHERE nom LIKE :q OR email LIKE :q
              ORDER BY nom
              LIMIT :limit OFFSET :offset'

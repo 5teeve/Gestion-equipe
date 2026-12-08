@@ -29,13 +29,14 @@ $escape = static function ($value): string {
         <button type="submit">Rechercher</button>
     </form>
     <table>
-        <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Action</th></tr></thead>
+        <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead>
         <tbody>
         <?php foreach ($items as $item): ?>
             <tr>
                 <td><?= $escape($item['nom'] ?? '') ?></td>
                 <td><?= $escape($item['email'] ?? '') ?></td>
                 <td><?= $escape($item['role'] ?? '') ?></td>
+                <td><?= !empty($item['disabled_at']) ? 'Désactivé' : 'Actif' ?></td>
                 <td>
                     <form method="post" action="<?= $escape($base_url) ?>admin/users/role">
                         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
@@ -50,6 +51,13 @@ $escape = static function ($value): string {
                         </select>
                         <button type="submit"<?= (int) ($item['id'] ?? 0) === $current_user_id ? ' disabled' : '' ?>>Enregistrer</button>
                     </form>
+                    <?php if (empty($item['disabled_at'])): ?>
+                        <form method="post" action="<?= $escape($base_url) ?>admin/users/deactivate">
+                            <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
+                            <input type="hidden" name="user_id" value="<?= $escape($item['id'] ?? '') ?>">
+                            <button type="submit"<?= (int) ($item['id'] ?? 0) === $current_user_id ? ' disabled' : '' ?>>Désactiver</button>
+                        </form>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>

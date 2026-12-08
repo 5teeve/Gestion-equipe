@@ -22,6 +22,7 @@ class RoleAuthorization
         'catalog.view' => [self::USER, self::MANAGER, self::ADMIN],
         'catalog.manage' => [self::MANAGER, self::ADMIN],
         'order.create' => [self::USER, self::MANAGER, self::ADMIN],
+        'order.view_own' => [self::USER],
         'order.view_all' => [self::MANAGER, self::ADMIN],
         'order.manage_all' => [self::MANAGER, self::ADMIN],
         'order.delete' => [self::MANAGER, self::ADMIN],
@@ -68,6 +69,12 @@ class RoleAuthorization
         }
 
         return $actorId !== $targetId || $newRole === self::ADMIN;
+    }
+
+    public function canDeactivateAccount(string $currentRole, int $actorId, int $targetId): bool
+    {
+        return $actorId > 0 && $targetId > 0 && $actorId !== $targetId
+            && $this->allows('account.manage', $currentRole);
     }
 
     public function isRole(string $role): bool
