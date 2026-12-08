@@ -6,15 +6,16 @@ use App\Controllers\ProfileController;
 use App\Controllers\TeamHomeController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\AdminMiddleware;
+use App\Middleware\GuestMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
 $router->group('', function (Router $router) {
-    $router->get('/login', [AuthController::class, 'showLogin']);
-    $router->post('/login', [AuthController::class, 'login']);
+    $router->get('/login', [AuthController::class, 'showLogin'])->addMiddleware(GuestMiddleware::class);
+    $router->post('/login', [AuthController::class, 'login'])->addMiddleware(GuestMiddleware::class);
 
-    $router->get('/register', [AuthController::class, 'showRegister']);
-    $router->post('/register', [AuthController::class, 'register']);
+    $router->get('/register', [AuthController::class, 'showRegister'])->addMiddleware(GuestMiddleware::class);
+    $router->post('/register', [AuthController::class, 'register'])->addMiddleware(GuestMiddleware::class);
 
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
     $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);

@@ -9,7 +9,6 @@ use PDO;
 
 class Order extends ActiveRecord
 {
-    /** @var array<string, array{string, class-string, string}> */
     protected array $relations = [
         'lines' => [self::HAS_MANY, OrderLine::class, 'order_id'],
         'customer' => [self::BELONGS_TO, Customer::class, 'customer_id'],
