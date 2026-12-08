@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
-    var input = document.getElementById('customer-search');
+    var input = document.getElementById('customer-search') || document.getElementById('list-search');
     if (!input || !input.form) return;
 
     var timer;

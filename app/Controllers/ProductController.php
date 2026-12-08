@@ -1,0 +1,58 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Models\Product;
+use flight\Engine;
+
+class ProductController
+{
+    private Engine $app;
+    private Product $product;
+
+    public function __construct(Engine $app, Product $product)
+    {
+        $this->app = $app;
+        $this->product = $product;
+    }
+
+    public function index(): void
+    {
+        $query = $this->app->request()->query;
+        $search = trim((string) ($query->q ?? ''));
+        $categoryId = max(0, (int) ($query->category ?? 0));
+        $status = (string) ($query->status ?? 'active');
+        if (!in_array($status, ['active', 'deleted', 'all'], true)) {
+            $status = 'active';
+        }
+        $sort = (string) ($query->sort ?? 'nom');
+        $direction = strtolower((string) ($query->dir ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $page = max(1, (int) ($query->page ?? 1));
+        $perPage = (int) ($query->per_page ?? 10);
+        if (!in_array($perPage, [10, 25, 50], true)) {
+            $perPage = 10;
+        }
+
+        $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction);
+        $pages = max(1, (int) ceil($result['total'] / $perPage));
+        if ($page > $pages) {
+            $page = $pages;
+            $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction);
+        }
+
+        $this->app->render('products/index.php', [
+            'products' => $result['items'],
+            'categories' => $this->product->categories(),
+            'total' => $result['total'],
+            'page' => $page,
+            'per_page' => $perPage,
+            'pages' => $pages,
+            'search' => $search,
+            'category_id' => $categoryId,
+            'status' => $status,
+            'sort' => $sort,
+            'direction' => $direction,
+        ]);
+    }
+}

@@ -17,6 +17,7 @@ $escape = static function ($value): string {
         <span aria-current="page">Accueil</span>
         <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
             <a href="<?= $escape($base_url) ?>customers">Clients</a>
+            <a href="<?= $escape($base_url) ?>products">Produits</a>
     </nav>
     <h1>Bonjour, <?= $escape($user['nom']) ?></h1>
     <p>Connecté en tant que <?= $user['role'] === 'admin' ? 'administrateur' : 'membre' ?>.</p>
