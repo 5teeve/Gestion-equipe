@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Termine | 07-12-26 |
-| 8 | Navigation et retours à l'utilisateur | Termine | 07-12-26 |
+| 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -168,15 +168,15 @@
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [x] Fil d'Ariane sur les écrans de détail et de formulaire
-- [x] Retour arrière et rafraîchissement sans perte de contexte
-- [x] Message de succès et d'erreur après chaque action
+- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [ ] Message de succès et d'erreur après chaque action
 - [x] Indicateur de chargement ou retour visuel après une action
-- [x] État « liste vide » avec consigne
-- [x] Aucune trace technique affichée à l'utilisateur
+- [ ] État « liste vide » avec consigne
+- [ ] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Pas encore testés manuellement.
 
 ---
 
@@ -223,7 +223,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Retours utilisateur | Codex | Ajouter états vides, indicateurs de chargement et messages aux écrans existants | Syntaxe PHP et PHPStan ciblé | Formulaires profil et comptes améliorés; listes métier encore absentes |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

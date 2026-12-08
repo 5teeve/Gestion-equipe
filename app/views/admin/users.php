@@ -19,15 +19,26 @@ $escape = static function ($value): string {
     </nav>
     <h1>Gestion des comptes</h1>
     <?php if (!empty($flash['message'])): ?>
-        <p class="<?= $flash['type'] === 'success' ? 'form-success' : 'form-error' ?>" role="status">
-            <?= $escape($flash['message']) ?>
-        </p>
+        <?php if ($flash['type'] === 'success'): ?>
+            <div class="toast form-success" role="status" aria-live="polite" data-toast>
+                <span aria-hidden="true">✓</span>
+                <span><?= $escape($flash['message']) ?></span>
+                <button type="button" data-toast-dismiss aria-label="Fermer le message">×</button>
+            </div>
+        <?php else: ?>
+            <p class="form-error" role="alert"><span aria-hidden="true">⚠</span> <?= $escape($flash['message']) ?></p>
+        <?php endif; ?>
     <?php endif; ?>
-    <form method="get" action="<?= $escape($base_url) ?>admin/users">
+    <form method="get" action="<?= $escape($base_url) ?>admin/users" data-loading-form>
         <label for="search">Rechercher un compte</label>
         <input id="search" name="search" value="<?= $escape($search) ?>">
-        <button type="submit">Rechercher</button>
+        <button type="submit" data-loading-label="Recherche…">Rechercher</button>
     </form>
+    <?php if (!$items): ?>
+        <p class="empty-state" role="status">
+            <?= $search !== '' ? 'Aucun compte ne correspond à cette recherche.' : 'Aucun compte à afficher.' ?>
+        </p>
+    <?php else: ?>
     <table>
         <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead>
         <tbody>
@@ -38,7 +49,7 @@ $escape = static function ($value): string {
                 <td><?= $escape($item['role'] ?? '') ?></td>
                 <td><?= !empty($item['disabled_at']) ? 'Désactivé' : 'Actif' ?></td>
                 <td>
-                    <form method="post" action="<?= $escape($base_url) ?>admin/users/role">
+                    <form method="post" action="<?= $escape($base_url) ?>admin/users/role" data-loading-form>
                         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
                         <input type="hidden" name="user_id" value="<?= $escape($item['id'] ?? '') ?>">
                         <label class="visually-hidden" for="role-<?= $escape($item['id'] ?? '') ?>">Nouveau rôle</label>
@@ -49,13 +60,13 @@ $escape = static function ($value): string {
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <button type="submit"<?= (int) ($item['id'] ?? 0) === $current_user_id ? ' disabled' : '' ?>>Enregistrer</button>
+                        <button type="submit" data-loading-label="Enregistrement…"<?= (int) ($item['id'] ?? 0) === $current_user_id ? ' disabled' : '' ?>>Enregistrer</button>
                     </form>
                     <?php if (empty($item['disabled_at'])): ?>
-                        <form method="post" action="<?= $escape($base_url) ?>admin/users/deactivate">
+                        <form method="post" action="<?= $escape($base_url) ?>admin/users/deactivate" data-loading-form>
                             <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
                             <input type="hidden" name="user_id" value="<?= $escape($item['id'] ?? '') ?>">
-                            <button type="submit"<?= (int) ($item['id'] ?? 0) === $current_user_id ? ' disabled' : '' ?>>Désactiver</button>
+                            <button type="submit" data-loading-label="Désactivation…"<?= (int) ($item['id'] ?? 0) === $current_user_id ? ' disabled' : '' ?>>Désactiver</button>
                         </form>
                     <?php endif; ?>
                 </td>
@@ -63,9 +74,11 @@ $escape = static function ($value): string {
         <?php endforeach; ?>
         </tbody>
     </table>
+    <?php endif; ?>
     <p>Page <?= $page ?> sur <?= $pages ?> · <?= $total ?> compte(s)</p>
     <a href="<?= $escape($base_url) ?>admin/users?page=<?= max(1, $page - 1) ?>&amp;search=<?= rawurlencode($search) ?>">Précédent</a>
     <a href="<?= $escape($base_url) ?>admin/users?page=<?= min($pages, $page + 1) ?>&amp;search=<?= rawurlencode($search) ?>">Suivant</a>
 </main>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 </html>
