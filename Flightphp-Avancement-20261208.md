@@ -170,9 +170,9 @@
 
 - [ ] Fil d'Ariane sur les écrans de détail et de formulaire
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Message de succès et d'erreur après chaque action
 - [x] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
+- [x] État « liste vide » avec consigne
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
@@ -223,7 +223,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Retours utilisateur | Codex | Ajouter états vides, chargement et messages; masquer les erreurs techniques en production | Syntaxe PHP vérifiée; PHPStan ciblé | Profil et comptes améliorés; erreur 500 générique hors développement; listes métier encore absentes |
+| Retours utilisateur | Gemini | clarifier les filtres | Syntaxe PHP et PHPStan ciblé | commande invalides signalées |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

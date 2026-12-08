@@ -32,6 +32,7 @@ $url = static function (array $changes = []) use ($query): string {
 };
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
+$hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_from !== '' || $date_to !== '' || $deleted !== 'active';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -56,8 +57,9 @@ $last = min($page * $per_page, $total);
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
             <h2 id="list-title">Liste des commandes</h2>
-            <p><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+            <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
         </div>
+        <p class="list-loading" role="status" aria-live="polite" data-list-loading hidden>Chargement des commandes…</p>
         <form class="filters" method="get" action="<?= $escape($base_url) ?>orders" role="search">
             <label class="search-field">
                 <span>Rechercher</span>
@@ -66,7 +68,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Statut</span>
-                <select name="status" onchange="this.form.submit()">
+                <select name="status" onchange="this.form.requestSubmit()">
                     <option value="0">Tous les statuts</option>
                     <?php foreach ($statuses as $item): ?>
                         <option value="<?= (int) $item['id'] ?>" <?= $status_id === (int) $item['id'] ? 'selected' : '' ?>><?= $escape($item['val']) ?></option>
@@ -75,7 +77,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Client</span>
-                <select name="customer" onchange="this.form.submit()">
+                <select name="customer" onchange="this.form.requestSubmit()">
                     <option value="0">Tous les clients</option>
                     <?php foreach ($customers as $item): ?>
                         <option value="<?= (int) $item['id'] ?>" <?= $customer_id === (int) $item['id'] ? 'selected' : '' ?>><?= $escape($item['nom']) ?></option>
@@ -84,15 +86,15 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Du</span>
-                <input type="date" name="from" value="<?= $escape($date_from) ?>" onchange="this.form.submit()">
+                <input type="date" name="from" value="<?= $escape($date_from) ?>" onchange="this.form.requestSubmit()">
             </label>
             <label>
                 <span>Au</span>
-                <input type="date" name="to" value="<?= $escape($date_to) ?>" onchange="this.form.submit()">
+                <input type="date" name="to" value="<?= $escape($date_to) ?>" onchange="this.form.requestSubmit()">
             </label>
             <label>
                 <span>État</span>
-                <select name="deleted" onchange="this.form.submit()">
+                <select name="deleted" onchange="this.form.requestSubmit()">
                     <option value="active" <?= $deleted === 'active' ? 'selected' : '' ?>>Commandes actives</option>
                     <option value="deleted" <?= $deleted === 'deleted' ? 'selected' : '' ?>>Supprimées</option>
                     <option value="all" <?= $deleted === 'all' ? 'selected' : '' ?>>Toutes</option>
@@ -100,7 +102,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Par page</span>
-                <select name="per_page" onchange="this.form.submit()">
+                <select name="per_page" onchange="this.form.requestSubmit()">
                     <?php foreach ([10, 25, 50] as $size): ?>
                         <option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?></option>
                     <?php endforeach; ?>
@@ -109,6 +111,9 @@ $last = min($page * $per_page, $total);
             <input type="hidden" name="sort" value="<?= $escape($sort) ?>">
             <input type="hidden" name="dir" value="<?= $escape($direction) ?>">
         </form>
+        <?php if ($filter_notice !== ''): ?>
+            <p class="filter-notice" role="alert"><span aria-hidden="true">⚠</span> <?= $escape($filter_notice) ?></p>
+        <?php endif; ?>
 
         <div class="table-wrap">
             <table>
@@ -123,10 +128,10 @@ $last = min($page * $per_page, $total);
                 </tr></thead>
                 <tbody>
                 <?php if (!$orders): ?>
-                    <tr><td class="empty-state" colspan="6">
+                    <tr><td class="empty-state" colspan="6" role="status" aria-live="polite">
                         <span class="empty-icon" aria-hidden="true">⌕</span>
-                        <strong>Aucune commande trouvée</strong>
-                        <span>Modifiez la recherche ou les filtres pour afficher des commandes.</span>
+                        <strong><?= $hasCriteria ? 'Aucune commande trouvée' : 'Aucune commande enregistrée' ?></strong>
+                        <span><?= $hasCriteria ? 'Modifiez la recherche ou les filtres pour afficher des commandes.' : 'Les commandes apparaîtront ici après leur enregistrement.' ?></span>
                     </td></tr>
                 <?php else: foreach ($orders as $order): $timestamp = strtotime((string) $order['date_commande']); ?>
                     <tr>

@@ -18,6 +18,7 @@ $url = static function (array $changes = []) use ($query): string {
 };
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
+$hasCriteria = $search !== '' || $status !== 'active';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -43,10 +44,11 @@ $last = min($page * $per_page, $total);
         <div class="list-heading">
             <div>
                 <h2 id="list-title">Liste des clients</h2>
-                <p><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+                <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
             </div>
         </div>
 
+        <p class="list-loading" role="status" aria-live="polite" data-list-loading hidden>Chargement des clients…</p>
         <form class="filters" method="get" action="<?= $escape($base_url) ?>customers" role="search">
             <label class="search-field">
                 <span>Rechercher</span>
@@ -55,7 +57,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>État</span>
-                <select name="status" onchange="this.form.submit()">
+                <select name="status" onchange="this.form.requestSubmit()">
                     <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Clients actifs</option>
                     <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Supprimés</option>
                     <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tous les clients</option>
@@ -63,7 +65,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Par page</span>
-                <select name="per_page" onchange="this.form.submit()">
+                <select name="per_page" onchange="this.form.requestSubmit()">
                     <?php foreach ([10, 25, 50] as $size): ?>
                         <option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?></option>
                     <?php endforeach; ?>
@@ -86,10 +88,10 @@ $last = min($page * $per_page, $total);
                 </tr></thead>
                 <tbody>
                 <?php if (!$customers): ?>
-                    <tr><td class="empty-state" colspan="5">
+                    <tr><td class="empty-state" colspan="5" role="status" aria-live="polite">
                         <span class="empty-icon" aria-hidden="true">⌕</span>
-                        <strong>Aucun client trouvé</strong>
-                        <span>Modifiez votre recherche ou choisissez un autre état.</span>
+                        <strong><?= $hasCriteria ? 'Aucun client trouvé' : 'Aucun client enregistré' ?></strong>
+                        <span><?= $hasCriteria ? 'Modifiez la recherche ou les filtres pour afficher des clients.' : 'Les clients apparaîtront ici après leur enregistrement.' ?></span>
                     </td></tr>
                 <?php else: foreach ($customers as $customer): ?>
                     <tr>

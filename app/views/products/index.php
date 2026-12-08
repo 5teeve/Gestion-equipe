@@ -20,6 +20,7 @@ $url = static function (array $changes = []) use ($query): string {
 };
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
+$hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -44,8 +45,9 @@ $last = min($page * $per_page, $total);
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
             <h2 id="list-title">Liste des produits</h2>
-            <p><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+            <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
         </div>
+        <p class="list-loading" role="status" aria-live="polite" data-list-loading hidden>Chargement des produits…</p>
         <form class="filters" method="get" action="<?= $escape($base_url) ?>products" role="search">
             <label class="search-field">
                 <span>Rechercher</span>
@@ -54,7 +56,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Catégorie</span>
-                <select name="category" onchange="this.form.submit()">
+                <select name="category" onchange="this.form.requestSubmit()">
                     <option value="0">Toutes les catégories</option>
                     <?php foreach ($categories as $category): ?>
                         <option value="<?= (int) $category['id'] ?>" <?= $category_id === (int) $category['id'] ? 'selected' : '' ?>><?= $escape($category['nom']) ?></option>
@@ -63,7 +65,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>État</span>
-                <select name="status" onchange="this.form.submit()">
+                <select name="status" onchange="this.form.requestSubmit()">
                     <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Produits actifs</option>
                     <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Supprimés</option>
                     <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tous les produits</option>
@@ -71,7 +73,7 @@ $last = min($page * $per_page, $total);
             </label>
             <label>
                 <span>Par page</span>
-                <select name="per_page" onchange="this.form.submit()">
+                <select name="per_page" onchange="this.form.requestSubmit()">
                     <?php foreach ([10, 25, 50] as $size): ?>
                         <option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?></option>
                     <?php endforeach; ?>
@@ -94,10 +96,10 @@ $last = min($page * $per_page, $total);
                 </tr></thead>
                 <tbody>
                 <?php if (!$products): ?>
-                    <tr><td class="empty-state" colspan="5">
+                    <tr><td class="empty-state" colspan="5" role="status" aria-live="polite">
                         <span class="empty-icon" aria-hidden="true">⌕</span>
-                        <strong>Aucun produit trouvé</strong>
-                        <span>Modifiez la recherche ou choisissez une autre catégorie.</span>
+                        <strong><?= $hasCriteria ? 'Aucun produit trouvé' : 'Aucun produit enregistré' ?></strong>
+                        <span><?= $hasCriteria ? 'Modifiez la recherche ou les filtres pour afficher des produits.' : 'Les produits apparaîtront ici après leur enregistrement.' ?></span>
                     </td></tr>
                 <?php else: foreach ($products as $product): ?>
                     <tr>
