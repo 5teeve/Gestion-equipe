@@ -4,17 +4,23 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\Product;
+use App\Utils\RoleAuthorization;
 use flight\Engine;
+use flight\Session;
 
 class ProductController
 {
     private Engine $app;
     private Product $product;
+    private RoleAuthorization $authorization;
+    private Session $session;
 
-    public function __construct(Engine $app, Product $product)
+    public function __construct(Engine $app, Product $product, RoleAuthorization $authorization, Session $session)
     {
         $this->app = $app;
         $this->product = $product;
+        $this->authorization = $authorization;
+        $this->session = $session;
     }
 
     public function index(): void
@@ -53,6 +59,7 @@ class ProductController
             'status' => $status,
             'sort' => $sort,
             'direction' => $direction,
+            'can_manage' => $this->authorization->allows('catalog.manage', (string) $this->session->get('role')),
         ]);
     }
 }

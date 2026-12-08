@@ -111,6 +111,15 @@ class ResourceAuthorizationMiddleware
         }
 
         if (strpos($path, '/products') === 0 || strpos($path, '/categories') === 0) {
+            if ($method === 'GET' && $path === '/products/create') {
+                return $this->authorization->allows('catalog.manage', $role);
+            }
+            if ($method === 'GET' && preg_match('#^/products/\d+/edit$#', $path) === 1) {
+                return $this->authorization->allows('catalog.manage', $role);
+            }
+            if ($method === 'POST' && preg_match('#^/products/\d+/save$#', $path) === 1) {
+                return $this->authorization->allows('catalog.manage', $role);
+            }
             $action = $this->resourceAction($method, $path);
             return preg_match('#^/(?:products|categories)(?:/(\d+))?(?:/(update|delete|restore))?$#', $path) === 1
                 && $action !== null

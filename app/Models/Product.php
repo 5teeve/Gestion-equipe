@@ -104,6 +104,21 @@ class Product extends ActiveRecord
         ]);
     }
 
+    public function createProduct(string $name, int $categoryId, float $price, int $stock): int
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO products (category_id, nom, prix, stock)
+             VALUES (:category_id, :name, :price, :stock)'
+        );
+        $statement->execute([
+            ':category_id' => $categoryId,
+            ':name' => $name,
+            ':price' => $price,
+            ':stock' => $stock,
+        ]);
+        return (int) $this->db->lastInsertId();
+    }
+
     public function softDelete(int $id, int $userId): bool
     {
         $this->db->beginTransaction();

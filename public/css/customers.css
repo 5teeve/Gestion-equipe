@@ -4,3 +4,4 @@
 .filter-notice{display:flex;gap:8px;margin:0 26px 16px;padding:10px 12px;border:1px solid #fecaca;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:13px}
 
 .create-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:8px;background:#4256b8;color:#fff;text-decoration:none;font-size:13px;font-weight:650}.create-link:hover{background:#34469e}@media(max-width:650px){.list-heading{align-items:flex-start;gap:12px;flex-direction:column}}
+.list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
