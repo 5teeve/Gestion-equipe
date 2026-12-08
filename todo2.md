@@ -133,8 +133,8 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Retour vers la liste, URL partageable
 
 ## 6. Formulaire (créer / modifier)
-- [ ] Formulaire client (nom, téléphone, e-mail, adresse)
-- [ ] Formulaire produit (catégorie, nom, prix, stock)
+- [x] Formulaire client (nom, téléphone, e-mail, adresse)
+- [x] Formulaire produit (catégorie, nom, prix, stock)
 - [ ] Formulaire commande avec **plusieurs lignes** : ajout/retrait de lignes, total recalculé **côté serveur**
 - [ ] Vérifier le stock disponible à l'enregistrement d'une commande
 - [ ] Valeurs par défaut (statut = « en cours », date du jour)

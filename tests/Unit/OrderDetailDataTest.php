@@ -19,7 +19,7 @@ class OrderDetailDataTest extends TestCase
         $this->db->exec(
             'CREATE TABLE customers (id INTEGER PRIMARY KEY, nom TEXT, email TEXT, telephone TEXT, adresse TEXT, deleted_at TEXT);
              CREATE TABLE categories (id INTEGER PRIMARY KEY, nom TEXT);
-             CREATE TABLE products (id INTEGER PRIMARY KEY, category_id INTEGER, nom TEXT);
+             CREATE TABLE products (id INTEGER PRIMARY KEY, category_id INTEGER, nom TEXT, prix NUMERIC, stock INTEGER, deleted_at TEXT);
              CREATE TABLE users (id INTEGER PRIMARY KEY, nom TEXT);
              CREATE TABLE statut (id INTEGER PRIMARY KEY, val TEXT);
              CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, user_id INTEGER, id_statut INTEGER,
@@ -31,7 +31,8 @@ class OrderDetailDataTest extends TestCase
         );
         $this->db->exec("INSERT INTO customers VALUES (1, 'École Test', 'test@example.mg', '0340000000', 'Tana', NULL);
                          INSERT INTO categories VALUES (1, 'Papier');
-                         INSERT INTO products VALUES (1, 1, 'Cahier');
+                         INSERT INTO products VALUES (1, 1, 'Cahier', 2500, 5, NULL);
+                         INSERT INTO products VALUES (2, 1, 'Classeur', 3500, 10, NULL);
                          INSERT INTO users VALUES (1, 'Employé');
                          INSERT INTO statut VALUES (1, 'en cours');
                          INSERT INTO statut VALUES (2, 'payée');
@@ -74,6 +75,46 @@ class OrderDetailDataTest extends TestCase
     public function testMissingOrderIsReportedAsMissing(): void
     {
         self::assertNull((new Order($this->db))->findDetail(999));
+    }
+
+    public function testCreateOrderStoresMultipleLinesAndCalculatesTotalOnServer(): void
+    {
+        $orderModel = new Order($this->db);
+
+        $result = $orderModel->createOrder(1, 1, '2026-12-08 00:00:00', [
+            ['product_id' => 1, 'quantity' => 2],
+            ['product_id' => 2, 'quantity' => 3],
+        ]);
+
+        if (!isset($result['order_id'])) {
+            self::fail('The order should have been created.');
+        }
+        $orderId = $result['order_id'];
+        $detail = $orderModel->findDetail($orderId);
+        self::assertIsArray($detail);
+        self::assertSame(15500.0, (float) $detail['total']);
+        self::assertSame('en cours', $detail['statut']);
+        self::assertSame('2026-12-08 00:00:00', $detail['date_commande']);
+        self::assertCount(2, $orderModel->linesWithProducts($orderId));
+        $history = $orderModel->statusHistory($orderId);
+        self::assertCount(1, $history);
+        self::assertNull($history[0]['ancien_statut']);
+        self::assertSame('en cours', $history[0]['nouveau_statut']);
+    }
+
+    public function testOrderCreationRejectsCombinedQuantitiesAboveAvailableStock(): void
+    {
+        $orderModel = new Order($this->db);
+
+        $result = $orderModel->createOrder(1, 1, '2026-12-08 00:00:00', [
+            ['product_id' => 1, 'quantity' => 3],
+            ['product_id' => 1, 'quantity' => 3],
+        ]);
+
+        $errors = $result['errors'] ?? [];
+        self::assertArrayHasKey('lines.1.quantity', $errors);
+        self::assertSame(1, (int) $this->fetchColumn('SELECT COUNT(*) FROM orders'));
+        self::assertSame(5, (int) $this->fetchColumn('SELECT stock FROM products WHERE id = 1'));
     }
 
     public function testChangingStatusAddsAnAuditEntryToTheHistory(): void

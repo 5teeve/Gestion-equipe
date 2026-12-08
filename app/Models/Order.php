@@ -103,6 +103,130 @@ class Order extends ActiveRecord
         return $statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /** @return array<int, array{id: int, nom: string, prix: float, stock: int}> */
+    public function availableProducts(): array
+    {
+        $statement = $this->db->query(
+            'SELECT id, nom, prix, stock FROM products WHERE deleted_at IS NULL ORDER BY nom'
+        );
+        return $statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * @param array<int, array{product_id: int, quantity: int}> $lines
+     * @return array{order_id?: int, errors?: array<string, string>}
+     */
+    public function createOrder(int $customerId, int $userId, string $date, array $lines): array
+    {
+        $errors = [];
+        if ($customerId < 1 || $userId < 1 || $lines === []) {
+            return ['errors' => ['form' => 'Vérifiez le client et ajoutez au moins une ligne.']];
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $customerStatement = $this->db->prepare(
+                'SELECT 1 FROM customers WHERE id = :id AND deleted_at IS NULL'
+            );
+            $customerStatement->execute([':id' => $customerId]);
+            if ($customerStatement->fetchColumn() === false) {
+                $errors['customer_id'] = 'Choisissez un client actif.';
+            }
+
+            $statusStatement = $this->db->prepare("SELECT id FROM statut WHERE val = 'en cours'");
+            $statusStatement->execute();
+            $statusId = $statusStatement->fetchColumn();
+            if ($statusId === false) {
+                $errors['form'] = 'Le statut « en cours » est introuvable.';
+            }
+
+            $productIds = array_values(array_unique(array_map(static function (array $line): int {
+                return $line['product_id'];
+            }, $lines)));
+            $placeholders = implode(', ', array_fill(0, count($productIds), '?'));
+            $productsStatement = $this->db->prepare(
+                'SELECT id, nom, prix, stock FROM products WHERE deleted_at IS NULL AND id IN (' . $placeholders . ')'
+            );
+            $productsStatement->execute($productIds);
+            $products = [];
+            foreach ($productsStatement->fetchAll(PDO::FETCH_ASSOC) as $product) {
+                $products[(int) $product['id']] = $product;
+            }
+
+            $requestedByProduct = [];
+            foreach ($lines as $index => $line) {
+                $product = $products[$line['product_id']] ?? null;
+                if (!is_array($product)) {
+                    $errors['lines.' . $index . '.product_id'] = 'Choisissez un produit actif.';
+                    continue;
+                }
+                $requestedByProduct[$line['product_id']] = ($requestedByProduct[$line['product_id']] ?? 0) + $line['quantity'];
+                if ($requestedByProduct[$line['product_id']] > (int) $product['stock']) {
+                    $available = (int) $product['stock'];
+                    $requested = $requestedByProduct[$line['product_id']];
+                    $errors['lines.' . $index . '.quantity'] = 'Stock insuffisant : ' . $available
+                        . ' unité(s) disponible(s), ' . $requested . ' demandée(s) au total.';
+                }
+            }
+
+            if ($errors) {
+                $this->db->rollBack();
+                return ['errors' => $errors];
+            }
+
+            $total = 0.0;
+            foreach ($lines as $line) {
+                $unitPrice = round((float) $products[$line['product_id']]['prix'], 2);
+                $total += round($unitPrice * $line['quantity'], 2);
+            }
+            $total = round($total, 2);
+
+            $orderStatement = $this->db->prepare(
+                'INSERT INTO orders (customer_id, user_id, id_statut, date_commande, total)
+                 VALUES (:customer_id, :user_id, :status_id, :order_date, :total)'
+            );
+            $orderStatement->execute([
+                ':customer_id' => $customerId,
+                ':user_id' => $userId,
+                ':status_id' => (int) $statusId,
+                ':order_date' => $date,
+                ':total' => $total,
+            ]);
+            $orderId = (int) $this->db->lastInsertId();
+
+            $lineStatement = $this->db->prepare(
+                'INSERT INTO order_lines (order_id, product_id, quantite, prix_unitaire)
+                 VALUES (:order_id, :product_id, :quantity, :unit_price)'
+            );
+            foreach ($lines as $line) {
+                $lineStatement->execute([
+                    ':order_id' => $orderId,
+                    ':product_id' => $line['product_id'],
+                    ':quantity' => $line['quantity'],
+                    ':unit_price' => round((float) $products[$line['product_id']]['prix'], 2),
+                ]);
+            }
+
+            $historyStatement = $this->db->prepare(
+                'INSERT INTO order_history (order_id, user_id, ancien_statut_id, nouveau_statut_id)
+                 VALUES (:order_id, :user_id, NULL, :status_id)'
+            );
+            $historyStatement->execute([
+                ':order_id' => $orderId,
+                ':user_id' => $userId,
+                ':status_id' => (int) $statusId,
+            ]);
+
+            $this->db->commit();
+            return ['order_id' => $orderId];
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
     /** @return array<string, mixed>|null */
     public function findDetail(int $id): ?array
     {

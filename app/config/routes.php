@@ -2,12 +2,15 @@
 
 use App\Controllers\AuthController;
 use App\Controllers\CustomerController;
+use App\Controllers\CustomerFormController;
 use App\Controllers\AdminUsersController;
 use App\Controllers\CustomerDetailController;
 use App\Controllers\OrderDetailController;
+use App\Controllers\OrderFormController;
 use App\Controllers\ProfileController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
+use App\Controllers\ProductFormController;
 use App\Controllers\ProductDetailController;
 use App\Controllers\TeamHomeController;
 use App\Middleware\AuthMiddleware;
@@ -30,11 +33,21 @@ $router->group('', function (Router $router) {
     $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
         $router->get('/customers', [CustomerController::class, 'index']);
+        $router->get('/customers/create', [CustomerFormController::class, 'create']);
+        $router->post('/customers', [CustomerFormController::class, 'store']);
+        $router->get('/customers/@id/edit', [CustomerFormController::class, 'edit']);
+        $router->post('/customers/@id/update', [CustomerFormController::class, 'update']);
         $router->get('/products', [ProductController::class, 'index']);
+        $router->get('/products/create', [ProductFormController::class, 'create']);
+        $router->post('/products', [ProductFormController::class, 'store']);
+        $router->get('/products/@id/edit', [ProductFormController::class, 'edit']);
+        $router->post('/products/@id/save', [ProductFormController::class, 'update']);
         $router->get('/products/@id', [ProductDetailController::class, 'show']);
         $router->post('/products/@id/update', [ProductDetailController::class, 'update']);
         $router->post('/products/@id/delete', [ProductDetailController::class, 'delete']);
         $router->get('/orders', [OrderController::class, 'index']);
+        $router->get('/orders/create', [OrderFormController::class, 'create']);
+        $router->post('/orders', [OrderFormController::class, 'store']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
         $router->post('/logout', [AuthController::class, 'logout']);
