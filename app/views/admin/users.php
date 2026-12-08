@@ -15,6 +15,7 @@ $escape = static function ($value): string {
 <main class="auth-card">
     <nav aria-label="Navigation principale">
         <a href="<?= $escape($base_url) ?>">Accueil</a>
+        <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
         <span aria-current="page">Comptes</span>
     </nav>
     <h1>Gestion des comptes</h1>

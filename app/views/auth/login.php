@@ -15,6 +15,11 @@ $escape = static function ($value): string {
 
 <body>
     <main class="auth-card">
+        <nav aria-label="Navigation visiteur">
+            <span aria-current="page">Connexion</span>
+            <a href="<?= $escape($base_url) ?>register">Créer un compte</a>
+            <a href="<?= $escape($base_url) ?>forgot-password">Mot de passe oublié</a>
+        </nav>
         <h1>Connexion</h1>
         <p class="auth-intro">Connectez-vous à votre compte.</p>
 

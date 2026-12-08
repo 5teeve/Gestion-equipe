@@ -15,6 +15,11 @@ $escape = static function ($value): string {
 
 <body>
     <main class="auth-card">
+        <nav aria-label="Navigation visiteur">
+            <a href="<?= $escape($base_url) ?>login">Connexion</a>
+            <a href="<?= $escape($base_url) ?>register">Créer un compte</a>
+            <span aria-current="page">Mot de passe oublié</span>
+        </nav>
         <h1>Mot de passe oublié ?</h1>
 
         <?php if (!empty($error)): ?>

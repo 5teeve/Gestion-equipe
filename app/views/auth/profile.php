@@ -17,6 +17,9 @@ $escape = static function ($value): string {
         <a href="<?= $escape($base_url) ?>">Accueil</a>
         <span aria-current="page"> / Mon profil</span>
         <span> · <?= $escape($user['role']) ?></span>
+        <?php if ($user['role'] === 'administrateur'): ?>
+            <a href="<?= $escape($base_url) ?>admin/users">Gestion des comptes</a>
+        <?php endif; ?>
     </nav>
     <h1>Mon profil</h1>
     <?php if ($flash !== ''): ?><p class="form-success" role="status">✓ <?= $escape($flash) ?></p><?php endif; ?>

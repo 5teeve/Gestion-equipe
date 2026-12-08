@@ -82,7 +82,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Un administrateur ne peut pas se retirer son propre rôle
 
 ## 3. Navigation
-- [ ] Menu principal selon les 4 rôles
+- [x] Menu principal selon les 4 rôles
 - [x] Une route par écran
 - [x] Page d'accueil
 - [x] Fil d'Ariane
