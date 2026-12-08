@@ -34,8 +34,10 @@ class ProductDetailController
         $this->render($product, [], [], $this->safeReturnTo((string) ($this->app->request()->query->return ?? '/products')));
     }
 
-    public function update(int $id): void
+    /** @param mixed $id */
+    public function update($id): void
     {
+        $id = (int) $id;
         if (!$this->validCsrf($this->app->request()->data->csrf_token ?? null)) {
             $this->app->response()->status(403);
             $this->app->response()->write('Votre session a expiré.');
@@ -88,8 +90,10 @@ class ProductDetailController
         $this->app->redirect('/products/' . $id . '?return=' . rawurlencode($returnTo));
     }
 
-    public function delete(int $id): void
+    /** @param mixed $id */
+    public function delete($id): void
     {
+        $id = (int) $id;
         if (!$this->validCsrf($this->app->request()->data->csrf_token ?? null)) {
             $this->app->response()->status(403);
             $this->app->response()->write('Votre session a expiré.');

@@ -57,8 +57,10 @@ class OrderDetailController
         $this->session->delete('order_flash');
     }
 
-    public function update(int $id): void
+    /** @param mixed $id */
+    public function update($id): void
     {
+        $id = (int) $id;
         if (!$this->validCsrf($this->app->request()->data->csrf_token ?? null)) {
             $this->app->response()->status(403);
             $this->app->response()->write('Votre session a expiré.');
@@ -83,8 +85,10 @@ class OrderDetailController
         $this->app->redirect('/orders/' . $id . '?return=' . rawurlencode($returnTo));
     }
 
-    public function delete(int $id): void
+    /** @param mixed $id */
+    public function delete($id): void
     {
+        $id = (int) $id;
         if (!$this->validCsrf($this->app->request()->data->csrf_token ?? null)) {
             $this->app->response()->status(403);
             $this->app->response()->write('Votre session a expiré.');
