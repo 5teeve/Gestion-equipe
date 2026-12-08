@@ -2,6 +2,10 @@
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
+$query = ['search' => $search, 'sort' => $sort, 'dir' => $direction];
+$url = static function (array $changes = []) use ($base_url, $query): string {
+    return $base_url . 'admin/users?' . http_build_query(array_merge($query, $changes));
+};
 ?>
 <!doctype html>
 <html lang="fr">
@@ -32,6 +36,8 @@ $escape = static function ($value): string {
     <form method="get" action="<?= $escape($base_url) ?>admin/users" data-loading-form>
         <label for="search">Rechercher un compte</label>
         <input id="search" name="search" value="<?= $escape($search) ?>">
+        <input type="hidden" name="sort" value="<?= $escape($sort) ?>">
+        <input type="hidden" name="dir" value="<?= $escape($direction) ?>">
         <button type="submit" data-loading-label="Recherche…">Rechercher</button>
     </form>
     <?php if (!$items): ?>
@@ -40,7 +46,15 @@ $escape = static function ($value): string {
         </p>
     <?php else: ?>
     <table>
-        <thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead>
+        <thead><tr>
+            <?php foreach (['nom' => 'Nom', 'email' => 'E-mail', 'role' => 'Rôle', 'etat' => 'État'] as $key => $label):
+                $next = $sort === $key && $direction === 'asc' ? 'desc' : 'asc';
+                $mark = $sort === $key ? ($direction === 'asc' ? ' ↑' : ' ↓') : '';
+            ?>
+                <th scope="col"><a href="<?= $escape($url(['sort' => $key, 'dir' => $next, 'page' => 1])) ?>" aria-label="Trier par <?= $escape($label) ?>"><?= $escape($label . $mark) ?></a></th>
+            <?php endforeach; ?>
+            <th scope="col">Actions</th>
+        </tr></thead>
         <tbody>
         <?php foreach ($items as $item): ?>
             <tr>
@@ -76,8 +90,8 @@ $escape = static function ($value): string {
     </table>
     <?php endif; ?>
     <p>Page <?= $page ?> sur <?= $pages ?> · <?= $total ?> compte(s)</p>
-    <a href="<?= $escape($base_url) ?>admin/users?page=<?= max(1, $page - 1) ?>&amp;search=<?= rawurlencode($search) ?>">Précédent</a>
-    <a href="<?= $escape($base_url) ?>admin/users?page=<?= min($pages, $page + 1) ?>&amp;search=<?= rawurlencode($search) ?>">Suivant</a>
+    <a href="<?= $escape($url(['page' => max(1, $page - 1)])) ?>">Précédent</a>
+    <a href="<?= $escape($url(['page' => min($pages, $page + 1)])) ?>">Suivant</a>
 </main>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>

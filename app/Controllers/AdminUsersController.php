@@ -36,16 +36,29 @@ class AdminUsersController
         }
         $flash = $this->session->get('admin_users_flash');
         $this->session->delete('admin_users_flash');
-        $search = trim((string) ($this->app->request()->query->search ?? ''));
-        $page = max(1, (int) ($this->app->request()->query->page ?? 1));
-        $result = $this->user->paginate($page, 20, $search);
+        $query = $this->app->request()->query;
+        $search = trim((string) ($query->search ?? ''));
+        $sort = (string) ($query->sort ?? 'nom');
+        if (!in_array($sort, ['nom', 'email', 'role', 'etat'], true)) {
+            $sort = 'nom';
+        }
+        $direction = strtolower((string) ($query->dir ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $page = max(1, (int) ($query->page ?? 1));
+        $result = $this->user->paginate($page, 20, $search, $sort, $direction);
+        $pages = max(1, (int) ceil($result['total'] / 20));
+        if ($page > $pages) {
+            $page = $pages;
+            $result = $this->user->paginate($page, 20, $search, $sort, $direction);
+        }
 
         $this->app->render('admin/users.php', [
             'items' => $result['items'],
             'total' => $result['total'],
             'page' => $page,
-            'pages' => max(1, (int) ceil($result['total'] / 20)),
+            'pages' => $pages,
             'search' => $search,
+            'sort' => $sort,
+            'direction' => $direction,
             'csrf_token' => $token,
             'flash' => is_array($flash) ? $flash : [],
             'current_user_id' => (int) $this->session->get('user_id'),
