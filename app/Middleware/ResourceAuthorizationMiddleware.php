@@ -98,6 +98,12 @@ class ResourceAuthorizationMiddleware
     private function permissionFor(string $method, string $path, string $role, int $userId): ?bool
     {
         if (strpos($path, '/customers') === 0) {
+            if ($method === 'GET' && $path === '/customers/create') {
+                return $this->authorization->allows('customer.create', $role);
+            }
+            if ($method === 'GET' && preg_match('#^/customers/\d+/edit$#', $path) === 1) {
+                return $this->authorization->allows('customer.update', $role);
+            }
             $action = $this->resourceAction($method, $path);
             return preg_match('#^/customers(?:/(\d+))?(?:/(update|delete|restore))?$#', $path) === 1
                 && $action !== null

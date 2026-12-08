@@ -2,6 +2,7 @@
 
 use App\Controllers\AuthController;
 use App\Controllers\CustomerController;
+use App\Controllers\CustomerFormController;
 use App\Controllers\AdminUsersController;
 use App\Controllers\CustomerDetailController;
 use App\Controllers\OrderDetailController;
@@ -30,6 +31,10 @@ $router->group('', function (Router $router) {
     $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
         $router->get('/customers', [CustomerController::class, 'index']);
+        $router->get('/customers/create', [CustomerFormController::class, 'create']);
+        $router->post('/customers', [CustomerFormController::class, 'store']);
+        $router->get('/customers/@id/edit', [CustomerFormController::class, 'edit']);
+        $router->post('/customers/@id/update', [CustomerFormController::class, 'update']);
         $router->get('/products', [ProductController::class, 'index']);
         $router->get('/products/@id', [ProductDetailController::class, 'show']);
         $router->post('/products/@id/update', [ProductDetailController::class, 'update']);
