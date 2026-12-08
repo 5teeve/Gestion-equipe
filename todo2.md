@@ -114,13 +114,13 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 # PARTIE 2 — MIHAJA
 
 ## 4. Liste (clients, produits, commandes)
-- [ ] Liste des **clients** (niveau 1) : tableau, pagination serveur, recherche
-- [ ] Liste des **produits** : tri par colonne, filtre par catégorie, recherche
-- [ ] Liste des **commandes** : tri, filtre par statut, client et période
-- [ ] Tri sur toutes les données (pas la page courante)
-- [ ] Recherche avec délai (debounce)
+- [x] Liste des **clients** (niveau 1) : tableau, pagination serveur, recherche
+- [x] Liste des **produits** : tri par colonne, filtre par catégorie, recherche
+- [x] Liste des **commandes** : tri, filtre par statut, client et période
+- [x] Tri sur toutes les données (pas la page courante)
+- [x] Recherche avec délai (debounce)
 - [ ] Filtres conservés au retour depuis le détail
-- [ ] Message « aucun résultat » si liste vide
+- [x] Message « aucun résultat » si liste vide
 
 ## 5. Détail
 - [ ] Fiche **client** avec ses commandes
