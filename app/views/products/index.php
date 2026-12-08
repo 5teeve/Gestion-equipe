@@ -84,6 +84,15 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
         </form>
 
         <div class="table-wrap">
+            <?php $returnToList = '/products?' . http_build_query([
+                'q' => $search,
+                'category' => $category_id,
+                'status' => $status,
+                'sort' => $sort,
+                'dir' => $direction,
+                'page' => $page,
+                'per_page' => $per_page,
+            ]); ?>
             <table>
                 <thead><tr>
                     <?php foreach (['nom' => 'Produit', 'categorie' => 'Catégorie', 'prix' => 'Prix', 'stock' => 'Stock'] as $key => $label):
@@ -103,7 +112,7 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
                     </td></tr>
                 <?php else: foreach ($products as $product): ?>
                     <tr>
-                        <td class="customer-name"><?= $escape($product['nom']) ?></td>
+                        <td class="customer-name"><a href="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>?return=<?= rawurlencode($returnToList) ?>"><?= $escape($product['nom']) ?></a></td>
                         <td><?= $escape($product['categorie']) ?></td>
                         <td><?= number_format((float) $product['prix'], 0, ',', ' ') ?> Ar</td>
                         <td><?= (int) $product['stock'] ?></td>

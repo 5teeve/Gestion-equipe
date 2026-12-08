@@ -73,7 +73,7 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 - [ ] Recherche (avec délai/debounce)
 - [ ] Filtres : statut, priorité, propriétaire (admin)
 - [ ] Pagination côté serveur
-- [ ] Filtres conservés au retour depuis le détail
+- [x] Filtres conservés au retour depuis le détail
 - [ ] Message « aucune tâche » si liste vide
 
 ## 5. Détail d'une tâche

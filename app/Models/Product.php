@@ -73,4 +73,60 @@ class Product extends ActiveRecord
         }
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /** @return array<string, mixed>|null */
+    public function findDetail(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT p.id, p.category_id, p.nom, p.prix, p.stock, p.deleted_at,
+                    c.nom AS categorie
+             FROM products p
+             INNER JOIN categories c ON c.id = p.category_id
+             WHERE p.id = :id'
+        );
+        $statement->execute([':id' => $id]);
+        $product = $statement->fetch(PDO::FETCH_ASSOC);
+        return is_array($product) ? $product : null;
+    }
+
+    public function updateDetails(int $id, string $name, int $categoryId, float $price, int $stock): bool
+    {
+        $statement = $this->db->prepare(
+            'UPDATE products SET nom = :name, category_id = :category_id, prix = :price, stock = :stock
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        return $statement->execute([
+            ':name' => $name,
+            ':category_id' => $categoryId,
+            ':price' => $price,
+            ':stock' => $stock,
+            ':id' => $id,
+        ]);
+    }
+
+    public function softDelete(int $id, int $userId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $statement = $this->db->prepare(
+                'UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL'
+            );
+            $statement->execute([':id' => $id]);
+            if ($statement->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+            $audit = $this->db->prepare(
+                'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+            );
+            $audit->execute([':user_id' => $userId, ':action' => 'product.delete', ':target' => 'products#' . $id]);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
 }

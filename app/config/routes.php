@@ -2,9 +2,13 @@
 
 use App\Controllers\AuthController;
 use App\Controllers\CustomerController;
+use App\Controllers\AdminUsersController;
+use App\Controllers\CustomerDetailController;
+use App\Controllers\OrderDetailController;
 use App\Controllers\ProfileController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
+use App\Controllers\ProductDetailController;
 use App\Controllers\TeamHomeController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\AdminMiddleware;
@@ -27,10 +31,17 @@ $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
         $router->get('/customers', [CustomerController::class, 'index']);
         $router->get('/products', [ProductController::class, 'index']);
+        $router->get('/products/@id', [ProductDetailController::class, 'show']);
+        $router->post('/products/@id/update', [ProductDetailController::class, 'update']);
+        $router->post('/products/@id/delete', [ProductDetailController::class, 'delete']);
         $router->get('/orders', [OrderController::class, 'index']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
         $router->post('/logout', [AuthController::class, 'logout']);
+        $router->get('/customers/@id', [CustomerDetailController::class, 'show']);
+        $router->get('/orders/@id', [OrderDetailController::class, 'show']);
+        $router->post('/orders/@id/update', [OrderDetailController::class, 'update']);
+        $router->post('/orders/@id/delete', [OrderDetailController::class, 'delete']);
 
         $router->group('/admin', function (Router $router) {
             $router->get('/users', [AdminUsersController::class, 'index']);

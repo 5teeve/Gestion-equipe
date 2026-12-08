@@ -120,17 +120,17 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Liste des **commandes** : tri, filtre par statut, client et période
 - [x] Tri sur toutes les données (pas la page courante)
 - [x] Recherche avec délai (debounce)
-- [ ] Filtres conservés au retour depuis le détail
+- [x] Filtres conservés au retour depuis le détail
 - [x] Message « aucun résultat » si liste vide
 
 ## 5. Détail
-- [ ] Fiche **client** avec ses commandes
-- [ ] Fiche **commande** avec ses lignes, le total et l'historique des statuts
-- [ ] Fiche **produit** (catégorie, prix, stock)
-- [ ] Gestion d'un id inexistant (404)
-- [ ] Éviter le N+1 : lignes et produits d'une commande chargés en une requête
-- [ ] Actions affichées selon les droits
-- [ ] Retour vers la liste, URL partageable
+- [x] Fiche **client** avec ses commandes
+- [x] Fiche **commande** avec ses lignes, le total et l'historique des statuts
+- [x] Fiche **produit** (catégorie, prix, stock)
+- [x] Gestion d'un id inexistant (404)
+- [x] Éviter le N+1 : lignes et produits d'une commande chargés en une requête
+- [x] Actions affichées selon les droits
+- [x] Retour vers la liste, URL partageable
 
 ## 6. Formulaire (créer / modifier)
 - [ ] Formulaire client (nom, téléphone, e-mail, adresse)

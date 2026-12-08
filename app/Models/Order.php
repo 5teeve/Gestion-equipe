@@ -102,4 +102,129 @@ class Order extends ActiveRecord
         $statement = $this->db->query('SELECT id, nom FROM customers WHERE deleted_at IS NULL ORDER BY nom');
         return $statement === false ? [] : $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /** @return array<string, mixed>|null */
+    public function findDetail(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT o.id, o.customer_id, o.user_id, o.id_statut, o.date_commande, o.total, o.deleted_at,
+                    c.nom AS client, c.email AS client_email, c.telephone AS client_telephone,
+                    s.val AS statut, u.nom AS employe
+             FROM orders o
+             INNER JOIN customers c ON c.id = o.customer_id
+             INNER JOIN statut s ON s.id = o.id_statut
+             INNER JOIN users u ON u.id = o.user_id
+             WHERE o.id = :id AND o.deleted_at IS NULL'
+        );
+        $statement->execute([':id' => $id]);
+        $order = $statement->fetch(PDO::FETCH_ASSOC);
+        return is_array($order) ? $order : null;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function linesWithProducts(int $orderId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT ol.id, ol.product_id, ol.quantite, ol.prix_unitaire,
+                    p.nom AS produit, c.nom AS categorie
+             FROM order_lines ol
+             INNER JOIN products p ON p.id = ol.product_id
+             INNER JOIN categories c ON c.id = p.category_id
+             WHERE ol.order_id = :order_id
+             ORDER BY ol.id'
+        );
+        $statement->execute([':order_id' => $orderId]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function statusHistory(int $orderId): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT h.created_at, old_status.val AS ancien_statut,
+                    new_status.val AS nouveau_statut, u.nom AS utilisateur
+             FROM order_history h
+             LEFT JOIN statut old_status ON old_status.id = h.ancien_statut_id
+             INNER JOIN statut new_status ON new_status.id = h.nouveau_statut_id
+             INNER JOIN users u ON u.id = h.user_id
+             WHERE h.order_id = :order_id
+             ORDER BY h.created_at DESC, h.id DESC'
+        );
+        $statement->execute([':order_id' => $orderId]);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @param array<int, string> $allowedStatuses */
+    public function changeStatus(int $orderId, int $userId, int $newStatusId, array $allowedStatuses): bool
+    {
+        if ($orderId < 1 || $userId < 1 || $newStatusId < 1) {
+            return false;
+        }
+        $this->db->beginTransaction();
+        try {
+            $current = $this->db->prepare(
+                'SELECT o.id_statut, s.val FROM orders o INNER JOIN statut s ON s.id = o.id_statut
+                 WHERE o.id = :id AND o.deleted_at IS NULL'
+            );
+            $current->execute([':id' => $orderId]);
+            $record = $current->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($record) || !in_array((string) $record['val'], $allowedStatuses, true)) {
+                $this->db->rollBack();
+                return false;
+            }
+            $valid = $this->db->prepare('SELECT val FROM statut WHERE id = :id');
+            $valid->execute([':id' => $newStatusId]);
+            if (!is_string($valid->fetchColumn())) {
+                $this->db->rollBack();
+                return false;
+            }
+            $update = $this->db->prepare('UPDATE orders SET id_statut = :status WHERE id = :id');
+            $update->execute([':status' => $newStatusId, ':id' => $orderId]);
+            if ((int) $record['id_statut'] !== $newStatusId) {
+                $history = $this->db->prepare(
+                    'INSERT INTO order_history (order_id, user_id, ancien_statut_id, nouveau_statut_id)
+                     VALUES (:order_id, :user_id, :old_status, :new_status)'
+                );
+                $history->execute([
+                    ':order_id' => $orderId,
+                    ':user_id' => $userId,
+                    ':old_status' => (int) $record['id_statut'],
+                    ':new_status' => $newStatusId,
+                ]);
+            }
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    public function softDelete(int $orderId, int $userId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $statement = $this->db->prepare(
+                'UPDATE orders SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL'
+            );
+            $statement->execute([':id' => $orderId]);
+            if ($statement->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+            $audit = $this->db->prepare(
+                'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+            );
+            $audit->execute([':user_id' => $userId, ':action' => 'order.delete', ':target' => 'orders#' . $orderId]);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
 }

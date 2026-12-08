@@ -58,4 +58,34 @@ class Customer extends ActiveRecord
 
         return ['items' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
+
+    /** @return array<string, mixed>|null */
+    public function findDetail(int $id): ?array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id, nom, telephone, email, adresse, deleted_at FROM customers WHERE id = :id'
+        );
+        $statement->execute([':id' => $id]);
+        $customer = $statement->fetch(PDO::FETCH_ASSOC);
+        return is_array($customer) ? $customer : null;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function ordersForCustomer(int $customerId, ?int $userId = null): array
+    {
+        $sql = 'SELECT o.id, o.date_commande, o.total, o.deleted_at, s.val AS statut,
+                       (SELECT COUNT(*) FROM order_lines ol WHERE ol.order_id = o.id) AS lignes
+                FROM orders o
+                INNER JOIN statut s ON s.id = o.id_statut
+                WHERE o.customer_id = :customer_id AND o.deleted_at IS NULL';
+        $params = [':customer_id' => $customerId];
+        if ($userId !== null) {
+            $sql .= ' AND o.user_id = :user_id';
+            $params[':user_id'] = $userId;
+        }
+        $sql .= ' ORDER BY o.date_commande DESC, o.id DESC';
+        $statement = $this->db->prepare($sql);
+        $statement->execute($params);
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
