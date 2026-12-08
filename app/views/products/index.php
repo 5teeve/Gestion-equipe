@@ -26,6 +26,16 @@ $url = static function (array $changes = []) use ($query): string {
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
 $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
+$returnToList = '/products?' . http_build_query([
+    'q' => $search,
+    'category' => $category_id,
+    'status' => $status,
+    'sort' => $sort,
+    'dir' => $direction,
+    'page' => $page,
+    'per_page' => $per_page,
+]);
+$createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList);
 ?>
 <!doctype html>
 <html lang="fr">
@@ -50,8 +60,11 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
-            <h2 id="list-title">Liste des produits</h2>
-            <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+            <div>
+                <h2 id="list-title">Liste des produits</h2>
+                <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+            </div>
+            <?php if ($can_manage): ?><a class="create-link" href="<?= $escape($createUrl) ?>">+ Nouveau produit</a><?php endif; ?>
         </div>
         <p class="list-loading" role="status" aria-live="polite" data-list-loading hidden>Chargement des produits…</p>
         <form class="filters" method="get" action="<?= $escape($base_url) ?>products" role="search">
@@ -90,15 +103,6 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
         </form>
 
         <div class="table-wrap">
-            <?php $returnToList = '/products?' . http_build_query([
-                'q' => $search,
-                'category' => $category_id,
-                'status' => $status,
-                'sort' => $sort,
-                'dir' => $direction,
-                'page' => $page,
-                'per_page' => $per_page,
-            ]); ?>
             <table>
                 <thead><tr>
                     <?php foreach (['nom' => 'Produit', 'categorie' => 'Catégorie', 'prix' => 'Prix', 'stock' => 'Stock'] as $key => $label):

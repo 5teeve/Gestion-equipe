@@ -32,7 +32,10 @@ $productId = (int) $product['id'];
             <h1><?= $escape($product['nom']) ?></h1>
             <?php if ($product['deleted_at'] !== null): ?><span class="badge deleted">Produit supprimé</span><?php endif; ?>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
+        <div class="header-actions">
+            <?php if ($can_manage && $product['deleted_at'] === null): ?><a class="profile-link" href="<?= $escape($base_url) ?>products/<?= $productId ?>/edit?return=<?= rawurlencode($return_to) ?>">Modifier le produit</a><?php endif; ?>
+            <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
+        </div>
     </header>
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>

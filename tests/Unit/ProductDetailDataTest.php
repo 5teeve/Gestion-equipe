@@ -41,6 +41,20 @@ class ProductDetailDataTest extends TestCase
         self::assertNull((new Product($this->db))->findDetail(999));
     }
 
+    public function testCreateProductStoresCategoryNamePriceAndStock(): void
+    {
+        $model = new Product($this->db);
+
+        $id = $model->createProduct('Papier quadrillé', 1, 4500, 24);
+        $product = $model->findDetail($id);
+
+        self::assertIsArray($product);
+        self::assertSame('Papier quadrillé', $product['nom']);
+        self::assertSame(1, (int) $product['category_id']);
+        self::assertSame(4500.0, (float) $product['prix']);
+        self::assertSame(24, (int) $product['stock']);
+    }
+
     public function testManagerActionsUpdateAndSoftDeleteProductWithAuditLog(): void
     {
         $product = new Product($this->db);

@@ -137,6 +137,36 @@ class Customer extends ActiveRecord
             'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
         );
         $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
+    /** @param array{nom: string, telephone: ?string, email: ?string, adresse: ?string} $values */
+    public function createCustomer(array $values): int
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO customers (nom, telephone, email, adresse)
+             VALUES (:nom, :telephone, :email, :adresse)'
+        );
+        $statement->execute([
+            ':nom' => $values['nom'],
+            ':telephone' => $values['telephone'],
+            ':email' => $values['email'],
+            ':adresse' => $values['adresse'],
+        ]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    /** @param array{nom: string, telephone: ?string, email: ?string, adresse: ?string} $values */
+    public function updateCustomer(int $id, array $values): bool
+    {
+        $statement = $this->db->prepare(
+            'UPDATE customers SET nom = :nom, telephone = :telephone, email = :email, adresse = :adresse
+             WHERE id = :id AND deleted_at IS NULL'
+        );
+        return $statement->execute([
+            ':nom' => $values['nom'],
+            ':telephone' => $values['telephone'],
+            ':email' => $values['email'],
+            ':adresse' => $values['adresse'],
+            ':id' => $id,
+        ]);
     }
 
     /** @return array<int, array<string, mixed>> */

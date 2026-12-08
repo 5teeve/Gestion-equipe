@@ -7,3 +7,5 @@
 .row-actions form { margin: 3px 0; }
 .table-action { border: 0; padding: 4px 0; background: none; color: #246b4b; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
 .table-action.danger { color: #a23d34; }
+.create-link{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:8px;background:#4256b8;color:#fff;text-decoration:none;font-size:13px;font-weight:650}.create-link:hover{background:#34469e}@media(max-width:650px){.list-heading{align-items:flex-start;gap:12px;flex-direction:column}}
+.list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}

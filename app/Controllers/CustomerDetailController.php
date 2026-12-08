@@ -40,12 +40,19 @@ class CustomerDetailController
         );
         $returnTo = (string) ($this->app->request()->query->return ?? '/customers');
         $returnTo = $this->safeReturnTo($returnTo);
+        $flash = $this->session->get('customer_flash');
+        if ($flash !== null) {
+            $this->session->delete('customer_flash');
+        }
 
         $this->app->render('customers/show.php', [
             'customer' => $customer,
             'orders' => $orders,
             'can_view_orders' => $this->authorization->allows('order.view_all', $role)
                 || $this->authorization->allows('order.view_own', $role),
+            'can_update' => $customer['deleted_at'] === null
+                && $this->authorization->allows('customer.update', $role),
+            'flash' => is_string($flash) ? $flash : null,
             'return_to' => $returnTo,
         ]);
     }

@@ -24,6 +24,15 @@ $url = static function (array $changes = []) use ($query): string {
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
 $hasCriteria = $search !== '' || $status !== 'active';
+$returnToList = '/customers?' . http_build_query([
+    'q' => $search,
+    'status' => $status,
+    'sort' => $sort,
+    'dir' => $direction,
+    'page' => $page,
+    'per_page' => $per_page,
+]);
+$createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList);
 ?>
 <!doctype html>
 <html lang="fr">
@@ -52,6 +61,7 @@ $hasCriteria = $search !== '' || $status !== 'active';
                 <h2 id="list-title">Liste des clients</h2>
                 <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
             </div>
+            <a class="create-link" href="<?= $escape($createUrl) ?>">+ Nouveau client</a>
         </div>
 
         <p class="list-loading" role="status" aria-live="polite" data-list-loading hidden>Chargement des clients…</p>
@@ -82,14 +92,6 @@ $hasCriteria = $search !== '' || $status !== 'active';
         </form>
 
         <div class="table-wrap">
-            <?php $returnToList = '/customers?' . http_build_query([
-                'q' => $search,
-                'status' => $status,
-                'sort' => $sort,
-                'dir' => $direction,
-                'page' => $page,
-                'per_page' => $per_page,
-            ]); ?>
             <table>
                 <thead><tr>
                     <?php foreach (['nom' => 'Nom', 'telephone' => 'Téléphone', 'email' => 'E-mail', 'adresse' => 'Adresse'] as $key => $label):

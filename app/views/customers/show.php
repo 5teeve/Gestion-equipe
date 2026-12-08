@@ -3,6 +3,8 @@
 /** @var array<string, mixed> $customer */
 /** @var array<int, array<string, mixed>> $orders */
 /** @var bool $can_view_orders */
+/** @var bool $can_update */
+/** @var string|null $flash */
 /** @var string $return_to */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -28,8 +30,13 @@ $backLabel = strpos($return_to, '/orders/') === 0 ? 'Retour à la commande' : 'R
             <h1><?= $escape($customer['nom']) ?></h1>
             <?php if ($customer['deleted_at'] !== null): ?><span class="badge deleted">Client supprimé</span><?php endif; ?>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
+        <div class="header-actions">
+            <?php if ($can_update): ?><a class="profile-link" href="<?= $escape($base_url) ?>customers/<?= $customerId ?>/edit?return=<?= rawurlencode($return_to) ?>">Modifier le client</a><?php endif; ?>
+            <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
+        </div>
     </header>
+
+    <?php if ($flash !== null): ?><p class="notice" role="status"><?= $escape($flash) ?></p><?php endif; ?>
 
     <section class="detail-card" aria-labelledby="contact-title">
         <div class="section-heading"><div><p class="eyebrow">Coordonnées</p><h2 id="contact-title">Informations du client</h2></div></div>

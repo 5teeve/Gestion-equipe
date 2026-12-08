@@ -62,8 +62,11 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
-            <h2 id="list-title">Liste des commandes</h2>
-            <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+            <div>
+                <h2 id="list-title">Liste des commandes</h2>
+                <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
+            </div>
+            <a class="create-link" href="<?= $escape($base_url) ?>orders/create?return=<?= rawurlencode('/orders?' . http_build_query($query + ['sort' => $sort, 'dir' => $direction, 'page' => $page])) ?>">+ Nouvelle commande</a>
         </div>
         <p class="list-loading" role="status" aria-live="polite" data-list-loading hidden>Chargement des commandes…</p>
         <form class="filters" method="get" action="<?= $escape($base_url) ?>orders" role="search">

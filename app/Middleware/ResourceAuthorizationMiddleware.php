@@ -116,6 +116,12 @@ class ResourceAuthorizationMiddleware
     private function permissionFor(string $method, string $path, string $role, int $userId): ?bool
     {
         if (strpos($path, '/customers') === 0) {
+            if ($method === 'GET' && $path === '/customers/create') {
+                return $this->authorization->allows('customer.create', $role);
+            }
+            if ($method === 'GET' && preg_match('#^/customers/\d+/edit$#', $path) === 1) {
+                return $this->authorization->allows('customer.update', $role);
+            }
             $action = $this->resourceAction($method, $path);
             return preg_match('#^/customers(?:/(\d+))?(?:/(update|delete|restore|force-delete))?$#', $path) === 1
                 && $action !== null
@@ -123,10 +129,23 @@ class ResourceAuthorizationMiddleware
         }
 
         if (strpos($path, '/products') === 0 || strpos($path, '/categories') === 0) {
+            if ($method === 'GET' && $path === '/products/create') {
+                return $this->authorization->allows('catalog.manage', $role);
+            }
+            if ($method === 'GET' && preg_match('#^/products/\d+/edit$#', $path) === 1) {
+                return $this->authorization->allows('catalog.manage', $role);
+            }
+            if ($method === 'POST' && preg_match('#^/products/\d+/save$#', $path) === 1) {
+                return $this->authorization->allows('catalog.manage', $role);
+            }
             $action = $this->resourceAction($method, $path);
             return preg_match('#^/(?:products|categories)(?:/(\d+))?(?:/(update|delete|restore|force-delete))?$#', $path) === 1
                 && $action !== null
                 && $this->authorization->allows('catalog.' . ($action === 'view' ? 'view' : ($action === 'force-delete' ? 'force_delete' : 'manage')), $role);
+        }
+
+        if ($method === 'GET' && $path === '/orders/create') {
+            return $this->authorization->allows('order.create', $role);
         }
 
         if ($path === '/orders') {

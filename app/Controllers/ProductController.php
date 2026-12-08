@@ -5,22 +5,22 @@ namespace App\Controllers;
 
 use App\Models\Product;
 use App\Utils\RoleAuthorization;
-use flight\Session;
 use flight\Engine;
+use flight\Session;
 
 class ProductController
 {
     private Engine $app;
     private Product $product;
-    private Session $session;
     private RoleAuthorization $authorization;
+    private Session $session;
 
-    public function __construct(Engine $app, Product $product, Session $session, RoleAuthorization $authorization)
+    public function __construct(Engine $app, Product $product, RoleAuthorization $authorization, Session $session)
     {
         $this->app = $app;
         $this->product = $product;
-        $this->session = $session;
         $this->authorization = $authorization;
+        $this->session = $session;
     }
 
     public function index(): void
@@ -73,6 +73,7 @@ class ProductController
             'can_delete' => $this->authorization->allows('catalog.manage', $role),
             'can_restore' => $this->authorization->allows('catalog.manage', $role),
             'can_force_delete' => $this->authorization->allows('catalog.force_delete', $role),
+            'can_manage' => $this->authorization->allows('catalog.manage', (string) $this->session->get('role')),
         ]);
     }
 }
