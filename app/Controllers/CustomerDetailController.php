@@ -23,8 +23,9 @@ class CustomerDetailController
         $this->authorization = $authorization;
     }
 
-    public function show(int $id): void
+    public function show($id): void
     {
+        $id = (int) $id;
         $customer = $this->customer->findDetail($id);
         if ($customer === null) {
             $this->app->halt(404, 'Client introuvable.');

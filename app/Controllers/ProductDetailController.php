@@ -23,8 +23,9 @@ class ProductDetailController
         $this->session = $session;
     }
 
-    public function show(int $id): void
+    public function show($id): void
     {
+        $id = (int) $id;
         $product = $this->product->findDetail($id);
         if ($product === null) {
             $this->app->halt(404, 'Produit introuvable.');

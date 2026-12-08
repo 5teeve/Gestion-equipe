@@ -26,8 +26,9 @@ class OrderDetailController
         $this->db = $db;
     }
 
-    public function show(int $id): void
+    public function show($id): void
     {
+        $id = (int) $id;
         $order = $this->order->findDetail($id);
         if ($order === null) {
             $this->app->halt(404, 'Commande introuvable.');
