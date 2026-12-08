@@ -47,9 +47,9 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Créer le projet sur github
 - [x] Schéma BDD : `users(id, nom, email, mdp, role)`
 - [x] Secrets en variables d'environnement (jamais dans le code)
-- [ ] Remplacer les tables `tasks`, `comments`, `task_history` par `customers`, `categories`, `products`, `orders`, `order_lines`, `order_history`
-- [ ] Garder `audit_log` et `statut` (nouvelles valeurs de statut)
-- [ ] Contraintes : `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY` (+ `PRAGMA foreign_keys = ON`)
+- [x] Remplacer les tables `tasks`, `comments`, `task_history` par `customers`, `categories`, `products`, `orders`, `order_lines`, `order_history`
+- [x] Garder `audit_log` et `statut` (nouvelles valeurs de statut)
+- [x] Contraintes : `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY` (+ `PRAGMA foreign_keys = ON`)
 - [ ] Schéma du modèle de données (diagramme)
 - [ ] Nouveau `seeds.sql` : 1 administrateur, 1 gestionnaire, 2 utilisateurs, ~15 clients, 6 catégories, ~40 produits, ~25 commandes avec lignes
 - [ ] Modèles : `Customer`, `Category`, `Product`, `Order` (avec ses lignes)
