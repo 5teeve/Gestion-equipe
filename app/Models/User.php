@@ -7,13 +7,14 @@ use PDO;
 
 class User
 {
-    public const ROLE_ADMIN  = 'admin';
-    public const ROLE_MEMBRE = 'membre';
+    public const ROLE_ADMINISTRATEUR = 'administrateur';
+    public const ROLE_UTILISATEUR = 'utilisateur';
 
     public function __construct(private PDO $db)
     {
     }
 
+    /** @return array<string, mixed>|null */
     public function findById(int $id): ?array
     {
         $st = $this->db->prepare('SELECT id, nom, email, role FROM users WHERE id = :id');
@@ -21,6 +22,7 @@ class User
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    /** @return array<string, mixed>|null */
     private function findByEmailWithHash(string $email): ?array
     {
         $st = $this->db->prepare('SELECT id, nom, email, mdp, role FROM users WHERE email = :email');
@@ -44,16 +46,19 @@ class User
             ':nom'   => $nom,
             ':email' => $email,
             ':mdp'   => password_hash($password, PASSWORD_DEFAULT),
-            ':role'  => self::ROLE_MEMBRE,
+            ':role'  => self::ROLE_UTILISATEUR,
         ]);
         return (int) $this->db->lastInsertId();
     }
 
+    /** @return array<string, mixed>|null */
     public function authenticate(string $email, string $password): ?array
     {
         $user = $this->findByEmailWithHash($email);
 
-        $hash = $user['mdp'] ?? '$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
+        $hash = is_string($user['mdp'] ?? null)
+            ? $user['mdp']
+            : '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS';
 
         if (!password_verify($password, $hash) || $user === null) {
             return null;
@@ -94,7 +99,7 @@ class User
         $st->execute([':email' => $email]);
         $hash = $st->fetchColumn();
 
-        if ($hash === false || !password_verify($ancien, $hash)) {
+        if (!is_string($hash) || !password_verify($ancien, $hash)) {
             return false;
         }
 
@@ -106,6 +111,7 @@ class User
     }
 
 
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public function paginate(int $page = 1, int $perPage = 10, string $search = ''): array
     {
         $page    = max(1, $page);

@@ -18,7 +18,7 @@ $escape = static function ($value): string {
         <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </nav>
     <h1>Bonjour, <?= $escape($user['nom']) ?></h1>
-    <p>Connecté en tant que <?= $user['role'] === 'admin' ? 'administrateur' : 'membre' ?>.</p>
+    <p>Connecté en tant que <?= $escape($user['role']) ?>.</p>
     <p>La gestion des tâches sera disponible ici.</p>
     <form method="post" action="<?= $escape($base_url) ?>logout">
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
