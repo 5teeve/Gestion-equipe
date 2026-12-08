@@ -137,6 +137,8 @@ class Customer extends ActiveRecord
             'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
         );
         $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
+    }
+
     /** @param array{nom: string, telephone: ?string, email: ?string, adresse: ?string} $values */
     public function createCustomer(array $values): int
     {
