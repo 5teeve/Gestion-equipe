@@ -103,7 +103,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Icône et texte accompagnent la couleur des messages
 - [ ] États « liste vide » pour clients, produits et commandes
 - [ ] Pour chaque écran : chargement, vide, succès, erreur
-- [ ] Aucun détail technique affiché en erreur hors développement
+- [x] Aucun détail technique affiché en erreur hors développement
 
 ## Recette finale
 - [ ] Parcours administrateur complet (comptes, corbeille, suppression définitive, journal)

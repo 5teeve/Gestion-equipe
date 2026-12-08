@@ -59,6 +59,7 @@ error_reporting(E_ALL);
 // Flight core settings from merged Config
 $app->set('flight.base_url', $config->baseUrl());
 $app->set('flight.case_sensitive', false);
+$app->set('flight.debug', $config->isDebug());
 $app->set('flight.log_errors', true);
 // Let Tracy handle errors when debug is on
 $app->set('flight.handle_errors', $config->isDebug() === false);
