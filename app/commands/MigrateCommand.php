@@ -208,14 +208,20 @@ class MigrateCommand extends AbstractBaseCommand
     {
         $driver = $db->getAttribute(\PDO::ATTR_DRIVER_NAME);
         $useTransaction = in_array($driver, ['sqlite', 'mysql', 'pgsql'], true);
-
-        if ($useTransaction) {
-            $db->beginTransaction();
-        }
+        $statements = $this->splitSql($sql);
+        $toggleSqliteForeignKeys = $driver === 'sqlite'
+            && isset($statements[0], $statements[count($statements) - 1])
+            && strcasecmp(rtrim($statements[0], ';'), 'PRAGMA foreign_keys = OFF') === 0
+            && strcasecmp(rtrim($statements[count($statements) - 1], ';'), 'PRAGMA foreign_keys = ON') === 0;
 
         try {
-            // Split on semicolons at end of lines for multi-statement files
-            $statements = $this->splitSql($sql);
+            if ($toggleSqliteForeignKeys) {
+                $db->exec(array_shift($statements));
+            }
+            if ($useTransaction) {
+                $db->beginTransaction();
+            }
+
             foreach ($statements as $statement) {
                 $db->exec($statement);
             }
@@ -228,9 +234,15 @@ class MigrateCommand extends AbstractBaseCommand
             if ($useTransaction && $db->inTransaction()) {
                 $db->commit();
             }
+            if ($toggleSqliteForeignKeys) {
+                $db->exec('PRAGMA foreign_keys = ON');
+            }
         } catch (\Throwable $e) {
             if ($useTransaction && $db->inTransaction()) {
                 $db->rollBack();
+            }
+            if ($toggleSqliteForeignKeys) {
+                $db->exec('PRAGMA foreign_keys = ON');
             }
             throw $e;
         }
