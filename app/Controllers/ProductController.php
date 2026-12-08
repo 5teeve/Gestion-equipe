@@ -4,26 +4,34 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\Product;
+use App\Utils\RoleAuthorization;
+use flight\Session;
 use flight\Engine;
 
 class ProductController
 {
     private Engine $app;
     private Product $product;
+    private Session $session;
+    private RoleAuthorization $authorization;
 
-    public function __construct(Engine $app, Product $product)
+    public function __construct(Engine $app, Product $product, Session $session, RoleAuthorization $authorization)
     {
         $this->app = $app;
         $this->product = $product;
+        $this->session = $session;
+        $this->authorization = $authorization;
     }
 
     public function index(): void
     {
+        $role = (string) $this->session->get('role');
         $query = $this->app->request()->query;
         $search = trim((string) ($query->q ?? ''));
         $categoryId = max(0, (int) ($query->category ?? 0));
         $status = (string) ($query->status ?? 'active');
-        if (!in_array($status, ['active', 'deleted', 'all'], true)) {
+        if (!in_array($status, ['active', 'deleted', 'all'], true)
+            || !$this->authorization->allows('catalog.manage', $role)) {
             $status = 'active';
         }
         $sort = (string) ($query->sort ?? 'nom');
@@ -41,6 +49,13 @@ class ProductController
             $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction);
         }
 
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token)) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+        $flash = (string) ($this->session->get('product_flash') ?? '');
+        $this->session->delete('product_flash');
         $this->app->render('products/index.php', [
             'products' => $result['items'],
             'categories' => $this->product->categories(),
@@ -53,6 +68,11 @@ class ProductController
             'status' => $status,
             'sort' => $sort,
             'direction' => $direction,
+            'csrf_token' => $token,
+            'flash' => $flash,
+            'can_delete' => $this->authorization->allows('catalog.manage', $role),
+            'can_restore' => $this->authorization->allows('catalog.manage', $role),
+            'can_force_delete' => $this->authorization->allows('catalog.force_delete', $role),
         ]);
     }
 }

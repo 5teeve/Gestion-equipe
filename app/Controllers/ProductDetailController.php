@@ -109,6 +109,40 @@ class ProductDetailController
         $this->app->redirect($this->safeReturnTo((string) ($this->app->request()->data->return_to ?? '/products')));
     }
 
+    /** @param mixed $id */
+    public function restore($id): void
+    {
+        $this->changeState((int) $id, 'restore');
+    }
+
+    /** @param mixed $id */
+    public function forceDelete($id): void
+    {
+        $this->changeState((int) $id, 'force-delete');
+    }
+
+    private function changeState(int $id, string $action): void
+    {
+        if (!$this->validCsrf($this->app->request()->data->csrf_token ?? null)) {
+            $this->app->response()->status(403);
+            $this->app->response()->write('Votre session a expiré.');
+            return;
+        }
+        $userId = (int) $this->session->get('user_id');
+        if ($action === 'restore') {
+            $done = $this->product->restore($id, $userId);
+            $message = $done ? 'Produit restauré.' : 'Ce produit est déjà actif ou introuvable.';
+        } else {
+            $done = $this->product->forceDelete($id, $userId);
+            $message = $done
+                ? 'Produit supprimé définitivement.'
+                : 'Suppression définitive refusée : ce produit figure dans des commandes.';
+        }
+        $this->session->set('product_flash', $message);
+        $returnTo = $this->safeReturnTo((string) ($this->app->request()->data->return_to ?? '/products?status=deleted'));
+        $this->app->redirect($returnTo);
+    }
+
     /** @param array<string, string> $errors
      *  @param array<string, mixed> $old
      *  @param array<string, mixed> $product
@@ -123,6 +157,10 @@ class ProductDetailController
             'categories' => $this->product->categories(),
             'can_manage' => $this->authorization->allows('catalog.manage', $role)
                 && $product['deleted_at'] === null,
+            'can_restore' => $this->authorization->allows('catalog.manage', $role)
+                && $product['deleted_at'] !== null,
+            'can_force_delete' => $this->authorization->allows('catalog.force_delete', $role)
+                && $product['deleted_at'] !== null,
             'csrf_token' => $this->csrfToken(),
             'flash' => $flash,
             'errors' => $errors,
@@ -154,6 +192,6 @@ class ProductDetailController
             && strpos($url, "\r") === false && strpos($url, "\n") === false) {
             return $url;
         }
-        return '/products';
+        return '/products?status=deleted';
     }
 }

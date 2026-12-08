@@ -30,10 +30,15 @@ $router->group('', function (Router $router) {
     $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
         $router->get('/customers', [CustomerController::class, 'index']);
+        $router->post('/customers/@id/delete', [CustomerController::class, 'delete']);
+        $router->post('/customers/@id/restore', [CustomerController::class, 'restore']);
+        $router->post('/customers/@id/force-delete', [CustomerController::class, 'forceDelete']);
         $router->get('/products', [ProductController::class, 'index']);
         $router->get('/products/@id', [ProductDetailController::class, 'show']);
         $router->post('/products/@id/update', [ProductDetailController::class, 'update']);
         $router->post('/products/@id/delete', [ProductDetailController::class, 'delete']);
+        $router->post('/products/@id/restore', [ProductDetailController::class, 'restore']);
+        $router->post('/products/@id/force-delete', [ProductDetailController::class, 'forceDelete']);
         $router->get('/orders', [OrderController::class, 'index']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
@@ -42,6 +47,8 @@ $router->group('', function (Router $router) {
         $router->get('/orders/@id', [OrderDetailController::class, 'show']);
         $router->post('/orders/@id/update', [OrderDetailController::class, 'update']);
         $router->post('/orders/@id/delete', [OrderDetailController::class, 'delete']);
+        $router->post('/orders/@id/restore', [OrderDetailController::class, 'restore']);
+        $router->post('/orders/@id/force-delete', [OrderDetailController::class, 'forceDelete']);
 
         $router->group('/admin', function (Router $router) {
             $router->get('/users', [AdminUsersController::class, 'index']);
