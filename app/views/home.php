@@ -17,6 +17,25 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
     <link rel="stylesheet" href="<?= $escape($base_url) ?>css/home.css">
 </head>
 <body>
+<nav class="dashboard-navbar" aria-label="Navigation principale">
+    <div class="dashboard-navbar-inner">
+        <a class="dashboard-brand" href="<?= $escape($base_url) ?>">Papeterie</a>
+        <div class="dashboard-nav-links">
+            <a href="<?= $escape($base_url) ?>" aria-current="page">Tableau de bord</a>
+            <a href="<?= $escape($base_url) ?>orders">Commandes</a>
+            <a href="<?= $escape($base_url) ?>customers">Clients</a>
+            <a href="<?= $escape($base_url) ?>products">Produits</a>
+            <?php if (($user['role'] ?? '') === 'administrateur'): ?>
+                <a href="<?= $escape($base_url) ?>admin/users">Comptes</a>
+            <?php endif; ?>
+            <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
+            <form class="dashboard-logout" method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
+                <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
+                <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>
+            </form>
+        </div>
+    </div>
+</nav>
 <main class="customers-page dashboard-page">
     <header class="page-header">
         <div>
@@ -24,7 +43,6 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
             <h1>Tableau de bord</h1>
             <p class="subtitle">Bienvenue, <?= $escape($user['nom']) ?>. Voici l’activité de votre équipe.</p>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <section class="dashboard-toolbar list-card" aria-label="Période et raccourcis">
@@ -86,7 +104,7 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
         <?php else: ?><p>Aucun produit sous le seuil.</p><?php endif; ?>
     </section>
 
-    <footer class="dashboard-footer"><span>Connecté en tant que <?= $escape($user['role']) ?></span><span>Mis à jour le <?= $escape($updated_at) ?></span><form method="post" action="<?= $escape($base_url) ?>logout" data-loading-form><input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button></form></footer>
+    <footer class="dashboard-footer"><span>Connecté en tant que <?= $escape($user['role']) ?></span><span>Mis à jour le <?= $escape($updated_at) ?></span></footer>
 </main>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
