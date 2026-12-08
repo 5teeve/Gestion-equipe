@@ -101,8 +101,8 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Indicateur de chargement réactivé après 12 secondes
 - [x] Toast de succès visible 7 secondes, fermeture manuelle possible
 - [x] Icône et texte accompagnent la couleur des messages
-- [ ] États « liste vide » pour clients, produits et commandes
-- [ ] Pour chaque écran : chargement, vide, succès, erreur
+- [x] États « liste vide » pour clients, produits et commandes
+- [x] Pour chaque écran : chargement, vide, succès, erreur
 - [x] Aucun détail technique affiché en erreur hors développement
 
 ## Recette finale

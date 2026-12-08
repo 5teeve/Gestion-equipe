@@ -24,11 +24,18 @@ class OrderController
         $search = trim((string) ($query->q ?? ''));
         $statusId = max(0, (int) ($query->status ?? 0));
         $customerId = max(0, (int) ($query->customer ?? 0));
-        $from = $this->dateValue((string) ($query->from ?? ''));
-        $to = $this->dateValue((string) ($query->to ?? ''));
+        $rawFrom = (string) ($query->from ?? '');
+        $rawTo = (string) ($query->to ?? '');
+        $from = $this->dateValue($rawFrom);
+        $to = $this->dateValue($rawTo);
+        $filterNotice = '';
+        if (($rawFrom !== '' && $from === '') || ($rawTo !== '' && $to === '')) {
+            $filterNotice = 'Une date saisie est invalide; elle a été ignorée.';
+        }
         if ($from !== '' && $to !== '' && $from > $to) {
             $from = '';
             $to = '';
+            $filterNotice = 'La date de début doit précéder la date de fin. Les dates ont été ignorées.';
         }
         $deleted = (string) ($query->deleted ?? 'active');
         if (!in_array($deleted, ['active', 'deleted', 'all'], true)) {
@@ -62,6 +69,7 @@ class OrderController
             'customer_id' => $customerId,
             'date_from' => $from,
             'date_to' => $to,
+            'filter_notice' => $filterNotice,
             'deleted' => $deleted,
             'sort' => $sort,
             'direction' => $direction,
