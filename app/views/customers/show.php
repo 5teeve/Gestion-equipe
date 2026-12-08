@@ -9,6 +9,7 @@ $escape = static function ($value): string {
 };
 $customerId = (int) $customer['id'];
 $customerUrl = '/customers/' . $customerId . '?return=' . rawurlencode($return_to);
+$backLabel = strpos($return_to, '/orders/') === 0 ? 'Retour à la commande' : 'Retour à la liste des clients';
 ?>
 <!doctype html>
 <html lang="fr">
@@ -22,7 +23,7 @@ $customerUrl = '/customers/' . $customerId . '?return=' . rawurlencode($return_t
 <main class="detail-page">
     <header class="detail-header">
         <div>
-            <a class="back-link" href="<?= $escape($base_url . ltrim($return_to, '/')) ?>">← Retour à la liste des clients</a>
+            <a class="back-link" href="<?= $escape($base_url . ltrim($return_to, '/')) ?>">← <?= $escape($backLabel) ?></a>
             <p class="eyebrow">Fiche client · #<?= $customerId ?></p>
             <h1><?= $escape($customer['nom']) ?></h1>
             <?php if ($customer['deleted_at'] !== null): ?><span class="badge deleted">Client supprimé</span><?php endif; ?>

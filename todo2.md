@@ -120,7 +120,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Liste des **commandes** : tri, filtre par statut, client et période
 - [x] Tri sur toutes les données (pas la page courante)
 - [x] Recherche avec délai (debounce)
-- [ ] Filtres conservés au retour depuis le détail
+- [x] Filtres conservés au retour depuis le détail
 - [x] Message « aucun résultat » si liste vide
 
 ## 5. Détail

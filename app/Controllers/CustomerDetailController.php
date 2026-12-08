@@ -38,9 +38,7 @@ class CustomerDetailController
             $canViewAllOrders ? null : (int) $this->session->get('user_id')
         );
         $returnTo = (string) ($this->app->request()->query->return ?? '/customers');
-        if (!$this->isLocalCustomerListUrl($returnTo)) {
-            $returnTo = '/customers';
-        }
+        $returnTo = $this->safeReturnTo($returnTo);
 
         $this->app->render('customers/show.php', [
             'customer' => $customer,
@@ -51,9 +49,12 @@ class CustomerDetailController
         ]);
     }
 
-    private function isLocalCustomerListUrl(string $url): bool
+    private function safeReturnTo(string $url): string
     {
-        return strpos($url, '/customers') === 0 && strpos($url, '//') !== 0
-            && strpos($url, "\r") === false && strpos($url, "\n") === false;
+        if ((strpos($url, '/customers') === 0 || strpos($url, '/orders') === 0)
+            && strpos($url, '//') !== 0 && strpos($url, "\r") === false && strpos($url, "\n") === false) {
+            return $url;
+        }
+        return '/customers';
     }
 }
