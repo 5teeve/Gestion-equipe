@@ -36,6 +36,8 @@ $router->group('', function (Router $router) {
         $router->post('/logout', [AuthController::class, 'logout']);
         $router->get('/customers/@id', [CustomerDetailController::class, 'show']);
         $router->get('/orders/@id', [OrderDetailController::class, 'show']);
+        $router->post('/orders/@id/update', [OrderDetailController::class, 'update']);
+        $router->post('/orders/@id/delete', [OrderDetailController::class, 'delete']);
 
         $router->group('/admin', function (Router $router) {
             $router->get('/users', [AdminUsersController::class, 'index']);

@@ -24,15 +24,21 @@ class OrderDetailDataTest extends TestCase
              CREATE TABLE statut (id INTEGER PRIMARY KEY, val TEXT);
              CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, user_id INTEGER, id_statut INTEGER,
                  date_commande TEXT, total NUMERIC, deleted_at TEXT);
-             CREATE TABLE order_lines (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, quantite INTEGER, prix_unitaire NUMERIC);'
+             CREATE TABLE order_lines (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, quantite INTEGER, prix_unitaire NUMERIC);
+             CREATE TABLE order_history (id INTEGER PRIMARY KEY, order_id INTEGER, user_id INTEGER,
+                 ancien_statut_id INTEGER, nouveau_statut_id INTEGER, created_at TEXT);
+             CREATE TABLE audit_log (id INTEGER PRIMARY KEY, user_id INTEGER, action TEXT, cible TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);'
         );
         $this->db->exec("INSERT INTO customers VALUES (1, 'École Test', 'test@example.mg', '0340000000', 'Tana', NULL);
                          INSERT INTO categories VALUES (1, 'Papier');
                          INSERT INTO products VALUES (1, 1, 'Cahier');
                          INSERT INTO users VALUES (1, 'Employé');
                          INSERT INTO statut VALUES (1, 'en cours');
+                         INSERT INTO statut VALUES (2, 'payée');
+                         INSERT INTO statut VALUES (3, 'annulée');
                          INSERT INTO orders VALUES (1, 1, 1, 1, '2026-12-01 10:00:00', 5000, NULL);
-                         INSERT INTO order_lines VALUES (1, 1, 1, 2, 2500);");
+                         INSERT INTO order_lines VALUES (1, 1, 1, 2, 2500);
+                         INSERT INTO order_history VALUES (1, 1, 1, NULL, 1, CURRENT_TIMESTAMP);");
     }
 
     public function testOrderDetailsLoadProductsAndCategoriesWithOneJoinedLineQuery(): void
@@ -48,6 +54,10 @@ class OrderDetailDataTest extends TestCase
         self::assertSame('Cahier', $lines[0]['produit']);
         self::assertSame('Papier', $lines[0]['categorie']);
         self::assertSame(2, (int) $lines[0]['quantite']);
+        self::assertSame(5000.0, (float) $detail['total']);
+        $history = $orderModel->statusHistory(1);
+        self::assertCount(1, $history);
+        self::assertSame('en cours', $history[0]['nouveau_statut']);
     }
 
     public function testCustomerOrderListCanBeScopedToTheSignedInEmployee(): void
@@ -64,5 +74,41 @@ class OrderDetailDataTest extends TestCase
     public function testMissingOrderIsReportedAsMissing(): void
     {
         self::assertNull((new Order($this->db))->findDetail(999));
+    }
+
+    public function testChangingStatusAddsAnAuditEntryToTheHistory(): void
+    {
+        $order = new Order($this->db);
+
+        self::assertTrue($order->changeStatus(1, 1, 2, ['en cours']));
+        $history = $order->statusHistory(1);
+
+        self::assertCount(2, $history);
+        self::assertContains('payée', array_column($history, 'nouveau_statut'));
+    }
+
+    public function testStatusChangeIsBlockedWhenCurrentStatusIsNotEditable(): void
+    {
+        $order = new Order($this->db);
+        $this->db->exec('UPDATE orders SET id_statut = 2 WHERE id = 1');
+
+        self::assertFalse($order->changeStatus(1, 1, 3, ['en cours']));
+        self::assertSame(2, (int) $this->fetchColumn('SELECT id_statut FROM orders WHERE id = 1'));
+    }
+
+    public function testDeleteMovesOrderToTrashAndWritesAuditLog(): void
+    {
+        $order = new Order($this->db);
+
+        self::assertTrue($order->softDelete(1, 1));
+        self::assertNotFalse($this->fetchColumn('SELECT deleted_at FROM orders WHERE id = 1'));
+        self::assertSame('order.delete', $this->fetchColumn('SELECT action FROM audit_log'));
+    }
+
+    /** @return mixed */
+    private function fetchColumn(string $sql)
+    {
+        $statement = $this->db->query($sql);
+        return $statement === false ? false : $statement->fetchColumn();
     }
 }

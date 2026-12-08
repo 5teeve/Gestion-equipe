@@ -3,6 +3,11 @@
 /** @var array<string, mixed> $order */
 /** @var array<int, array<string, mixed>> $lines */
 /** @var array<int, array<string, mixed>> $history */
+/** @var array<int, array{id: int, val: string}> $statuses */
+/** @var bool $can_update */
+/** @var bool $can_delete */
+/** @var string $csrf_token */
+/** @var string $flash */
 /** @var string $return_to */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -29,6 +34,37 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
         </div>
         <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
+
+    <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
+
+    <?php if ($can_update || $can_delete): ?>
+        <section class="detail-card order-actions" aria-labelledby="actions-title">
+            <div class="section-heading"><div><p class="eyebrow">Actions</p><h2 id="actions-title">Gérer cette commande</h2></div></div>
+            <div class="action-content">
+                <?php if ($can_update): ?>
+                    <form method="post" action="<?= $escape($base_url) ?>orders/<?= $orderId ?>/update" class="action-form">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
+                        <input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+                        <label for="order-status">Statut</label>
+                        <select id="order-status" name="id_statut" required>
+                            <?php foreach ($statuses as $status): ?>
+                                <option value="<?= (int) $status['id'] ?>" <?= (int) $status['id'] === (int) $order['id_statut'] ? 'selected' : '' ?>><?= $escape($status['val']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="action-button">Mettre à jour le statut</button>
+                    </form>
+                <?php endif; ?>
+                <?php if ($can_delete): ?>
+                    <form method="post" action="<?= $escape($base_url) ?>orders/<?= $orderId ?>/delete"
+                          onsubmit="return window.confirm('Déplacer cette commande dans la corbeille ?')">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
+                        <input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+                        <button type="submit" class="action-button danger">Supprimer la commande</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
     <section class="detail-card" aria-labelledby="summary-title">
         <div class="section-heading"><div><p class="eyebrow">Résumé</p><h2 id="summary-title">Informations de commande</h2></div></div>

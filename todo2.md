@@ -124,7 +124,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Message « aucun résultat » si liste vide
 
 ## 5. Détail
-- [ ] Fiche **client** avec ses commandes
+- [x] Fiche **client** avec ses commandes
 - [ ] Fiche **commande** avec ses lignes, le total et l'historique des statuts
 - [ ] Fiche **produit** (catégorie, prix, stock)
 - [ ] Gestion d'un id inexistant (404)
