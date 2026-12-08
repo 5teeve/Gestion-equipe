@@ -36,14 +36,14 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 1 | Produits et catégories | Terminer | 08-12-26 |
+| 2 | Commandes et lignes de commande | Terminer | 08-12-26 |
+| 3 | Tri, recherche et filtres | Terminer | 08-12-26 |
+| 4 | Formulaires complets | En cours | … |
+| 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Termine | 07-12-26 |
-| 8 | Navigation et retours à l'utilisateur | En cours | … |
+| 8 | Navigation et retours à l'utilisateur | Terminer | 08-12-26 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -54,8 +54,8 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 08-12-26 | ETU 1 |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
+| Liste des produits avec leur catégorie | [x] | 08-12-26 | ETU 2 |
+| Détail d'un produit | [x] | 08-12-26 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
 
@@ -69,11 +69,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08-12-26 | ETU 2 |
 | Création d'une commande avec plusieurs lignes | [ ] | … | … |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08-12-26 | ETU 2 |
 | Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
 | Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
 | Annulation d'une commande par le gestionnaire | [ ] | … | … |
@@ -92,11 +92,11 @@ Pas encore réalisé : les routes et écrans de commande ne sont pas encore pré
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08-12-26 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 08-12-26 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 08-12-26 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08-12-26 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 08-12-26 | ETU 1 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 

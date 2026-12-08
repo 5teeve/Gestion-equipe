@@ -56,7 +56,7 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
             </label>
             <label>
                 <span>Catégorie</span>
-                <select name="category" onchange="this.form.requestSubmit()">
+                <select name="category">
                     <option value="0">Toutes les catégories</option>
                     <?php foreach ($categories as $category): ?>
                         <option value="<?= (int) $category['id'] ?>" <?= $category_id === (int) $category['id'] ? 'selected' : '' ?>><?= $escape($category['nom']) ?></option>
@@ -65,7 +65,7 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
             </label>
             <label>
                 <span>État</span>
-                <select name="status" onchange="this.form.requestSubmit()">
+                <select name="status">
                     <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Produits actifs</option>
                     <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Supprimés</option>
                     <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tous les produits</option>
@@ -73,7 +73,7 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
             </label>
             <label>
                 <span>Par page</span>
-                <select name="per_page" onchange="this.form.requestSubmit()">
+                <select name="per_page">
                     <?php foreach ([10, 25, 50] as $size): ?>
                         <option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?></option>
                     <?php endforeach; ?>
@@ -123,6 +123,6 @@ $hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
         </footer>
     </section>
 </main>
-<script src="<?= $escape($base_url) ?>js/customer-search.js" defer></script>
+<script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

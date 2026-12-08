@@ -1,0 +1,115 @@
+.home-card .list-heading {
+    padding-bottom: 20px;
+}
+
+.home-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0 26px 26px;
+}
+
+.home-link {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-height: 176px;
+    padding: 22px 48px 22px 20px;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    color: #4b5668;
+    text-decoration: none;
+    transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.home-link:hover,
+.home-link:focus-visible {
+    border-color: #b9c5f2;
+    box-shadow: 0 8px 20px rgba(29, 41, 57, .07);
+    transform: translateY(-2px);
+}
+
+.home-link:focus-visible {
+    outline: 3px solid #dce4ff;
+    outline-offset: 2px;
+}
+
+.home-link-label {
+    color: #697586;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.home-link strong {
+    color: #263244;
+    font-size: 19px;
+}
+
+.home-link > span:nth-last-child(2) {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.home-link-arrow {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: #4256b8;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.home-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 26px;
+    border-top: 1px solid #edf0f5;
+}
+
+.home-footer p {
+    margin: 0;
+    color: #778294;
+    font-size: 13px;
+}
+
+.home-footer form {
+    flex: 0 0 auto;
+}
+
+.home-footer button {
+    padding: 9px 13px;
+    border: 1px solid #d9dfe9;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.home-footer button:hover {
+    background: #f5f7fb;
+}
+
+@media (max-width: 760px) {
+    .home-links {
+        grid-template-columns: 1fr;
+        padding: 0 16px 18px;
+    }
+
+    .home-link {
+        min-height: 0;
+    }
+
+    .home-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px;
+    }
+}

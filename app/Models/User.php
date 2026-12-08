@@ -136,7 +136,7 @@ class User
 
 
     /** @return array{items: array<int, array<string, mixed>>, total: int} */
-    public function paginate(int $page = 1, int $perPage = 10, string $search = ''): array
+    public function paginate(int $page = 1, int $perPage = 10, string $search = '', string $sort = 'nom', string $direction = 'asc'): array
     {
         $page    = max(1, $page);
         $perPage = min(100, max(1, $perPage));
@@ -149,10 +149,18 @@ class User
         $count->execute([':q' => $like]);
         $total = (int) $count->fetchColumn();
 
+        $columns = [
+            'nom' => 'nom',
+            'email' => 'email',
+            'role' => 'role',
+            'etat' => 'disabled_at',
+        ];
+        $orderBy = $columns[$sort] ?? 'nom';
+        $order = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
         $st = $this->db->prepare(
             'SELECT id, nom, email, role, disabled_at FROM users
              WHERE nom LIKE :q OR email LIKE :q
-             ORDER BY nom
+             ORDER BY ' . $orderBy . ' ' . $order . ', id ASC
              LIMIT :limit OFFSET :offset'
         );
         $st->bindValue(':q', $like);

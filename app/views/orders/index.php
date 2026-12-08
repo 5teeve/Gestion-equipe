@@ -68,7 +68,7 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
             </label>
             <label>
                 <span>Statut</span>
-                <select name="status" onchange="this.form.requestSubmit()">
+                <select name="status">
                     <option value="0">Tous les statuts</option>
                     <?php foreach ($statuses as $item): ?>
                         <option value="<?= (int) $item['id'] ?>" <?= $status_id === (int) $item['id'] ? 'selected' : '' ?>><?= $escape($item['val']) ?></option>
@@ -77,7 +77,7 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
             </label>
             <label>
                 <span>Client</span>
-                <select name="customer" onchange="this.form.requestSubmit()">
+                <select name="customer">
                     <option value="0">Tous les clients</option>
                     <?php foreach ($customers as $item): ?>
                         <option value="<?= (int) $item['id'] ?>" <?= $customer_id === (int) $item['id'] ? 'selected' : '' ?>><?= $escape($item['nom']) ?></option>
@@ -86,15 +86,15 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
             </label>
             <label>
                 <span>Du</span>
-                <input type="date" name="from" value="<?= $escape($date_from) ?>" onchange="this.form.requestSubmit()">
+                <input type="date" name="from" value="<?= $escape($date_from) ?>">
             </label>
             <label>
                 <span>Au</span>
-                <input type="date" name="to" value="<?= $escape($date_to) ?>" onchange="this.form.requestSubmit()">
+                <input type="date" name="to" value="<?= $escape($date_to) ?>">
             </label>
             <label>
                 <span>État</span>
-                <select name="deleted" onchange="this.form.requestSubmit()">
+                <select name="deleted">
                     <option value="active" <?= $deleted === 'active' ? 'selected' : '' ?>>Commandes actives</option>
                     <option value="deleted" <?= $deleted === 'deleted' ? 'selected' : '' ?>>Supprimées</option>
                     <option value="all" <?= $deleted === 'all' ? 'selected' : '' ?>>Toutes</option>
@@ -102,7 +102,7 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
             </label>
             <label>
                 <span>Par page</span>
-                <select name="per_page" onchange="this.form.requestSubmit()">
+                <select name="per_page">
                     <?php foreach ([10, 25, 50] as $size): ?>
                         <option value="<?= $size ?>" <?= $per_page === $size ? 'selected' : '' ?>><?= $size ?></option>
                     <?php endforeach; ?>
@@ -156,6 +156,6 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
         </footer>
     </section>
 </main>
-<script src="<?= $escape($base_url) ?>js/customer-search.js" defer></script>
+<script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>
