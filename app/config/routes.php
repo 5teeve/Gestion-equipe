@@ -1,6 +1,7 @@
 <?php
 
 use App\Controllers\AuthController;
+use App\Controllers\CustomerController;
 use App\Controllers\ProfileController;
 use App\Controllers\TeamHomeController;
 use App\Middleware\AuthMiddleware;
@@ -19,6 +20,7 @@ $router->group('', function (Router $router) {
 
     $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
+        $router->get('/customers', [CustomerController::class, 'index']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
         $router->post('/logout', [AuthController::class, 'logout']);

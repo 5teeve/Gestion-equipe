@@ -16,10 +16,11 @@ $escape = static function ($value): string {
     <nav aria-label="Navigation principale">
         <span aria-current="page">Accueil</span>
         <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
+            <a href="<?= $escape($base_url) ?>customers">Clients</a>
     </nav>
     <h1>Bonjour, <?= $escape($user['nom']) ?></h1>
     <p>Connecté en tant que <?= $user['role'] === 'admin' ? 'administrateur' : 'membre' ?>.</p>
-    <p>La gestion des tâches sera disponible ici.</p>
+    <p>Accédez à la liste des clients pour consulter et rechercher les clients de la papeterie.</p>
     <form method="post" action="<?= $escape($base_url) ?>logout">
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
         <button type="submit">Se déconnecter</button>
