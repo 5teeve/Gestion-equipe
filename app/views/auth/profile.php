@@ -57,6 +57,6 @@ $escape = static function ($value): string {
         <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>
     </form>
 </main>
-<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

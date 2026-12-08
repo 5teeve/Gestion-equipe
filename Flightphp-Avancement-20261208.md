@@ -1,4 +1,4 @@
-# Suivi d'avancement du binôme : niveau 2 
+# Suivi d'avancement du binôme : niveau 2
 
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (user git) | 5teeve |
-| ETU 1 (numéro étudiant du membre 1) | 4130 |
-| Membre 2 (user git) | Mihaja24 |
-| ETU 2 (numéro étudiant du membre 2) | 4167 |
-| Contexte choisi (gargote, papeterie, autre) | papeterie |
-| Nom du projet | Gestion papeterie |
-| Adresse du dépôt Git | https://github.com/5teeve/Gestion-equipe.git |
+| Champ                                       | Valeur                                       |
+| ------------------------------------------- | -------------------------------------------- |
+| Membre 1 (user git)                         | 5teeve                                       |
+| ETU 1 (numéro étudiant du membre 1)         | 4130                                         |
+| Membre 2 (user git)                         | Mihaja24                                     |
+| ETU 2 (numéro étudiant du membre 2)         | 4167                                         |
+| Contexte choisi (gargote, papeterie, autre) | papeterie                                    |
+| Nom du projet                               | Gestion papeterie                            |
+| Adresse du dépôt Git                        | https://github.com/5teeve/Gestion-equipe.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -34,89 +34,103 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Produits et catégories | Terminer | 08-12-26 |
-| 2 | Commandes et lignes de commande | Terminer | 08-12-26 |
-| 3 | Tri, recherche et filtres | Terminer | 08-12-26 |
-| 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | En cours | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | Termine | 07-12-26 |
-| 8 | Navigation et retours à l'utilisateur | Terminer | 08-12-26 |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| #   | Étape                                         | Statut   | Date de fin |
+| --- | --------------------------------------------- | -------- | ----------- |
+| 1   | Produits et catégories                        | Terminer | 08-12-26    |
+| 2   | Commandes et lignes de commande               | Terminer | 08-12-26    |
+| 3   | Tri, recherche et filtres                     | Terminer | 08-12-26    |
+| 4   | Formulaires complets                          | Terminer | 08-12-26    |
+| 5   | Suppression logique et suppression définitive | Terminer | 08-12-26    |
+| 6   | Tableau de bord                               | Terminer | 08-12-26    |
+| 7   | Profil et paramètres                          | Termine  | 07-12-26    |
+| 8   | Navigation et retours à l'utilisateur         | Terminer | 08-12-26    |
+| 9   | Design finalisé                               | À faire  | …           |
+| 10  | Jalon final et démonstration                  | À faire  | …           |
 
 ---
 
 ## Étape 1 : Produits et catégories
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 08-12-26 | ETU 1 |
-| Liste des produits avec leur catégorie | [x] | 08-12-26 | ETU 2 |
-| Détail d'un produit | [x] | 08-12-26 | ETU 2 |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Fonction                                                           | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------ | ---- | -------- | -------------------------------------- |
+| Tables `Category` et `Product` ajoutées au schéma                  | [x]  | 08-12-26 | ETU 1                                  |
+| Liste des produits avec leur catégorie                             | [x]  | 08-12-26 | ETU 2                                  |
+| Détail d'un produit                                                | [x]  | 08-12-26 | ETU 2                                  |
+| Création et modification d'un produit (prix, stock, catégorie)     | [x]  | 08-12-26 | ETU 2                                  |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x]  | 08-12-26 | ETU 1                                  |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+- Clés étrangères : elles garantissent que les commandes et leurs lignes pointent vers des données existantes, tout en préservant l’historique.
+- Prix : les contraintes empêchent les prix et les totaux négatifs.
+- Stock : la contrainte interdit un stock inférieur à zéro et la valeur par défaut est fixée à zéro.
+  …
 
 ---
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08-12-26 | ETU 2 |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08-12-26 | ETU 2 |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Fonction                                                                  | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ---- | -------- | -------------------------------------- |
+| Tables `Order` et `OrderLine` ajoutées au schéma                          | [x]  | 08-12-26 | ETU 2                                  |
+| Création d'une commande avec plusieurs lignes                             | [x]  | 08-12-26 | ETU 2                                  |
+| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …        | …                                      |
+| Total de la commande recalculé à chaque modification des lignes           | [x]  | 08-12-26 | ETU 2                                  |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 08-12-26 | ETU 2                                  |
+| Liste et détail d'une commande avec le client et les lignes               | [x]  | 08-12-26 | ETU 2                                  |
+| Un utilisateur ne modifie que ses propres commandes                       | [x]  | 08-12-26 | ETU 2                                  |
+| Annulation d'une commande par le gestionnaire                             | [x]  | 08-12-26 | ETU 2                                  |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
-
+Le total d’une commande est la somme des quantités multipliées par leur prix unitaire; ce prix est copié dans la ligne pour préserver le montant historique si le prix du produit change.
 …
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-Pas encore réalisé : les routes et écrans de commande ne sont pas encore présents.
+- Erreur d'autorisation (role)
 
 ---
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08-12-26 | ETU 2 |
-| Recherche textuelle avec délai de déclenchement | [x] | 08-12-26 | ETU 2 |
-| Filtres (statut, date, catégorie) | [x] | 08-12-26 | ETU 2 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08-12-26 | ETU 2 |
-| Message clair quand aucun résultat ne correspond | [x] | 08-12-26 | ETU 1 |
+| Fonction                                                              | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------- | ---- | -------- | -------------------------------------- |
+| Tri par colonne sur l'ensemble des données (côté serveur)             | [x]  | 08-12-26 | ETU 2                                  |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | 08-12-26 | ETU 2                                  |
+| Filtres (statut, date, catégorie)                                     | [x]  | 08-12-26 | ETU 2                                  |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 08-12-26 | ETU 2                                  |
+| Message clair quand aucun résultat ne correspond                      | [x]  | 08-12-26 | ETU 1                                  |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
-
+- Le filtre est envoyé dans les paramètres de l’URL depuis le formulaire de la page.
+- Le contrôleur le lit, le valide et le transmet au modèle.
+- Le modèle ajoute une condition SQL paramétrée, puis renvoie les résultats filtrés.
 …
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+
+- Test pas realisé
 
 ---
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
-|---|---|---|
-| … | … | … |
+| ---------- | -------------------- | ------------------------ |
+| Connexion | E-mail et mot de passe requis; identifiants vérifiés côté serveur; limitation après plusieurs échecs. | « Identifiants incorrects. » ou « Trop de tentatives de connexion. Réessayez dans 15 minutes. » |
+| Inscription | Nom requis (255 caractères max.); e-mail valide et unique; mot de passe d'au moins 8 caractères et confirmation identique. | Message sous le champ concerné : nom obligatoire, e-mail invalide/déjà utilisé ou mot de passe trop court/non identique. |
+| Mot de passe oublié | E-mail au format valide; ancien et nouveau mots de passe requis; ancien mot de passe vérifié côté serveur. | « Identifiants incorrects. » |
+| Profil | Nom requis (255 caractères max.); pour changer le mot de passe, nouveau mot de passe d'au moins 8 caractères et ancien mot de passe valide. | Message sous le champ concerné : nom invalide, mot de passe trop court ou ancien mot de passe manquant/incorrect. |
+| Client | Nom requis (255 caractères max.); téléphone limité à 50 caractères; e-mail facultatif, valide et limité à 255 caractères; adresse limitée à 5 000 caractères. | Message sous le champ concerné, par exemple « Saisissez une adresse e-mail valide. » |
+| Produit | Catégorie existante; nom requis (255 caractères max.); prix numérique positif ou nul; stock entier positif ou nul. | Message sous le champ concerné, par exemple « Choisissez une catégorie valide. » ou « Le stock doit être un entier positif ou nul. » |
+| Commande | Client actif; date valide; de 1 à 30 lignes; produits actifs; quantités entières d'au moins 1 et stock suffisant. | Message sous le champ concerné, par exemple « Choisissez un client actif. », « La quantité doit être au moins égale à 1. » ou « Stock insuffisant… ». |
+| Administration des comptes | Identifiant valide; rôle parmi utilisateur, gestionnaire et administrateur; changement de son propre rôle et désactivation de son propre compte interdits. | « Ce changement de rôle est refusé. » ou « La désactivation de ce compte est refusée. » |
 
 ---
 
@@ -136,21 +150,28 @@ Pas encore réalisé : les routes et écrans de commande ne sont pas encore pré
 
 ## Étape 6 : Tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Fonction                                 | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------- | ---- | ---- | -------------------------------------- |
+| Commandes du jour                        | [x]  | 08-12-26    | ETU 1                                      |
+| Chiffre d'affaires                       | [x]  | 08-12-26    | ETU 1                                      |
+| Commandes en attente                     | [x]  | 08-12-26    | ETU 2                                      |
+| Choix de la période                      | [x]  | 08-12-26    | ETU 1                                      |
+| Graphique d'évolution adapté à la donnée | [x]  | 08-12-26    | ETU 2                                      |
+| Totaux identiques à ceux des listes      | [x]  | 08-12-26    | ETU 2                                      |
 
 **Type de graphique choisi et justification :** …
+- Card
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
 …
+SELECT COUNT(*) AS nombre_commandes,
+       COALESCE(SUM(total), 0) AS chiffre_affaires
+FROM orders
+WHERE deleted_at IS NULL
+  AND date_commande >= :date_debut
+  AND date_commande < :date_fin;
 ```
 
 ---
@@ -176,17 +197,17 @@ Pas encore réalisé : les routes et écrans de commande ne sont pas encore pré
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Pas encore testés manuellement.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Oui
 
 ---
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [x] Affichage correct sur téléphone
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -205,13 +226,13 @@ Pas encore réalisé : les routes et écrans de commande ne sont pas encore pré
 **Scénario de démonstration réalisé sans erreur :**
 
 - [x] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
 
@@ -221,9 +242,9 @@ Pas encore réalisé : les routes et écrans de commande ne sont pas encore pré
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| Autorisation | Gemini | Corrige mon middelware | Syntaxe PHP et PHPStan ciblé | Droits vérifiés côté serveur; menus limités aux écrans présents |
+| Étape        | Outil utilisé | Demande faite (résumée) | Vérification effectuée       | Modifications apportées au résultat                             |
+| ------------ | ------------- | ----------------------- | ---------------------------- | --------------------------------------------------------------- |
+| Autorisation | Gemini        | Corrige mon middelware  | Syntaxe PHP et PHPStan ciblé | Droits vérifiés côté serveur; menus limités aux écrans présents |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -240,17 +261,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ---- | ----- | ------- | ------------- | -------- |
+| …    | …     | …       | …             | …        |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre           | Principales contributions |
+| ---------------- | ------------------------- |
+| Membre 1 (ETU 1) | …                         |
+| Membre 2 (ETU 2) | …                         |
 
 ---
 

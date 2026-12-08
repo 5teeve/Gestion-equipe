@@ -66,7 +66,7 @@ $escape = static function ($value): string {
         </p>
     </main>
     <script src="<?= $escape($base_url) ?>js/password-toggle.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
-    <script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
+    <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 
 </html>

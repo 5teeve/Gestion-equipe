@@ -125,7 +125,7 @@ $cancel = ltrim($return_to, '/');
         <button class="remove-line-button" type="button" data-remove-line aria-label="Retirer cette ligne">Retirer</button>
     </div>
 </template>
-<script src="<?= $escape($base_url) ?>js/order-form.js" defer></script>
-<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
+<script src="<?= $escape($base_url) ?>js/order-form.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

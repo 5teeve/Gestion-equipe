@@ -93,6 +93,6 @@ $url = static function (array $changes = []) use ($base_url, $query): string {
     <a href="<?= $escape($url(['page' => max(1, $page - 1)])) ?>">Précédent</a>
     <a href="<?= $escape($url(['page' => min($pages, $page + 1)])) ?>">Suivant</a>
 </main>
-<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>
