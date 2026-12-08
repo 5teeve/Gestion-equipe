@@ -1,0 +1,127 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Middleware;
+
+use App\Utils\RoleAuthorization;
+use flight\Engine;
+use flight\Session;
+use PDO;
+
+class ResourceAuthorizationMiddleware
+{
+    /** @var Engine */
+    private $app;
+    /** @var Session */
+    private $session;
+    /** @var RoleAuthorization */
+    private $authorization;
+    /** @var PDO */
+    private $db;
+
+    public function __construct(Engine $app, Session $session, RoleAuthorization $authorization, PDO $db)
+    {
+        $this->app = $app;
+        $this->session = $session;
+        $this->authorization = $authorization;
+        $this->db = $db;
+    }
+
+    /** @param array<string, mixed> $params */
+    public function before(array $params): bool
+    {
+        $request = $this->app->request();
+        $path = (string) (parse_url((string) $request->url, PHP_URL_PATH) ?? '/');
+        $resourcePath = strpos($path, '/api/') === 0 ? substr($path, 4) : $path;
+        $method = strtoupper((string) $request->method);
+        $role = (string) $this->session->get('role');
+        $userId = (int) $this->session->get('user_id');
+        $allowed = $this->permissionFor($method, rtrim($resourcePath, '/') ?: '/', $role, $userId);
+
+        if ($allowed !== false) {
+            return true;
+        }
+
+        $this->app->response()->status(403);
+        if (strpos($path, '/api/') === 0 || $path === '/api') {
+            $this->app->response()->header('Content-Type', 'application/json; charset=utf-8');
+            $this->app->response()->write('{"error":"forbidden"}');
+        } else {
+            $this->app->response()->write('Accès interdit.');
+        }
+        return false;
+    }
+
+    private function permissionFor(string $method, string $path, string $role, int $userId): ?bool
+    {
+        if (strpos($path, '/customers') === 0) {
+            $action = $this->resourceAction($method, $path);
+            return preg_match('#^/customers(?:/(\d+))?(?:/(update|delete|restore))?$#', $path) === 1
+                && $action !== null
+                && $this->authorization->allows('customer.' . $action, $role);
+        }
+
+        if (strpos($path, '/products') === 0 || strpos($path, '/categories') === 0) {
+            $action = $this->resourceAction($method, $path);
+            return preg_match('#^/(?:products|categories)(?:/(\d+))?(?:/(update|delete|restore))?$#', $path) === 1
+                && $action !== null
+                && $this->authorization->allows('catalog.' . ($action === 'view' ? 'view' : 'manage'), $role);
+        }
+
+        if ($path === '/orders') {
+            if ($method === 'GET') {
+                return $this->authorization->allows('order.view_all', $role)
+                    || $this->authorization->allows('order.view_own', $role);
+            }
+            return $method === 'POST' ? $this->authorization->allows('order.create', $role) : null;
+        }
+
+        if (preg_match('#^/orders/(\d+)(?:/(update|delete|restore|force-delete))?$#', $path, $matches) === 1) {
+            $orderId = (int) $matches[1];
+            $routeAction = $matches[2] ?? '';
+            if (($method === 'GET' && $routeAction === '') || ($method === 'POST' && $routeAction === 'update')) {
+                return $this->authorization->canAccessOrder(
+                    $this->db,
+                    $orderId,
+                    $userId,
+                    $role,
+                    $method === 'GET' ? 'view' : 'update'
+                );
+            }
+            $permission = [
+                'delete' => 'order.delete',
+                'restore' => 'order.restore',
+                'force-delete' => 'order.force_delete',
+            ][$routeAction] ?? null;
+            return $method === 'POST' && $permission !== null
+                && $this->authorization->allows($permission, $role);
+        }
+        if (strpos($path, '/orders') === 0) {
+            return false;
+        }
+
+        if ($path === '/dashboard') {
+            return $method === 'GET' && $this->authorization->allows('dashboard.view', $role);
+        }
+
+        if ($path === '/audit') {
+            return $method === 'GET' && $this->authorization->allows('audit.view', $role);
+        }
+
+        return null;
+    }
+
+    private function resourceAction(string $method, string $path): ?string
+    {
+        if ($method === 'GET') {
+            return preg_match('#/\d+/(?:update|delete|restore)$#', $path) === 1 ? null : 'view';
+        }
+        if ($method !== 'POST') {
+            return null;
+        }
+        if (preg_match('#/\d+/(update|delete|restore)$#', $path, $matches) === 1) {
+            return $matches[1];
+        }
+        return preg_match('#^/(?:customers|products|categories)$#', $path) === 1 ? 'create' : null;
+    }
+}

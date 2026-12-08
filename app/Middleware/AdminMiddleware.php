@@ -5,21 +5,28 @@ namespace App\Middleware;
 
 use flight\Engine;
 use flight\Session;
+use App\Utils\RoleAuthorization;
 
 class AdminMiddleware
 {
+    /** @var Engine */
     private $app;
+    /** @var Session */
     private $session;
+    /** @var RoleAuthorization */
+    private $authorization;
 
-    public function __construct(Engine $app, Session $session)
+    public function __construct(Engine $app, Session $session, RoleAuthorization $authorization)
     {
         $this->app = $app;
         $this->session = $session;
+        $this->authorization = $authorization;
     }
 
+    /** @param array<string, mixed> $params */
     public function before(array $params): bool
     {
-        if ($this->session->get('role') === 'admin') {
+        if ($this->authorization->allows('account.manage', (string) $this->session->get('role'))) {
             return true;
         }
 

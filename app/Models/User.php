@@ -7,23 +7,26 @@ use PDO;
 
 class User
 {
-    public const ROLE_ADMIN  = 'admin';
-    public const ROLE_MEMBRE = 'membre';
+    public const ROLE_ADMINISTRATEUR = 'administrateur';
+    public const ROLE_GESTIONNAIRE = 'gestionnaire';
+    public const ROLE_UTILISATEUR = 'utilisateur';
 
     public function __construct(private PDO $db)
     {
     }
 
+    /** @return array<string, mixed>|null */
     public function findById(int $id): ?array
     {
-        $st = $this->db->prepare('SELECT id, nom, email, role FROM users WHERE id = :id');
+        $st = $this->db->prepare('SELECT id, nom, email, role FROM users WHERE id = :id AND disabled_at IS NULL');
         $st->execute([':id' => $id]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    /** @return array<string, mixed>|null */
     private function findByEmailWithHash(string $email): ?array
     {
-        $st = $this->db->prepare('SELECT id, nom, email, mdp, role FROM users WHERE email = :email');
+        $st = $this->db->prepare('SELECT id, nom, email, mdp, role FROM users WHERE email = :email AND disabled_at IS NULL');
         $st->execute([':email' => $email]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -44,16 +47,19 @@ class User
             ':nom'   => $nom,
             ':email' => $email,
             ':mdp'   => password_hash($password, PASSWORD_DEFAULT),
-            ':role'  => self::ROLE_MEMBRE,
+            ':role'  => self::ROLE_UTILISATEUR,
         ]);
         return (int) $this->db->lastInsertId();
     }
 
+    /** @return array<string, mixed>|null */
     public function authenticate(string $email, string $password): ?array
     {
         $user = $this->findByEmailWithHash($email);
 
-        $hash = $user['mdp'] ?? '$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
+        $hash = is_string($user['mdp'] ?? null)
+            ? $user['mdp']
+            : '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS';
 
         if (!password_verify($password, $hash) || $user === null) {
             return null;
@@ -75,6 +81,29 @@ class User
         return $st->execute([':nom' => $nom, ':id' => $id]);
     }
 
+    public function updateRole(int $id, string $role): bool
+    {
+        if (!in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {
+            return false;
+        }
+
+        $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
+        return $statement->execute([':role' => $role, ':id' => $id]);
+    }
+
+    public function deactivate(int $id, int $actorId): bool
+    {
+        if ($id < 1 || $actorId < 1 || $id === $actorId) {
+            return false;
+        }
+
+        $statement = $this->db->prepare(
+            'UPDATE users SET disabled_at = CURRENT_TIMESTAMP WHERE id = :id AND disabled_at IS NULL'
+        );
+        $statement->execute([':id' => $id]);
+        return $statement->rowCount() === 1;
+    }
+
     public function changePasswordForUser(int $id, string $ancien, string $nouveau): bool
     {
         $st = $this->db->prepare('SELECT mdp FROM users WHERE id = :id');
@@ -90,11 +119,11 @@ class User
 
     public function changePassword(string $email , string $ancien, string $nouveau): bool
     {
-        $st = $this->db->prepare('SELECT mdp FROM users WHERE email = :email');
+        $st = $this->db->prepare('SELECT mdp FROM users WHERE email = :email AND disabled_at IS NULL');
         $st->execute([':email' => $email]);
         $hash = $st->fetchColumn();
 
-        if ($hash === false || !password_verify($ancien, $hash)) {
+        if (!is_string($hash) || !password_verify($ancien, $hash)) {
             return false;
         }
 
@@ -106,6 +135,7 @@ class User
     }
 
 
+    /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public function paginate(int $page = 1, int $perPage = 10, string $search = ''): array
     {
         $page    = max(1, $page);
@@ -120,7 +150,7 @@ class User
         $total = (int) $count->fetchColumn();
 
         $st = $this->db->prepare(
-            'SELECT id, nom, email, role FROM users
+            'SELECT id, nom, email, role, disabled_at FROM users
              WHERE nom LIKE :q OR email LIKE :q
              ORDER BY nom
              LIMIT :limit OFFSET :offset'
