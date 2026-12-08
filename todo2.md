@@ -94,7 +94,6 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Changer le mot de passe (ancien exigé)
 - [x] Rôle non modifiable depuis le profil
 - [x] Nom et mot de passe regroupés sur une page
-- [ ] Décider et justifier : changer l'e-mail demande-t-il une vérification supplémentaire ?
 
 ## 10. Retour utilisateur
 - [x] Messages de succès et d'erreur pour les actions d'authentification et de profil

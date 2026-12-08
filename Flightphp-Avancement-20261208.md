@@ -43,7 +43,7 @@
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | Termine | 07-12-26 |
-| 8 | Navigation et retours à l'utilisateur | Termine | 07-12-26 |
+| 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -84,7 +84,7 @@
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Pas encore réalisé : les routes et écrans de commande ne sont pas encore présents.
 
 ---
 
@@ -176,7 +176,7 @@
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Pas encore testés manuellement.
 
 ---
 
@@ -223,7 +223,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Autorisation | Gemini | Corrige mon middelware | Syntaxe PHP et PHPStan ciblé | Droits vérifiés côté serveur; menus limités aux écrans présents |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
