@@ -8,7 +8,7 @@ Rôles : `admin` (voit tout), `membre` (ses tâches uniquement)
 # PARTIE 1 — STEEVE
 
 ## 0. Socle
-- [x] Choisir stack + créer le projet
+- [x] Créer le projet sur github
 - [x] Schéma BDD : `users(id, nom, email, mdp, role)`
 - [x] Schéma BDD : `tasks(id, titre, description, id_statut, echeance, proprietaire_id, deleted_at)`
 - [x] Schéma BDD : `comments(id, tasks_id, user_id, contenu, created_at)`
