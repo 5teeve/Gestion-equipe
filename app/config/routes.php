@@ -1,8 +1,10 @@
 <?php
 
 use App\Controllers\AuthController;
-use App\Controllers\AdminUsersController;
+use App\Controllers\CustomerController;
 use App\Controllers\ProfileController;
+use App\Controllers\OrderController;
+use App\Controllers\ProductController;
 use App\Controllers\TeamHomeController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\AdminMiddleware;
@@ -23,6 +25,9 @@ $router->group('', function (Router $router) {
 
     $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
+        $router->get('/customers', [CustomerController::class, 'index']);
+        $router->get('/products', [ProductController::class, 'index']);
+        $router->get('/orders', [OrderController::class, 'index']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
         $router->post('/logout', [AuthController::class, 'logout']);
