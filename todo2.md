@@ -51,7 +51,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Garder `audit_log` et `statut` (nouvelles valeurs de statut)
 - [x] Contraintes : `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY` (+ `PRAGMA foreign_keys = ON`)
 - [ ] Schéma du modèle de données (diagramme)
-- [ ] Nouveau `seeds.sql` : 1 administrateur, 1 gestionnaire, 2 utilisateurs, ~15 clients, 6 catégories, ~40 produits, ~25 commandes avec lignes
+- [x] Nouveau `seeds.sql` : 1 administrateur, 1 gestionnaire, 2 utilisateurs, ~15 clients, 6 catégories, ~40 produits, ~25 commandes avec lignes
 - [ ] Modèles : `Customer`, `Category`, `Product`, `Order` (avec ses lignes)
 
 ## 1. Authentification
