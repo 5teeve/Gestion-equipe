@@ -50,10 +50,11 @@ That step copies `config_sample.php` → `config.php`, `.env.example` → `.env`
 composer start
 # → http://localhost:8000
 
-# Sample data (posts table + ActiveRecord example)
+# Create the application tables
 php runway migrate
-# → http://localhost:8000/posts
-# → http://localhost:8000/api/posts
+# Then import the matching seed file from migrations/ once
+# → migrations/20261208120000_seed.sql for SQLite
+# → migrations/20261208120000_seed.mysql.sql for MySQL
 ```
 
 ### Docker
@@ -167,7 +168,7 @@ Full env→config map: **`AGENTS.md`**.
 | `composer test` | PHPUnit |
 | `composer analyse` | PHPStan level 8 |
 | `composer check` | PHPUnit + PHPStan |
-| `php runway migrate` | Apply migrations for active driver (`.sql` / `.mysql.sql`) |
+| `php runway migrate` | Recreate the schema from the active driver's migration file |
 | `php runway --help` | List CLI commands |
 | `php runway config:get` / `config:set` | File config helpers |
 
@@ -255,7 +256,7 @@ Hand-written and AI-generated code should look the same: one controller style, o
 1. Add a route in `app/config/routes.php`
 2. Add `app/Controllers/YourController.php` (constructor injection)
 3. Add a Twig template under `app/views/` **or** return JSON from the controller
-4. For DB: SQL file in `migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Models/`, inject `SimplePdo`
+4. For DB: update both complete schema files in `migrations/`, run `php runway migrate`, and update both seed files when demo data changes
 5. After code changes: add/update tests, then run `composer check` (PHPUnit + PHPStan level 8)
 
 ---

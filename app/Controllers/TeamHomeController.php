@@ -100,7 +100,7 @@ class TeamHomeController
                 $revenueByMonth[$key]['value'] += (float) $row['total'];
             }
         }
-        $maxRevenue = max(1, ...array_column($revenueByMonth, 'value'));
+        $maxRevenue = max(array_merge([1.0], array_column($revenueByMonth, 'value')));
         foreach ($revenueByMonth as &$month) {
             $month['height'] = (int) round($month['value'] / $maxRevenue * 100);
         }

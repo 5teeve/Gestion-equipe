@@ -5,7 +5,7 @@ $escape = static function ($value): string {
 $money = static function ($value): string {
     return number_format((float) $value, 0, ',', ' ') . ' Ar';
 };
-$maxStatus = max(1, ...array_map(static function ($item): int { return (int) $item['total']; }, $status_totals));
+$maxStatus = max(array_merge([1], array_map(static function ($item): int { return (int) $item['total']; }, $status_totals)));
 ?>
 <!doctype html>
 <html lang="fr">
