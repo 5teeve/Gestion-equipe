@@ -8,6 +8,7 @@ use App\Controllers\OrderDetailController;
 use App\Controllers\ProfileController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
+use App\Controllers\ProductDetailController;
 use App\Controllers\TeamHomeController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\AdminMiddleware;
@@ -30,6 +31,9 @@ $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
         $router->get('/customers', [CustomerController::class, 'index']);
         $router->get('/products', [ProductController::class, 'index']);
+        $router->get('/products/@id', [ProductDetailController::class, 'show']);
+        $router->post('/products/@id/update', [ProductDetailController::class, 'update']);
+        $router->post('/products/@id/delete', [ProductDetailController::class, 'delete']);
         $router->get('/orders', [OrderController::class, 'index']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);

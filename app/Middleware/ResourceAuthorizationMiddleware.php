@@ -51,6 +51,13 @@ class ResourceAuthorizationMiddleware
             return false;
         }
 
+        if ($method === 'GET' && preg_match('#^/products/(\d+)$#', $resourcePath, $productMatch) === 1
+            && !$this->productExists((int) $productMatch[1])) {
+            $this->app->response()->status(404);
+            $this->app->response()->write('Produit introuvable.');
+            return false;
+        }
+
         $allowed = $this->permissionFor($method, rtrim($resourcePath, '/') ?: '/', $role, $userId);
 
         if ($allowed !== false) {
@@ -78,6 +85,13 @@ class ResourceAuthorizationMiddleware
     {
         $statement = $this->db->prepare('SELECT 1 FROM customers WHERE id = :id');
         $statement->execute([':id' => $customerId]);
+        return $statement->fetchColumn() !== false;
+    }
+
+    private function productExists(int $productId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM products WHERE id = :id');
+        $statement->execute([':id' => $productId]);
         return $statement->fetchColumn() !== false;
     }
 
