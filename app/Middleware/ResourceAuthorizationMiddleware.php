@@ -126,6 +126,10 @@ class ResourceAuthorizationMiddleware
                 && $this->authorization->allows('catalog.' . ($action === 'view' ? 'view' : 'manage'), $role);
         }
 
+        if ($method === 'GET' && $path === '/orders/create') {
+            return $this->authorization->allows('order.create', $role);
+        }
+
         if ($path === '/orders') {
             if ($method === 'GET') {
                 return $this->authorization->allows('order.view_all', $role)

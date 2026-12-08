@@ -6,6 +6,7 @@ use App\Controllers\CustomerFormController;
 use App\Controllers\AdminUsersController;
 use App\Controllers\CustomerDetailController;
 use App\Controllers\OrderDetailController;
+use App\Controllers\OrderFormController;
 use App\Controllers\ProfileController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
@@ -45,6 +46,8 @@ $router->group('', function (Router $router) {
         $router->post('/products/@id/update', [ProductDetailController::class, 'update']);
         $router->post('/products/@id/delete', [ProductDetailController::class, 'delete']);
         $router->get('/orders', [OrderController::class, 'index']);
+        $router->get('/orders/create', [OrderFormController::class, 'create']);
+        $router->post('/orders', [OrderFormController::class, 'store']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
         $router->post('/logout', [AuthController::class, 'logout']);
