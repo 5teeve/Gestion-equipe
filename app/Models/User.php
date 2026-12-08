@@ -8,6 +8,7 @@ use PDO;
 class User
 {
     public const ROLE_ADMINISTRATEUR = 'administrateur';
+    public const ROLE_GESTIONNAIRE = 'gestionnaire';
     public const ROLE_UTILISATEUR = 'utilisateur';
 
     public function __construct(private PDO $db)
@@ -78,6 +79,16 @@ class User
     {
         $st = $this->db->prepare('UPDATE users SET nom = :nom WHERE id = :id');
         return $st->execute([':nom' => $nom, ':id' => $id]);
+    }
+
+    public function updateRole(int $id, string $role): bool
+    {
+        if (!in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {
+            return false;
+        }
+
+        $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
+        return $statement->execute([':role' => $role, ':id' => $id]);
     }
 
     public function changePasswordForUser(int $id, string $ancien, string $nouveau): bool

@@ -76,8 +76,9 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Passer à **4 rôles** : changer le `CHECK` de `users.role`, migrer les comptes existants, inscription = `utilisateur`
 - [ ] Appliquer le tableau des droits dans le middleware (par rôle et par action)
 - [ ] Propriété : un utilisateur ne modifie que ses commandes (contrôle serveur par id)
-- [ ] Page **gestion des comptes** (administrateur) : liste, changement de rôle, désactivation
-- [ ] Un administrateur ne peut pas se retirer son propre rôle
+- [x] Page **gestion des comptes** (administrateur) : liste et changement de rôle
+- [ ] Désactivation de compte
+- [x] Un administrateur ne peut pas se retirer son propre rôle
 
 ## 3. Navigation
 - [ ] Menu principal selon les 4 rôles
