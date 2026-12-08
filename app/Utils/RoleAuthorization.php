@@ -19,8 +19,10 @@ class RoleAuthorization
         'customer.update' => [self::USER, self::MANAGER, self::ADMIN],
         'customer.delete' => [self::MANAGER, self::ADMIN],
         'customer.restore' => [self::MANAGER, self::ADMIN],
+        'customer.force_delete' => [self::ADMIN],
         'catalog.view' => [self::USER, self::MANAGER, self::ADMIN],
         'catalog.manage' => [self::MANAGER, self::ADMIN],
+        'catalog.force_delete' => [self::ADMIN],
         'order.create' => [self::USER, self::MANAGER, self::ADMIN],
         'order.view_own' => [self::USER],
         'order.view_all' => [self::MANAGER, self::ADMIN],
@@ -44,7 +46,10 @@ class RoleAuthorization
             return false;
         }
 
-        if ($this->allows('order.' . ($action === 'view' ? 'view_all' : 'manage_all'), $role)) {
+        if ($action === 'view' && $this->allows('order.view_all', $role)) {
+            return $this->orderExists($db, $orderId, true);
+        }
+        if ($action === 'update' && $this->allows('order.manage_all', $role)) {
             return $this->orderExists($db, $orderId);
         }
         if ($role !== self::USER) {
@@ -82,9 +87,13 @@ class RoleAuthorization
         return in_array($role, [self::USER, self::MANAGER, self::ADMIN], true);
     }
 
-    private function orderExists(PDO $db, int $orderId): bool
+    private function orderExists(PDO $db, int $orderId, bool $includeDeleted = false): bool
     {
-        $statement = $db->prepare('SELECT 1 FROM orders WHERE id = :id AND deleted_at IS NULL');
+        $sql = 'SELECT 1 FROM orders WHERE id = :id';
+        if (!$includeDeleted) {
+            $sql .= ' AND deleted_at IS NULL';
+        }
+        $statement = $db->prepare($sql);
         $statement->execute([':id' => $orderId]);
         return $statement->fetchColumn() !== false;
     }

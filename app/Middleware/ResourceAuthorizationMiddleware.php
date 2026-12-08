@@ -38,7 +38,9 @@ class ResourceAuthorizationMiddleware
         $userId = (int) $this->session->get('user_id');
 
         if ($method === 'GET' && preg_match('#^/customers/(\d+)$#', $resourcePath, $customerMatch) === 1
-            && !$this->customerExists((int) $customerMatch[1])) {
+            && (!$this->customerExists((int) $customerMatch[1])
+                || (!$this->authorization->allows('customer.restore', $role)
+                    && $this->customerIsDeleted((int) $customerMatch[1])))) {
             $this->app->response()->status(404);
             $this->app->response()->write('Client introuvable.');
             return false;
@@ -52,7 +54,9 @@ class ResourceAuthorizationMiddleware
         }
 
         if ($method === 'GET' && preg_match('#^/products/(\d+)$#', $resourcePath, $productMatch) === 1
-            && !$this->productExists((int) $productMatch[1])) {
+            && (!$this->productExists((int) $productMatch[1])
+                || (!$this->authorization->allows('catalog.manage', $role)
+                    && $this->productIsDeleted((int) $productMatch[1])))) {
             $this->app->response()->status(404);
             $this->app->response()->write('Produit introuvable.');
             return false;
@@ -76,7 +80,7 @@ class ResourceAuthorizationMiddleware
 
     private function orderExists(int $orderId): bool
     {
-        $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id AND deleted_at IS NULL');
+        $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id');
         $statement->execute([':id' => $orderId]);
         return $statement->fetchColumn() !== false;
     }
@@ -95,20 +99,34 @@ class ResourceAuthorizationMiddleware
         return $statement->fetchColumn() !== false;
     }
 
+    private function customerIsDeleted(int $customerId): bool
+    {
+        $statement = $this->db->prepare('SELECT deleted_at IS NOT NULL FROM customers WHERE id = :id');
+        $statement->execute([':id' => $customerId]);
+        return (bool) $statement->fetchColumn();
+    }
+
+    private function productIsDeleted(int $productId): bool
+    {
+        $statement = $this->db->prepare('SELECT deleted_at IS NOT NULL FROM products WHERE id = :id');
+        $statement->execute([':id' => $productId]);
+        return (bool) $statement->fetchColumn();
+    }
+
     private function permissionFor(string $method, string $path, string $role, int $userId): ?bool
     {
         if (strpos($path, '/customers') === 0) {
             $action = $this->resourceAction($method, $path);
-            return preg_match('#^/customers(?:/(\d+))?(?:/(update|delete|restore))?$#', $path) === 1
+            return preg_match('#^/customers(?:/(\d+))?(?:/(update|delete|restore|force-delete))?$#', $path) === 1
                 && $action !== null
-                && $this->authorization->allows('customer.' . $action, $role);
+                && $this->authorization->allows('customer.' . ($action === 'force-delete' ? 'force_delete' : $action), $role);
         }
 
         if (strpos($path, '/products') === 0 || strpos($path, '/categories') === 0) {
             $action = $this->resourceAction($method, $path);
-            return preg_match('#^/(?:products|categories)(?:/(\d+))?(?:/(update|delete|restore))?$#', $path) === 1
+            return preg_match('#^/(?:products|categories)(?:/(\d+))?(?:/(update|delete|restore|force-delete))?$#', $path) === 1
                 && $action !== null
-                && $this->authorization->allows('catalog.' . ($action === 'view' ? 'view' : 'manage'), $role);
+                && $this->authorization->allows('catalog.' . ($action === 'view' ? 'view' : ($action === 'force-delete' ? 'force_delete' : 'manage')), $role);
         }
 
         if ($path === '/orders') {
@@ -157,12 +175,12 @@ class ResourceAuthorizationMiddleware
     private function resourceAction(string $method, string $path): ?string
     {
         if ($method === 'GET') {
-            return preg_match('#/\d+/(?:update|delete|restore)$#', $path) === 1 ? null : 'view';
+            return preg_match('#/\d+/(?:update|delete|restore|force-delete)$#', $path) === 1 ? null : 'view';
         }
         if ($method !== 'POST') {
             return null;
         }
-        if (preg_match('#/\d+/(update|delete|restore)$#', $path, $matches) === 1) {
+        if (preg_match('#/\d+/(update|delete|restore|force-delete)$#', $path, $matches) === 1) {
             return $matches[1];
         }
         return preg_match('#^/(?:customers|products|categories)$#', $path) === 1 ? 'create' : null;
