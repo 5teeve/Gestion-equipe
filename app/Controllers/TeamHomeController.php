@@ -90,14 +90,14 @@ class TeamHomeController
             $chartStart = $chartStart->modify('+1 month');
         }
         $monthly = $this->db->prepare(
-            "SELECT strftime('%Y-%m', date_commande) AS month, COALESCE(SUM(total), 0) AS revenue
-             FROM orders WHERE deleted_at IS NULL AND date_commande >= :from AND date_commande < :to
-             GROUP BY strftime('%Y-%m', date_commande) ORDER BY month"
+            'SELECT date_commande, total FROM orders
+             WHERE deleted_at IS NULL AND date_commande >= :from AND date_commande < :to'
         );
         $monthly->execute([':from' => $from . ' 00:00:00', ':to' => $toExclusive->format('Y-m-d') . ' 00:00:00']);
         foreach ($monthly->fetchAll(\PDO::FETCH_ASSOC) as $row) {
-            if (isset($revenueByMonth[$row['month']])) {
-                $revenueByMonth[$row['month']]['value'] = (float) $row['revenue'];
+            $key = (new DateTimeImmutable((string) $row['date_commande']))->format('Y-m');
+            if (isset($revenueByMonth[$key])) {
+                $revenueByMonth[$key]['value'] += (float) $row['total'];
             }
         }
         $maxRevenue = max(1, ...array_column($revenueByMonth, 'value'));
