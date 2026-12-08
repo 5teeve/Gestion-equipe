@@ -19,9 +19,15 @@ $escape = static function ($value): string {
         <span> · <?= $escape($user['role']) ?></span>
     </nav>
     <h1>Mon profil</h1>
-    <?php if ($flash !== ''): ?><p class="form-success" role="status">✓ <?= $escape($flash) ?></p><?php endif; ?>
+    <?php if ($flash !== ''): ?>
+        <div class="toast form-success" role="status" aria-live="polite" data-toast>
+            <span aria-hidden="true">✓</span>
+            <span><?= $escape($flash) ?></span>
+            <button type="button" data-toast-dismiss aria-label="Fermer le message">×</button>
+        </div>
+    <?php endif; ?>
     <?php if (isset($errors['form'])): ?><p class="form-error" role="alert">⚠ <?= $escape($errors['form']) ?></p><?php endif; ?>
-    <form method="post" action="<?= $escape($base_url) ?>profile">
+    <form method="post" action="<?= $escape($base_url) ?>profile" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
         <div class="form-field">
             <label for="nom">Nom</label>
@@ -44,12 +50,13 @@ $escape = static function ($value): string {
             <input id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" type="password" minlength="8" autocomplete="new-password">
             <?php if (isset($errors['nouveau_mot_de_passe'])): ?><p class="field-error" role="alert">⚠ <?= $escape($errors['nouveau_mot_de_passe']) ?></p><?php endif; ?>
         </div>
-        <button type="submit">Enregistrer</button>
+        <button type="submit" data-loading-label="Enregistrement…">Enregistrer</button>
     </form>
-    <form method="post" action="<?= $escape($base_url) ?>logout">
+    <form method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
-        <button type="submit">Se déconnecter</button>
+        <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>
     </form>
 </main>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 </html>

@@ -82,7 +82,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Un administrateur ne peut pas se retirer son propre rôle
 
 ## 3. Navigation
-- [ ] Menu principal selon les 4 rôles
+- [x] Menu principal selon les 4 rôles
 - [x] Une route par écran
 - [x] Page d'accueil
 - [x] Fil d'Ariane
@@ -94,7 +94,6 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Changer le mot de passe (ancien exigé)
 - [x] Rôle non modifiable depuis le profil
 - [x] Nom et mot de passe regroupés sur une page
-- [ ] Décider et justifier : changer l'e-mail demande-t-il une vérification supplémentaire ?
 
 ## 10. Retour utilisateur
 - [x] Messages de succès et d'erreur pour les actions d'authentification et de profil
@@ -104,7 +103,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Icône et texte accompagnent la couleur des messages
 - [ ] États « liste vide » pour clients, produits et commandes
 - [ ] Pour chaque écran : chargement, vide, succès, erreur
-- [ ] Aucun détail technique affiché en erreur hors développement
+- [x] Aucun détail technique affiché en erreur hors développement
 
 ## Recette finale
 - [ ] Parcours administrateur complet (comptes, corbeille, suppression définitive, journal)

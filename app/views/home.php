@@ -21,12 +21,13 @@ $escape = static function ($value): string {
             <a href="<?= $escape($base_url) ?>orders">Commandes</a>
     </nav>
     <h1>Bonjour, <?= $escape($user['nom']) ?></h1>
-    <p>Connecté en tant que <?= $user['role'] === 'admin' ? 'administrateur' : 'membre' ?>.</p>
-    <p>Accédez à la liste des clients pour consulter et rechercher les clients de la papeterie.</p>
-    <form method="post" action="<?= $escape($base_url) ?>logout">
+    <p>Connecté en tant que <?= $escape($user['role']) ?>.</p>
+    <p>La gestion des tâches sera disponible ici.</p>
+    <form method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
-        <button type="submit">Se déconnecter</button>
+        <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>
     </form>
 </main>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
 </body>
 </html>

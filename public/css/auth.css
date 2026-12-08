@@ -153,6 +153,14 @@ a {
     font-size: 0.9rem;
 }
 
+.empty-state {
+    margin: 1rem 0;
+    padding: 0.8rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: #f9fafb;
+}
+
 .toast {
     position: fixed;
     z-index: 10;
