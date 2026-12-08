@@ -49,7 +49,9 @@ class OrderDetailController
             'can_update' => $this->authorization->canAccessOrder(
                 $this->db, $id, (int) $this->session->get('user_id'), $role, 'update'
             ),
-            'can_delete' => $this->authorization->allows('order.delete', $role),
+            'can_delete' => $order['deleted_at'] === null && $this->authorization->allows('order.delete', $role),
+            'can_restore' => $order['deleted_at'] !== null && $this->authorization->allows('order.restore', $role),
+            'can_force_delete' => $order['deleted_at'] !== null && $this->authorization->allows('order.force_delete', $role),
             'csrf_token' => $this->csrfToken(),
             'flash' => (string) ($this->session->get('order_flash') ?? ''),
             'return_to' => $returnTo,
@@ -101,6 +103,38 @@ class OrderDetailController
         $deleted = $this->order->softDelete($id, (int) $this->session->get('user_id'));
         $this->session->set('order_flash', $deleted ? 'Commande déplacée dans la corbeille.' : 'La commande n’a pas pu être supprimée.');
         $this->app->redirect($this->safeReturnTo((string) ($this->app->request()->data->return_to ?? '/orders')));
+    }
+
+    /** @param mixed $id */
+    public function restore($id): void
+    {
+        $this->changeState((int) $id, 'restore');
+    }
+
+    /** @param mixed $id */
+    public function forceDelete($id): void
+    {
+        $this->changeState((int) $id, 'force-delete');
+    }
+
+    private function changeState(int $id, string $action): void
+    {
+        if (!$this->validCsrf($this->app->request()->data->csrf_token ?? null)) {
+            $this->app->response()->status(403);
+            $this->app->response()->write('Votre session a expiré.');
+            return;
+        }
+        $userId = (int) $this->session->get('user_id');
+        if ($action === 'restore') {
+            $done = $this->order->restore($id, $userId);
+            $message = $done ? 'Commande restaurée.' : 'Cette commande est déjà active ou introuvable.';
+        } else {
+            $done = $this->order->forceDelete($id, $userId);
+            $message = $done ? 'Commande supprimée définitivement.' : 'La commande doit être dans la corbeille avant suppression.';
+        }
+        $this->session->set('order_flash', $message);
+        $returnTo = $this->safeReturnTo((string) ($this->app->request()->data->return_to ?? '/orders?deleted=deleted'));
+        $this->app->redirect($returnTo);
     }
 
     private function csrfToken(): string

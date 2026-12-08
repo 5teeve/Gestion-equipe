@@ -17,8 +17,8 @@ use PDOException;
  * Usage: php runway migrate
  *
  * Files (driver selected from config / .env DB_DRIVER):
- *   SQLite (default): migrations/{YYYYMMDDHHMMSS}_{description}.sql
- *   MySQL:            migrations/{YYYYMMDDHHMMSS}_{description}.mysql.sql
+ *   SQLite (default): migrations/{timestamp}_migration.sql
+ *   MySQL:            migrations/{timestamp}_migration.mysql.sql
  *
  * Tracking table: _migrations (id, name, applied_at)
  *
@@ -109,7 +109,7 @@ class MigrateCommand extends AbstractBaseCommand
     public static function listMigrationFiles(string $migrationsDir, string $driver): array
     {
         $driver = strtolower($driver);
-        $all = glob($migrationsDir . DIRECTORY_SEPARATOR . '*.sql');
+        $all = glob($migrationsDir . DIRECTORY_SEPARATOR . '*_migration*.sql');
         if ($all === false) {
             return [];
         }
@@ -118,6 +118,10 @@ class MigrateCommand extends AbstractBaseCommand
         foreach ($all as $file) {
             $name = basename($file);
             $isMysql = self::isMysqlMigrationName($name);
+            $isMigration = preg_match('/_migration(?:\.mysql)?\.sql$/', $name) === 1;
+            if (!$isMigration) {
+                continue;
+            }
 
             if ($driver === 'mysql') {
                 if ($isMysql) {
@@ -126,7 +130,6 @@ class MigrateCommand extends AbstractBaseCommand
                 continue;
             }
 
-            // sqlite and any other non-mysql default: plain .sql only
             if (!$isMysql) {
                 $files[] = $file;
             }
@@ -138,7 +141,7 @@ class MigrateCommand extends AbstractBaseCommand
 
     public static function isMysqlMigrationName(string $basename): bool
     {
-        return (bool) preg_match('/\.mysql\.sql$/', $basename);
+        return (bool) preg_match('/_migration\.mysql\.sql$/', $basename);
     }
 
     private function loadAppConfig(string $projectRoot): Config

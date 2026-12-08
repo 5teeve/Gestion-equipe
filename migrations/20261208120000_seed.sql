@@ -1,4 +1,12 @@
-PRAGMA foreign_keys = ON;
+---- mot de passe : password123
+
+INSERT INTO users (id, nom, email, mdp, role) VALUES
+    (1, 'Admin', 'admin@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'administrateur'),
+    (2, 'Aina Rakoto', 'aina@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'utilisateur'),
+    (3, 'Mihaja Andry', 'mihaja@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'utilisateur');
+
+INSERT OR IGNORE INTO statut (id, val) VALUES
+    (1, 'en cours'), (2, 'payée'), (3, 'annulée');
 
 INSERT INTO customers (nom, telephone, email, adresse) VALUES
     ('École Les Hirondelles', '034 12 345 01', 'contact@hirondelles.mg', 'Antananarivo'),

@@ -1,9 +1,32 @@
-PRAGMA foreign_keys = ON;
-
-DROP TABLE IF EXISTS task_history;
+PRAGMA foreign_keys = OFF;
+DROP TABLE IF EXISTS order_history;
+DROP TABLE IF EXISTS order_lines;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS login_attempts;
 DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS task_history;
 DROP TABLE IF EXISTS tasks;
+DROP TABLE IF EXISTS audit_log;
+DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS statut;
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    mdp VARCHAR(1000) NOT NULL,
+    role VARCHAR(255) NOT NULL DEFAULT 'utilisateur'
+        CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
+    disabled_at DATETIME NULL
+);
+
+CREATE TABLE statut (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    val VARCHAR(255) NOT NULL UNIQUE
+);
 
 CREATE TABLE customers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -11,6 +34,7 @@ CREATE TABLE customers (
     telephone VARCHAR(50),
     email VARCHAR(255),
     adresse TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at DATETIME
 );
 
@@ -28,13 +52,6 @@ CREATE TABLE products (
     deleted_at DATETIME,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
 );
-
-CREATE TABLE statut (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    val VARCHAR(255) NOT NULL UNIQUE
-);
-
-INSERT INTO statut (val) VALUES ('en cours'), ('payée'), ('annulée');
 
 CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,10 +89,28 @@ CREATE TABLE order_history (
     FOREIGN KEY (nouveau_statut_id) REFERENCES statut(id) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_products_category_id ON products(category_id);
-CREATE INDEX idx_orders_customer_id ON orders(customer_id);
-CREATE INDEX idx_orders_user_id ON orders(user_id);
-CREATE INDEX idx_orders_id_statut ON orders(id_statut);
-CREATE INDEX idx_order_lines_order_id ON order_lines(order_id);
-CREATE INDEX idx_order_lines_product_id ON order_lines(product_id);
-CREATE INDEX idx_order_history_order_id ON order_history(order_id);
+CREATE TABLE login_attempts (
+    attempt_key CHAR(64) PRIMARY KEY,
+    attempts INTEGER NOT NULL,
+    window_started_at INTEGER NOT NULL,
+    locked_until INTEGER NULL
+);
+
+CREATE TABLE audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    action VARCHAR(255) NOT NULL,
+    cible VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE INDEX idx_login_attempts_window_started_at ON login_attempts (window_started_at);
+CREATE INDEX idx_products_category_id ON products (category_id);
+CREATE INDEX idx_orders_customer_id ON orders (customer_id);
+CREATE INDEX idx_orders_user_id ON orders (user_id);
+CREATE INDEX idx_orders_id_statut ON orders (id_statut);
+CREATE INDEX idx_order_lines_order_id ON order_lines (order_id);
+CREATE INDEX idx_order_lines_product_id ON order_lines (product_id);
+CREATE INDEX idx_order_history_order_id ON order_history (order_id);
+PRAGMA foreign_keys = ON;

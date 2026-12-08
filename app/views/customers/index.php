@@ -9,6 +9,11 @@
 /** @var string $status */
 /** @var string $sort */
 /** @var string $direction */
+/** @var string $csrf_token */
+/** @var string $flash */
+/** @var bool $can_delete */
+/** @var bool $can_restore */
+/** @var bool $can_force_delete */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -49,6 +54,7 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
         <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
+    <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
             <div>
@@ -69,8 +75,8 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
                 <span>État</span>
                 <select name="status">
                     <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Clients actifs</option>
-                    <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Supprimés</option>
-                    <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tous les clients</option>
+                    <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Corbeille</option>
+                    <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Actifs et corbeille</option>
                 </select>
             </label>
             <label>
@@ -94,11 +100,11 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
                     ?>
                         <th scope="col"><a href="<?= $escape($url(['sort' => $key, 'dir' => $next, 'page' => 1])) ?>" aria-label="Trier par <?= $escape($label) ?>"><?= $escape($label . $mark) ?></a></th>
                     <?php endforeach; ?>
-                    <th scope="col">État</th>
+                    <th scope="col">État</th><th scope="col">Actions</th>
                 </tr></thead>
                 <tbody>
                 <?php if (!$customers): ?>
-                    <tr><td class="empty-state" colspan="5" role="status" aria-live="polite">
+                    <tr><td class="empty-state" colspan="6" role="status" aria-live="polite">
                         <span class="empty-icon" aria-hidden="true">⌕</span>
                         <strong><?= $hasCriteria ? 'Aucun client trouvé' : 'Aucun client enregistré' ?></strong>
                         <span><?= $hasCriteria ? 'Modifiez la recherche ou les filtres pour afficher des clients.' : 'Les clients apparaîtront ici après leur enregistrement.' ?></span>
@@ -110,6 +116,25 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
                         <td><?= $escape($customer['email'] ?: '—') ?></td>
                         <td><?= $escape($customer['adresse'] ?: '—') ?></td>
                         <td><span class="status <?= $customer['deleted_at'] === null ? 'active' : 'deleted' ?>"><?= $customer['deleted_at'] === null ? 'Actif' : 'Supprimé' ?></span></td>
+                        <td class="row-actions">
+                            <?php if ($customer['deleted_at'] === null && $can_delete): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>customers/<?= (int) $customer['id'] ?>/delete" data-confirm="Mettre ce client dans la corbeille ? Ses commandes resteront conservées.">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action danger">Supprimer</button>
+                                </form>
+                            <?php elseif ($customer['deleted_at'] !== null && $can_restore): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>customers/<?= (int) $customer['id'] ?>/restore">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action">Restaurer</button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($customer['deleted_at'] !== null && $can_force_delete): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>customers/<?= (int) $customer['id'] ?>/force-delete" data-confirm="Supprimer définitivement ce client ? Cette action est irréversible.">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action danger">Supprimer définitivement</button>
+                                </form>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -127,5 +152,6 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
     </section>
 </main>
 <script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

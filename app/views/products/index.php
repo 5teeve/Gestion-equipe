@@ -11,7 +11,11 @@
 /** @var string $status */
 /** @var string $sort */
 /** @var string $direction */
-/** @var bool $can_manage */
+/** @var string $csrf_token */
+/** @var string $flash */
+/** @var bool $can_delete */
+/** @var bool $can_restore */
+/** @var bool $can_force_delete */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -53,6 +57,7 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
         <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
+    <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
             <div>
@@ -81,8 +86,8 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
                 <span>État</span>
                 <select name="status">
                     <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Produits actifs</option>
-                    <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Supprimés</option>
-                    <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Tous les produits</option>
+                    <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Corbeille</option>
+                    <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Actifs et corbeille</option>
                 </select>
             </label>
             <label>
@@ -106,11 +111,11 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
                     ?>
                         <th scope="col"><a href="<?= $escape($url(['sort' => $key, 'dir' => $next, 'page' => 1])) ?>" aria-label="Trier par <?= $escape($label) ?>"><?= $escape($label . $mark) ?></a></th>
                     <?php endforeach; ?>
-                    <th scope="col">État</th>
+                    <th scope="col">État</th><th scope="col">Actions</th>
                 </tr></thead>
                 <tbody>
                 <?php if (!$products): ?>
-                    <tr><td class="empty-state" colspan="5" role="status" aria-live="polite">
+                    <tr><td class="empty-state" colspan="6" role="status" aria-live="polite">
                         <span class="empty-icon" aria-hidden="true">⌕</span>
                         <strong><?= $hasCriteria ? 'Aucun produit trouvé' : 'Aucun produit enregistré' ?></strong>
                         <span><?= $hasCriteria ? 'Modifiez la recherche ou les filtres pour afficher des produits.' : 'Les produits apparaîtront ici après leur enregistrement.' ?></span>
@@ -122,6 +127,25 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
                         <td><?= number_format((float) $product['prix'], 0, ',', ' ') ?> Ar</td>
                         <td><?= (int) $product['stock'] ?></td>
                         <td><span class="status <?= $product['deleted_at'] === null ? 'active' : 'deleted' ?>"><?= $product['deleted_at'] === null ? 'Actif' : 'Supprimé' ?></span></td>
+                        <td class="row-actions">
+                            <?php if ($product['deleted_at'] === null && $can_delete): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>/delete" data-confirm="Mettre ce produit dans la corbeille ? Son historique de commandes sera conservé.">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action danger">Supprimer</button>
+                                </form>
+                            <?php elseif ($product['deleted_at'] !== null && $can_restore): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>/restore">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action">Restaurer</button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($product['deleted_at'] !== null && $can_force_delete): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>/force-delete" data-confirm="Supprimer définitivement ce produit ? Cette action est irréversible.">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action danger">Supprimer définitivement</button>
+                                </form>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -138,5 +162,6 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
     </section>
 </main>
 <script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

@@ -121,20 +121,28 @@ class Product extends ActiveRecord
 
     public function softDelete(int $id, int $userId): bool
     {
+        return $this->changeDeletedState($id, $userId, false);
+    }
+
+    public function restore(int $id, int $userId): bool
+    {
+        return $this->changeDeletedState($id, $userId, true);
+    }
+
+    public function forceDelete(int $id, int $userId): bool
+    {
         $this->db->beginTransaction();
         try {
             $statement = $this->db->prepare(
-                'UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL'
+                'DELETE FROM products WHERE id = :id AND deleted_at IS NOT NULL
+                 AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = :line_product_id)'
             );
-            $statement->execute([':id' => $id]);
+            $statement->execute([':id' => $id, ':line_product_id' => $id]);
             if ($statement->rowCount() !== 1) {
                 $this->db->rollBack();
                 return false;
             }
-            $audit = $this->db->prepare(
-                'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
-            );
-            $audit->execute([':user_id' => $userId, ':action' => 'product.delete', ':target' => 'products#' . $id]);
+            $this->logAction($userId, 'product.force_delete', 'products#' . $id);
             $this->db->commit();
             return true;
         } catch (\Throwable $error) {
@@ -143,5 +151,39 @@ class Product extends ActiveRecord
             }
             throw $error;
         }
+    }
+
+    private function changeDeletedState(int $id, int $userId, bool $restore): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $deletedAt = $restore ? 'NULL' : 'CURRENT_TIMESTAMP';
+            $condition = $restore ? 'IS NOT NULL' : 'IS NULL';
+            $statement = $this->db->prepare(
+                'UPDATE products SET deleted_at = ' . $deletedAt . ' WHERE id = :id AND deleted_at ' . $condition
+            );
+            $statement->execute([':id' => $id]);
+            if ($statement->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+            $action = $restore ? 'product.restore' : 'product.delete';
+            $this->logAction($userId, $action, 'products#' . $id);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    private function logAction(int $userId, string $action, string $target): void
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+        );
+        $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
     }
 }

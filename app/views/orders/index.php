@@ -15,6 +15,11 @@
 /** @var string $deleted */
 /** @var string $sort */
 /** @var string $direction */
+/** @var string $csrf_token */
+/** @var string $flash */
+/** @var bool $can_delete */
+/** @var bool $can_restore */
+/** @var bool $can_force_delete */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -54,6 +59,7 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
         <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
+    <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
             <div>
@@ -99,8 +105,8 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
                 <span>État</span>
                 <select name="deleted">
                     <option value="active" <?= $deleted === 'active' ? 'selected' : '' ?>>Commandes actives</option>
-                    <option value="deleted" <?= $deleted === 'deleted' ? 'selected' : '' ?>>Supprimées</option>
-                    <option value="all" <?= $deleted === 'all' ? 'selected' : '' ?>>Toutes</option>
+                    <option value="deleted" <?= $deleted === 'deleted' ? 'selected' : '' ?>>Corbeille</option>
+                    <option value="all" <?= $deleted === 'all' ? 'selected' : '' ?>>Actives et corbeille</option>
                 </select>
             </label>
             <label>
@@ -128,11 +134,11 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
                     ?>
                         <th scope="col"><a href="<?= $escape($url(['sort' => $key, 'dir' => $next, 'page' => 1])) ?>" aria-label="Trier par <?= $escape($label) ?>"><?= $escape($label . $mark) ?></a></th>
                     <?php endforeach; ?>
-                    <th scope="col">État</th>
+                    <th scope="col">État</th><th scope="col">Actions</th>
                 </tr></thead>
                 <tbody>
                 <?php if (!$orders): ?>
-                    <tr><td class="empty-state" colspan="6" role="status" aria-live="polite">
+                    <tr><td class="empty-state" colspan="7" role="status" aria-live="polite">
                         <span class="empty-icon" aria-hidden="true">⌕</span>
                         <strong><?= $hasCriteria ? 'Aucune commande trouvée' : 'Aucune commande enregistrée' ?></strong>
                         <span><?= $hasCriteria ? 'Modifiez la recherche ou les filtres pour afficher des commandes.' : 'Les commandes apparaîtront ici après leur enregistrement.' ?></span>
@@ -145,6 +151,25 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
                         <td><?= number_format((float) $order['total'], 0, ',', ' ') ?> Ar</td>
                         <td><?= $escape($order['statut']) ?></td>
                         <td><span class="status <?= $order['deleted_at'] === null ? 'active' : 'deleted' ?>"><?= $order['deleted_at'] === null ? 'Active' : 'Supprimée' ?></span></td>
+                        <td class="row-actions">
+                            <?php if ($order['deleted_at'] === null && $can_delete): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>orders/<?= (int) $order['id'] ?>/delete" data-confirm="Mettre cette commande dans la corbeille ?">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action danger">Supprimer</button>
+                                </form>
+                            <?php elseif ($order['deleted_at'] !== null && $can_restore): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>orders/<?= (int) $order['id'] ?>/restore">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action">Restaurer</button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($order['deleted_at'] !== null && $can_force_delete): ?>
+                                <form method="post" action="<?= $escape($base_url) ?>orders/<?= (int) $order['id'] ?>/force-delete" data-confirm="Supprimer définitivement cette commande et ses lignes ? Cette action est irréversible.">
+                                    <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($returnToList) ?>">
+                                    <button type="submit" class="table-action danger">Supprimer définitivement</button>
+                                </form>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; endif; ?>
                 </tbody>
@@ -161,5 +186,6 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
     </section>
 </main>
 <script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

@@ -6,6 +6,8 @@
 /** @var array<int, array{id: int, val: string}> $statuses */
 /** @var bool $can_update */
 /** @var bool $can_delete */
+/** @var bool $can_restore */
+/** @var bool $can_force_delete */
 /** @var string $csrf_token */
 /** @var string $flash */
 /** @var string $return_to */
@@ -37,7 +39,8 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
 
-    <?php if ($can_update || $can_delete): ?>
+    <?php if ($order['deleted_at'] !== null): ?><p class="notice" role="status">Cette commande se trouve dans la corbeille.</p><?php endif; ?>
+    <?php if ($can_update || $can_delete || $can_restore || $can_force_delete): ?>
         <section class="detail-card order-actions" aria-labelledby="actions-title">
             <div class="section-heading"><div><p class="eyebrow">Actions</p><h2 id="actions-title">Gérer cette commande</h2></div></div>
             <div class="action-content">
@@ -56,10 +59,22 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
                 <?php endif; ?>
                 <?php if ($can_delete): ?>
                     <form method="post" action="<?= $escape($base_url) ?>orders/<?= $orderId ?>/delete"
-                          onsubmit="return window.confirm('Déplacer cette commande dans la corbeille ?')">
+                          data-confirm="Déplacer cette commande dans la corbeille ?">
                         <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
                         <input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
                         <button type="submit" class="action-button danger">Supprimer la commande</button>
+                    </form>
+                <?php endif; ?>
+                <?php if ($can_restore): ?>
+                    <form method="post" action="<?= $escape($base_url) ?>orders/<?= $orderId ?>/restore">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+                        <button type="submit" class="action-button">Restaurer la commande</button>
+                    </form>
+                <?php endif; ?>
+                <?php if ($can_force_delete): ?>
+                    <form method="post" action="<?= $escape($base_url) ?>orders/<?= $orderId ?>/force-delete" data-confirm="Supprimer définitivement cette commande et ses lignes ? Cette action est irréversible.">
+                        <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>"><input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+                        <button type="submit" class="action-button danger">Supprimer définitivement</button>
                     </form>
                 <?php endif; ?>
             </div>
@@ -120,5 +135,6 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
         <?php endif; ?>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

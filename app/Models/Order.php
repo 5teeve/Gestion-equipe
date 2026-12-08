@@ -238,7 +238,7 @@ class Order extends ActiveRecord
              INNER JOIN customers c ON c.id = o.customer_id
              INNER JOIN statut s ON s.id = o.id_statut
              INNER JOIN users u ON u.id = o.user_id
-             WHERE o.id = :id AND o.deleted_at IS NULL'
+             WHERE o.id = :id'
         );
         $statement->execute([':id' => $id]);
         $order = $statement->fetch(PDO::FETCH_ASSOC);
@@ -328,20 +328,25 @@ class Order extends ActiveRecord
 
     public function softDelete(int $orderId, int $userId): bool
     {
+        return $this->changeDeletedState($orderId, $userId, false);
+    }
+
+    public function restore(int $orderId, int $userId): bool
+    {
+        return $this->changeDeletedState($orderId, $userId, true);
+    }
+
+    public function forceDelete(int $orderId, int $userId): bool
+    {
         $this->db->beginTransaction();
         try {
-            $statement = $this->db->prepare(
-                'UPDATE orders SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL'
-            );
+            $statement = $this->db->prepare('DELETE FROM orders WHERE id = :id AND deleted_at IS NOT NULL');
             $statement->execute([':id' => $orderId]);
             if ($statement->rowCount() !== 1) {
                 $this->db->rollBack();
                 return false;
             }
-            $audit = $this->db->prepare(
-                'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
-            );
-            $audit->execute([':user_id' => $userId, ':action' => 'order.delete', ':target' => 'orders#' . $orderId]);
+            $this->logAction($userId, 'order.force_delete', 'orders#' . $orderId);
             $this->db->commit();
             return true;
         } catch (\Throwable $error) {
@@ -350,5 +355,39 @@ class Order extends ActiveRecord
             }
             throw $error;
         }
+    }
+
+    private function changeDeletedState(int $orderId, int $userId, bool $restore): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $deletedAt = $restore ? 'NULL' : 'CURRENT_TIMESTAMP';
+            $condition = $restore ? 'IS NOT NULL' : 'IS NULL';
+            $statement = $this->db->prepare(
+                'UPDATE orders SET deleted_at = ' . $deletedAt . ' WHERE id = :id AND deleted_at ' . $condition
+            );
+            $statement->execute([':id' => $orderId]);
+            if ($statement->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+            $action = $restore ? 'order.restore' : 'order.delete';
+            $this->logAction($userId, $action, 'orders#' . $orderId);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    private function logAction(int $userId, string $action, string $target): void
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+        );
+        $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
     }
 }
