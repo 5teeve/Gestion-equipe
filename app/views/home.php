@@ -106,6 +106,6 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
 
     <footer class="dashboard-footer"><span>Connecté en tant que <?= $escape($user['role']) ?></span><span>Mis à jour le <?= $escape($updated_at) ?></span></footer>
 </main>
-<script src="<?= $escape($base_url) ?>js/form-feedback.js" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

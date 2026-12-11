@@ -23,7 +23,7 @@ class OrderFormController
 
     public function create(): void
     {
-        $this->renderForm([], [], [
+        $this->renderForm([], $this->order->customers(), [
             'customer_id' => '',
             'date_commande' => date('Y-m-d'),
             'lines' => [['product_id' => '', 'quantity' => '1']],
