@@ -30,6 +30,8 @@ $router->group('', function (Router $router) {
 
     $router->get('/register', [AuthController::class, 'showRegister'])->addMiddleware(GuestMiddleware::class);
     $router->post('/register', [AuthController::class, 'register'])->addMiddleware(GuestMiddleware::class);
+    $router->get('/verify-email', [AuthController::class, 'verifyEmail']);
+    $router->post('/verify-email/resend', [AuthController::class, 'resendVerification']);
 
     $router->get('/forgot-password', [PasswordResetRequestController::class, 'show'])->addMiddleware(GuestMiddleware::class);
     $router->post('/forgot-password', [PasswordResetRequestController::class, 'request'])->addMiddleware(GuestMiddleware::class);

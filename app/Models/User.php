@@ -18,7 +18,7 @@ class User
     /** @return array<string, mixed>|null */
     public function findById(int $id): ?array
     {
-        $st = $this->db->prepare('SELECT id, nom, email, role FROM users WHERE id = :id AND disabled_at IS NULL');
+        $st = $this->db->prepare('SELECT id, nom, email, pending_email, email_verified_at, role FROM users WHERE id = :id AND disabled_at IS NULL');
         $st->execute([':id' => $id]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -26,7 +26,7 @@ class User
     /** @return array<string, mixed>|null */
     private function findByEmailWithHash(string $email): ?array
     {
-        $st = $this->db->prepare('SELECT id, nom, email, mdp, role FROM users WHERE email = :email AND disabled_at IS NULL');
+        $st = $this->db->prepare('SELECT id, nom, email, mdp, role, email_verified_at FROM users WHERE email = :email AND disabled_at IS NULL');
         $st->execute([':email' => $email]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -71,7 +71,7 @@ class User
             ? $user['mdp']
             : '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS';
 
-        if (!password_verify($password, $hash) || $user === null) {
+        if (!password_verify($password, $hash) || $user === null || empty($user['email_verified_at'])) {
             return null;
         }
 

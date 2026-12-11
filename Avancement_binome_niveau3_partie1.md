@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminer | 07-12-26 |
-| 2 | Vérification de l'adresse e-mail | À faire | — |
+| 2 | Vérification de l'adresse e-mail | Terminer | 11-12-26 |
 | 3 | Journal des actions sensibles | En cours (table/modèle et quelques écritures ; écran absent) | — |
 | 4 | Historique des changements de statut des commandes | En cours (code et tests présents ; parcours HTTP à vérifier) | — |
 | 5 | Tests de sécurité de la partie 1 | En cours (tests existants, cas demandés incomplets) | — |
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | | |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [x] | 07-12-26 | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [x] | 05-12-26 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [x] | 08-12-26 | ETU 1 |
+| Page de demande de réinitialisation | [x] | 11-12-26 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11-12-26 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11-12-26 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 11-12-26 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11-12-26 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 11-12-26 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11-12-26 | ETU 1 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix :
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : une heure, pour limiter le temps d'utilisation d'un lien de réinitialisation intercepté.
+- Jeton stocké en clair ou haché, avec la raison : haché avec SHA-256 ; le jeton brut n'est transmis que dans le lien et ne reste pas en base.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : simulé dans `app/log/email-reset-password.log` en développement ; `mail()` en production.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Un jeton qui expire réduit la période pendant laquelle un lien intercepté peut être utilisé.
+Un jeton à usage unique empêche une seconde modification du mot de passe avec le même lien.
+Le hachage évite qu'une fuite de la base fournisse directement des liens valides.
 
 ---
 
@@ -73,16 +75,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11-12-26 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 11-12-26 | ETU 1 |
+| Renvoi possible du lien | [x] | 11-12-26 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11-12-26 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11-12-26 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11-12-26 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonctions de l'application. Il peut demander un nouvel e-mail depuis la page de connexion. L'adresse active n'est remplacée qu'après validation du lien envoyé à la nouvelle adresse.
 
 ---
 
@@ -90,13 +92,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 05-12-26 | ETU 1 |
 | Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
+| Suppressions (logiques et définitives) enregistrées | [x] | 08-12-26 | ETU 1 |
 | Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11-12-26 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11-12-26 | … |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11-12-26 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
@@ -155,7 +157,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 | ChatGPT (Codex) | Implémenter la vérification, le renvoi et la confirmation d'une nouvelle adresse | Relecture du code ; tests automatisés et PHPStan à exécuter | Jeton stocké haché, durée 24 heures, envoi simulé dans le journal local en développement et `mail()` en production |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

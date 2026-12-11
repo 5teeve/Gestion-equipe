@@ -43,6 +43,9 @@ return [
         // null = system temp /flight_sessions (see flightphp/session docs)
         'save_path' => null,
     ],
+    'mail' => [
+        'from' => 'no-reply@example.com',
+    ],
     'runway' => [
         'index_root' => 'public/index.php',
         'app_root' => 'app/',
