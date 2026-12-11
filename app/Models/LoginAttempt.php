@@ -11,6 +11,7 @@ class LoginAttempt
     public const WINDOW_SECONDS = 900;
     public const LOCKOUT_SECONDS = 900;
 
+    /** @var PDO */
     private $db;
 
     public function __construct(PDO $db)
@@ -56,10 +57,12 @@ class LoginAttempt
                  VALUES (:attempt_key, 1, :started_at)'
             );
             $statement->execute([':attempt_key' => $key, ':started_at' => $now]);
+            $this->recordAuditFailure();
             return;
         }
 
         if ($record['locked_until'] !== null && (int) $record['locked_until'] > $now) {
+            $this->recordAuditFailure();
             return;
         }
 
@@ -79,6 +82,18 @@ class LoginAttempt
             ':started_at' => $startedAt,
             ':locked_until' => $lockedUntil,
             ':attempt_key' => $key,
+        ]);
+        $this->recordAuditFailure();
+    }
+
+    private function recordAuditFailure(): void
+    {
+        $statement = $this->db->prepare(
+            'INSERT INTO audit_log (user_id, action, cible) VALUES (NULL, :action, :target)'
+        );
+        $statement->execute([
+            ':action' => 'auth.login_failed',
+            ':target' => 'login',
         ]);
     }
 

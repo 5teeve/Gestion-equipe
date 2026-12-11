@@ -1,6 +1,7 @@
 <?php
 
 use App\Controllers\AuthController;
+use App\Controllers\AdminAuditLogController;
 use App\Controllers\CustomerController;
 use App\Controllers\CustomerFormController;
 use App\Controllers\AdminUsersController;
@@ -20,6 +21,7 @@ use App\Middleware\ResourceAuthorizationMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
+/** @var Router $router */
 $router->group('', function (Router $router) {
     $router->get('/login', [AuthController::class, 'showLogin'])->addMiddleware(GuestMiddleware::class);
     $router->post('/login', [AuthController::class, 'login'])->addMiddleware(GuestMiddleware::class);
@@ -67,6 +69,7 @@ $router->group('', function (Router $router) {
 
         $router->group('/admin', function (Router $router) {
             $router->get('/users', [AdminUsersController::class, 'index']);
+            $router->get('/journal', [AdminAuditLogController::class, 'index']);
             $router->post('/users/role', [AdminUsersController::class, 'updateRole']);
             $router->post('/users/deactivate', [AdminUsersController::class, 'deactivate']);
         }, [AdminMiddleware::class]);

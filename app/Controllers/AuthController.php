@@ -16,8 +16,10 @@ class AuthController
     /** @var Session */
     private $session;
 
+    /** @var User */
     private $user;
 
+    /** @var LoginAttempt */
     private $loginAttempt;
 
     private $mailer;
@@ -213,6 +215,7 @@ class AuthController
 
         $ip = (string) Flight::request()->ip;
         if ($this->loginAttempt->isBlocked($email, $ip)) {
+            $this->loginAttempt->recordFailure($email, $ip);
             Flight::response()->status(429);
             Flight::render('auth/login.php', [
                 'error' => 'Trop de tentatives de connexion. Réessayez dans 15 minutes.',
@@ -275,6 +278,7 @@ class AuthController
         return $token;
     }
 
+    /** @param mixed $submittedToken */
     private function hasValidCsrfToken($submittedToken): bool
     {
         $storedToken = $this->session->get('csrf_token');
