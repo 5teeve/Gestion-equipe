@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Utils\EmailVerificationMailer;
 use flight\Engine;
 use flight\Session;
 
@@ -13,11 +14,14 @@ class ProfileController
     private $session;
     private $user;
 
-    public function __construct(Engine $app, Session $session, User $user)
+    private $mailer;
+
+    public function __construct(Engine $app, Session $session, User $user, EmailVerificationMailer $mailer)
     {
         $this->app = $app;
         $this->session = $session;
         $this->user = $user;
+        $this->mailer = $mailer;
     }
 
     public function show(): void
@@ -31,6 +35,7 @@ class ProfileController
         $userId = (int) $this->session->get('user_id');
         $current = $this->user->findById($userId);
         $nom = trim((string) ($data->nom ?? ''));
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
         $ancien = (string) ($data->ancien_mot_de_passe ?? '');
         $nouveau = (string) ($data->nouveau_mot_de_passe ?? '');
         $errors = [];
@@ -47,6 +52,11 @@ class ProfileController
             if ($nom === '' || mb_strlen($nom) > 255) {
                 $errors['nom'] = 'Le nom est obligatoire (255 caractères maximum).';
             }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = 'Adresse e-mail invalide.';
+            } elseif ($email !== (string) $current['email'] && $this->user->emailExists($email, $userId)) {
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            }
             if ($nouveau !== '' && mb_strlen($nouveau) < 8) {
                 $errors['nouveau_mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
             } elseif ($nouveau !== '' && $ancien === '') {
@@ -60,15 +70,21 @@ class ProfileController
             if (!$errors && !$this->user->updateName($userId, $nom)) {
                 $errors['form'] = 'Les modifications n’ont pas pu être enregistrées.';
             }
+            if (!$errors && $email !== (string) $current['email']) {
+                $verification = $this->user->issueEmailVerification($userId, $email);
+                if ($verification !== null) {
+                    $this->mailer->send($verification['email'], $verification['token']);
+                }
+            }
         }
 
         if ($errors) {
             $this->app->response()->status($status);
-            $this->render($errors, ['nom' => $nom]);
+            $this->render($errors, ['nom' => $nom, 'email' => $email]);
             return;
         }
 
-        $this->session->set('flash', 'Profil mis à jour.');
+        $this->session->set('flash', $email !== (string) $current['email'] ? 'Profil mis à jour. Confirmez la nouvelle adresse e-mail avant son activation.' : 'Profil mis à jour.');
         $this->app->redirect('/profile');
     }
 

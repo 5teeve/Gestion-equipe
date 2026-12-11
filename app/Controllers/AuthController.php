@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Models\LoginAttempt;
 use App\Models\User;
+use App\Utils\EmailVerificationMailer;
 use Flight;
 use flight\Session;
 
@@ -19,11 +20,14 @@ class AuthController
 
     private $loginAttempt;
 
-    public function __construct(Session $session, User $user, LoginAttempt $loginAttempt)
+    private $mailer;
+
+    public function __construct(Session $session, User $user, LoginAttempt $loginAttempt, EmailVerificationMailer $mailer)
     {
         $this->session = $session;
         $this->user = $user;
         $this->loginAttempt = $loginAttempt;
+        $this->mailer = $mailer;
     }
 
     public function forgotPassword(): void
@@ -130,11 +134,15 @@ class AuthController
             return;
         }
 
-        $this->user->create($nom, $email, $password);
+        $userId = $this->user->create($nom, $email, $password);
+        $verification = $this->user->issueEmailVerification($userId);
+        if ($verification !== null) {
+            $this->mailer->send($verification['email'], $verification['token']);
+        }
 
         $this->session->set('flash', [
             'type' => 'success',
-            'message' => 'Compte créé. Vous pouvez vous connecter.',
+            'message' => 'Compte créé. Consultez votre boîte e-mail pour vérifier votre adresse avant de vous connecter.',
         ]);
         Flight::redirect('/login');
     }
@@ -149,6 +157,40 @@ class AuthController
             'error' => null,
             'old' => [],
             'flash' => is_array($flash) ? $flash : [],
+            'csrf_token' => $this->csrfToken(),
+        ]);
+    }
+
+    public function verifyEmail(): void
+    {
+        $token = (string) (Flight::request()->query->token ?? '');
+        $verified = $token !== '' && $this->user->verifyEmail($token);
+        Flight::render('auth/email-verification.php', [
+            'message' => $verified ? 'Adresse e-mail vérifiée. Vous pouvez vous connecter.' : 'Ce lien est invalide ou expiré. Demandez un nouveau lien.',
+            'verified' => $verified,
+            'csrf_token' => $this->csrfToken(),
+        ]);
+    }
+
+    public function resendVerification(): void
+    {
+        $data = Flight::request()->data;
+        $email = mb_strtolower(trim((string) ($data->email ?? '')));
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('auth/email-verification.php', ['message' => 'Votre session a expiré. Veuillez réessayer.', 'verified' => false, 'csrf_token' => $this->csrfToken()]);
+            return;
+        }
+        $user = filter_var($email, FILTER_VALIDATE_EMAIL) ? $this->user->findForVerification($email) : null;
+        if ($user !== null && empty($user['email_verified_at'])) {
+            $verification = $this->user->issueEmailVerification((int) $user['id']);
+            if ($verification !== null) {
+                $this->mailer->send($verification['email'], $verification['token']);
+            }
+        }
+        Flight::render('auth/email-verification.php', [
+            'message' => 'Si cette adresse correspond à un compte non vérifié, un nouveau lien sera envoyé. Vérifiez aussi vos courriers indésirables.',
+            'verified' => false,
             'csrf_token' => $this->csrfToken(),
         ]);
     }
