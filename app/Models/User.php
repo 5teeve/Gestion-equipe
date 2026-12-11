@@ -81,14 +81,48 @@ class User
         return $st->execute([':nom' => $nom, ':id' => $id]);
     }
 
-    public function updateRole(int $id, string $role): bool
+    public function updateRole(int $id, string $role, int $actorId): bool
     {
-        if (!in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {
+        if ($id < 1 || $actorId < 1
+            || !in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {
             return false;
         }
 
-        $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
-        return $statement->execute([':role' => $role, ':id' => $id]);
+        $this->db->beginTransaction();
+        try {
+            $current = $this->db->prepare('SELECT role FROM users WHERE id = :id');
+            $current->execute([':id' => $id]);
+            $oldRole = $current->fetchColumn();
+            if (!is_string($oldRole)) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            if ($oldRole === $role) {
+                $this->db->commit();
+                return true;
+            }
+
+            $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
+            $statement->execute([':role' => $role, ':id' => $id]);
+
+            $audit = $this->db->prepare(
+                'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+            );
+            $audit->execute([
+                ':user_id' => $actorId,
+                ':action' => 'user.role_changed',
+                ':target' => 'users#' . $id . ':' . $oldRole . '->' . $role,
+            ]);
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 
     public function deactivate(int $id, int $actorId): bool

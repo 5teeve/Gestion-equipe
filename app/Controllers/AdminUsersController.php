@@ -85,7 +85,7 @@ class AdminUsersController
 
         if (!is_int($targetId)
             || !$this->authorization->canChangeRole($currentRole, $actorId, $targetId, $role)
-            || !$this->user->updateRole($targetId, $role)) {
+            || !$this->user->updateRole($targetId, $role, $actorId)) {
             $this->session->set('admin_users_flash', [
                 'type' => 'error',
                 'message' => 'Ce changement de rôle est refusé.',
