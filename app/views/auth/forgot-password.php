@@ -1,9 +1,10 @@
 <?php
-/** @var string $base_url */
 /** @var string|null $error */
 /** @var string|null $success */
-/** @var array<string, string> $old */
+/** @var array{email?: string} $old */
 /** @var string $csrf_token */
+/** @var string $base_url */
+/** @var string $csp_nonce */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -43,10 +44,9 @@ $escape = static function ($value): string {
                 <label for="email">Adresse e-mail</label>
                 <input id="email" name="email" type="email" value="<?= $escape($old['email'] ?? '') ?>"
                     autocomplete="email" required>
-                <p>Si un compte correspond à cette adresse, vous recevrez un lien de réinitialisation.</p>
             </div>
 
-            <button type="submit">Demander un lien</button>
+            <button type="submit" data-loading-label="Envoi…">Envoyer le lien de réinitialisation</button>
         </form>
 
         <p class="auth-footer">

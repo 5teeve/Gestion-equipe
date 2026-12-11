@@ -18,8 +18,14 @@ return [
         'debug' => true,
         // Trailing slash is normalized at runtime (Config::baseUrl()).
         // Use '/' for app root, or a subpath like '/myapp' / '/myapp/'.
-        'base_url' => 'http://localhost:8000/',
+        'base_url' => '/',
+        // Absolute public origin used to build links sent by email.
+        'public_url' => 'http://localhost:8000',
         'timezone' => 'UTC',
+    ],
+    'mail' => [
+        // Configure this address for the domain that sends application mail.
+        'from' => 'no-reply@example.com',
     ],
     'database' => [
         // sqlite (default — works after create-project with no MySQL)

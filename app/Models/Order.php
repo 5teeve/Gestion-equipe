@@ -278,8 +278,8 @@ class Order extends ActiveRecord
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** @param array<int, string> $allowedStatuses */
-    public function changeStatus(int $orderId, int $userId, int $newStatusId, array $allowedStatuses): bool
+    /** @param array<string, array<int, string>> $allowedTransitions */
+    public function changeStatus(int $orderId, int $userId, int $newStatusId, array $allowedTransitions): bool
     {
         if ($orderId < 1 || $userId < 1 || $newStatusId < 1) {
             return false;
@@ -292,16 +292,25 @@ class Order extends ActiveRecord
             );
             $current->execute([':id' => $orderId]);
             $record = $current->fetch(PDO::FETCH_ASSOC);
-            if (!is_array($record) || !in_array((string) $record['val'], $allowedStatuses, true)) {
+            if (!is_array($record)) {
                 $this->db->rollBack();
                 return false;
             }
             $valid = $this->db->prepare('SELECT val FROM statut WHERE id = :id');
             $valid->execute([':id' => $newStatusId]);
-            if (!is_string($valid->fetchColumn())) {
+            $newStatus = $valid->fetchColumn();
+            if (!is_string($newStatus)) {
                 $this->db->rollBack();
                 return false;
             }
+
+            $oldStatus = (string) $record['val'];
+            $sameStatus = (int) $record['id_statut'] === $newStatusId;
+            if (!$sameStatus && !in_array($newStatus, $allowedTransitions[$oldStatus] ?? [], true)) {
+                $this->db->rollBack();
+                return false;
+            }
+
             $update = $this->db->prepare('UPDATE orders SET id_statut = :status WHERE id = :id');
             $update->execute([':status' => $newStatusId, ':id' => $orderId]);
             if ((int) $record['id_statut'] !== $newStatusId) {
