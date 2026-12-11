@@ -236,7 +236,7 @@ WHERE deleted_at IS NULL
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [x] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/5teeve/Gestion-equipe/commit/1f092946c049d4ce8dc4e62bfbb943071a713e39**
 
 ---
 
