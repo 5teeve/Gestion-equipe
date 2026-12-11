@@ -14,7 +14,11 @@ class EmailVerificationMailer
 
     public function send(string $email, string $token): bool
     {
-        $baseUrl = rtrim((string) $this->config->get('app.base_url', ''), '/') . '/';
+        $configuredUrl = (string) $this->config->get('app.base_url', '');
+        if ($this->config->isDebug() && !filter_var($configuredUrl, FILTER_VALIDATE_URL)) {
+            $configuredUrl = 'http://localhost:8000/';
+        }
+        $baseUrl = rtrim($configuredUrl, '/') . '/';
         if (!filter_var($baseUrl, FILTER_VALIDATE_URL)) {
             return false;
         }
