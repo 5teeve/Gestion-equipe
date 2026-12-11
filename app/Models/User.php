@@ -139,6 +139,55 @@ class User
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    /** @return array<string, mixed>|null */
+    public function findForPasswordReset(string $email): ?array
+    {
+        $st = $this->db->prepare('SELECT id, email, password_reset_requested_at FROM users WHERE email = :email AND disabled_at IS NULL');
+        $st->execute([':email' => $email]);
+        return $st->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /** @return array{token: string, email: string}|null */
+    public function issuePasswordReset(int $id): ?array
+    {
+        $st = $this->db->prepare('SELECT email, password_reset_requested_at FROM users WHERE id = :id AND disabled_at IS NULL');
+        $st->execute([':id' => $id]);
+        $user = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$user) {
+            return null;
+        }
+        $requestedAt = $user['password_reset_requested_at'] ?? null;
+        if (is_string($requestedAt) && strtotime($requestedAt) > time() - 60) {
+            return null;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $update = $this->db->prepare('UPDATE users SET password_reset_token_hash = :token, password_reset_expires_at = :expires, password_reset_requested_at = CURRENT_TIMESTAMP WHERE id = :id');
+        $update->execute([
+            ':token' => hash('sha256', $token),
+            ':expires' => date('Y-m-d H:i:s', time() + 3600),
+            ':id' => $id,
+        ]);
+        return ['token' => $token, 'email' => (string) $user['email']];
+    }
+
+    public function isPasswordResetTokenValid(string $token): bool
+    {
+        $st = $this->db->prepare('SELECT 1 FROM users WHERE password_reset_token_hash = :token AND password_reset_expires_at > CURRENT_TIMESTAMP AND disabled_at IS NULL');
+        $st->execute([':token' => hash('sha256', $token)]);
+        return (bool) $st->fetchColumn();
+    }
+
+    public function resetPassword(string $token, string $password): bool
+    {
+        $st = $this->db->prepare('UPDATE users SET mdp = :password, password_reset_token_hash = NULL, password_reset_expires_at = NULL, password_reset_requested_at = NULL WHERE password_reset_token_hash = :token AND password_reset_expires_at > CURRENT_TIMESTAMP AND disabled_at IS NULL');
+        $st->execute([
+            ':password' => password_hash($password, PASSWORD_DEFAULT),
+            ':token' => hash('sha256', $token),
+        ]);
+        return $st->rowCount() === 1;
+    }
+
     public function updateRole(int $id, string $role): bool
     {
         if (!in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {

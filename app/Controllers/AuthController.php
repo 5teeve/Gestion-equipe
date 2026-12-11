@@ -16,10 +16,13 @@ class AuthController
     /** @var Session */
     private $session;
 
+    /** @var User */
     private $user;
 
+    /** @var LoginAttempt */
     private $loginAttempt;
 
+    /** @var EmailVerificationMailer */
     private $mailer;
 
     public function __construct(Session $session, User $user, LoginAttempt $loginAttempt, EmailVerificationMailer $mailer)
@@ -34,8 +37,6 @@ class AuthController
     {
         $data = Flight::request()->data;
         $email = mb_strtolower(trim((string) ($data->email ?? '')));
-        $ancienne = (string) ($data->ancienne ?? '');
-        $nouvelle = (string) ($data->nouvelle ?? '');
 
         if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
             Flight::response()->status(403);
@@ -47,27 +48,22 @@ class AuthController
             return;
         }
 
-        $user = $this->user->changePassword($email, $ancienne, $nouvelle);
-
-        if (!$user) {
-            Flight::response()->status(401);
-            Flight::render('auth/forgot-password.php', [
-                'error' => 'Identifiants incorrects.',
-                'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
-            ]);
-            return;
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $user = $this->user->findForPasswordReset($email);
+            if ($user !== null) {
+                $reset = $this->user->issuePasswordReset((int) $user['id']);
+                if ($reset !== null) {
+                    $this->mailer->sendPasswordReset($reset['email'], $reset['token']);
+                }
+            }
         }
 
-        $this->session->regenerate(true);
-        $this->session->set('csrf_token', bin2hex(random_bytes(32)));
-        $this->session->set('last_activity', time());
-        $this->session->set('flash', [
-            'type' => 'success',
-            'message' => 'Votre mot de passe a été changé avec succès.',
+        Flight::render('auth/forgot-password.php', [
+            'errors' => [],
+            'old' => [],
+            'success' => 'Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé.',
+            'csrf_token' => $this->csrfToken(),
         ]);
-
-        Flight::redirect('/login');
     }
 
     public function showForgotPassword(): void
@@ -77,6 +73,56 @@ class AuthController
             'old' => [],
             'csrf_token' => $this->csrfToken(),
         ]);
+    }
+
+    public function showResetPassword(): void
+    {
+        $token = (string) (Flight::request()->query->token ?? '');
+        Flight::render('auth/reset-password.php', [
+            'token' => $token,
+            'valid' => $token !== '' && $this->user->isPasswordResetTokenValid($token),
+            'error' => null,
+            'csrf_token' => $this->csrfToken(),
+        ]);
+    }
+
+    public function resetPassword(): void
+    {
+        $data = Flight::request()->data;
+        $token = (string) ($data->token ?? '');
+        $password = (string) ($data->password ?? '');
+        $confirmation = (string) ($data->password_confirm ?? '');
+        $error = null;
+
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            Flight::response()->status(403);
+            $error = 'Votre session a expiré. Veuillez réessayer.';
+        } elseif (mb_strlen($password) < self::PASSWORD_MIN) {
+            Flight::response()->status(422);
+            $error = 'Le mot de passe doit contenir au moins ' . self::PASSWORD_MIN . ' caractères.';
+        } elseif ($password !== $confirmation) {
+            Flight::response()->status(422);
+            $error = 'Les mots de passe ne correspondent pas.';
+        } elseif (!$this->user->resetPassword($token, $password)) {
+            Flight::response()->status(422);
+            $error = 'Ce lien est invalide ou expiré. Demandez une nouvelle réinitialisation.';
+        }
+
+        if ($error !== null) {
+            Flight::render('auth/reset-password.php', [
+                'token' => $token,
+                'valid' => $this->user->isPasswordResetTokenValid($token),
+                'error' => $error,
+                'csrf_token' => $this->csrfToken(),
+            ]);
+            return;
+        }
+
+        $this->session->set('flash', [
+            'type' => 'success',
+            'message' => 'Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.',
+        ]);
+        Flight::redirect('/login');
     }
 
     public function showRegister(): void

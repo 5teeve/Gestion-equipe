@@ -31,6 +31,8 @@ $router->group('', function (Router $router) {
 
     $router->get('/forgot-password', [AuthController::class, 'showForgotPassword'])->addMiddleware(GuestMiddleware::class);
     $router->post('/forgot-password', [AuthController::class, 'forgotPassword'])->addMiddleware(GuestMiddleware::class);
+    $router->get('/reset-password', [AuthController::class, 'showResetPassword'])->addMiddleware(GuestMiddleware::class);
+    $router->post('/reset-password', [AuthController::class, 'resetPassword'])->addMiddleware(GuestMiddleware::class);
 
     $router->group('', function (Router $router) {
         $router->get('/', [TeamHomeController::class, 'index']);
