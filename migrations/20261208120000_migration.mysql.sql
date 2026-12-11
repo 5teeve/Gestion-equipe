@@ -27,7 +27,8 @@ CREATE TABLE users (
     password_reset_expires_at DATETIME NULL,
     password_reset_requested_at DATETIME NULL,
     mdp VARCHAR(1000) NOT NULL,
-    role VARCHAR(255) NOT NULL DEFAULT 'utilisateur',
+    role VARCHAR(255) NOT NULL DEFAULT 'utilisateur'
+        CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
     disabled_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

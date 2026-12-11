@@ -53,8 +53,8 @@ composer start
 # Create the application tables
 php runway migrate
 # Then import the matching seed file from migrations/ once
-# → migrations/20261208120000_seed.sql for SQLite
-# → migrations/20261208120000_seed.mysql.sql for MySQL
+# → migrations/20261208120100_seed.sql for SQLite
+# → migrations/20261208120100_seed.mysql.sql for MySQL
 ```
 
 ### Docker

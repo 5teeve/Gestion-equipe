@@ -88,6 +88,35 @@
     gap: 22px;
 }
 
+.dashboard-alerts {
+    display: grid;
+    gap: 12px;
+}
+
+.dashboard-alerts > h2 {
+    margin: 0;
+    color: #263244;
+    font-size: 1.25rem;
+}
+
+.dashboard-alerts .stock-alert h3 {
+    margin: 0;
+    color: #263244;
+    font-size: 1.05rem;
+}
+
+.alert-icon {
+    display: inline-grid;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    margin-right: .25rem;
+    border-radius: 50%;
+    background: #fff2df;
+    color: #8f4a08;
+    font-size: .95rem;
+}
+
 .dashboard-page .page-header {
     margin-bottom: 0;
 }
