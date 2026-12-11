@@ -18,6 +18,11 @@ CREATE TABLE users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
+    pending_email VARCHAR(255) NULL,
+    email_verified_at DATETIME NULL,
+    email_verification_token_hash CHAR(64) NULL,
+    email_verification_expires_at DATETIME NULL,
+    email_verification_sent_at DATETIME NULL,
     mdp VARCHAR(1000) NOT NULL,
     role VARCHAR(255) NOT NULL DEFAULT 'utilisateur',
     disabled_at DATETIME NULL

@@ -1,9 +1,9 @@
 ---- mot de passe : password123
 
-INSERT INTO users (id, nom, email, mdp, role) VALUES
-    (1, 'Admin', 'admin@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'administrateur'),
-    (2, 'Aina Rakoto', 'aina@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'utilisateur'),
-    (3, 'Mihaja Andry', 'mihaja@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'utilisateur');
+INSERT INTO users (id, nom, email, mdp, role, email_verified_at) VALUES
+    (1, 'Admin', 'admin@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'administrateur', CURRENT_TIMESTAMP),
+    (2, 'Aina Rakoto', 'aina@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'utilisateur', CURRENT_TIMESTAMP),
+    (3, 'Mihaja Andry', 'mihaja@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'utilisateur', CURRENT_TIMESTAMP);
 
 INSERT OR IGNORE INTO statut (id, val) VALUES
     (1, 'en cours'), (2, 'payée'), (3, 'annulée');

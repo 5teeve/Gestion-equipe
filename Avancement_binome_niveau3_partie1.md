@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminer | 07-12-26 |
-| 2 | Vérification de l'adresse e-mail | À faire | — |
+| 2 | Vérification de l'adresse e-mail | Terminer | 11-12-26 |
 | 3 | Journal des actions sensibles | En cours (table/modèle et quelques écritures ; écran absent) | — |
 | 4 | Historique des changements de statut des commandes | En cours (code et tests présents ; parcours HTTP à vérifier) | — |
 | 5 | Tests de sécurité de la partie 1 | En cours (tests existants, cas demandés incomplets) | — |
@@ -73,16 +73,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11-12-26 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 11-12-26 | ETU 1 |
+| Renvoi possible du lien | [x] | 11-12-26 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11-12-26 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11-12-26 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11-12-26 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonctions de l'application. Il peut demander un nouvel e-mail depuis la page de connexion. L'adresse active n'est remplacée qu'après validation du lien envoyé à la nouvelle adresse.
 
 ---
 
@@ -155,7 +155,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 | ChatGPT (Codex) | Implémenter la vérification, le renvoi et la confirmation d'une nouvelle adresse | Relecture du code ; tests automatisés et PHPStan à exécuter | Jeton stocké haché, durée 24 heures, envoi simulé dans le journal local en développement et `mail()` en production |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
