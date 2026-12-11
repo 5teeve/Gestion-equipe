@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS customers;
 DROP TABLE IF EXISTS login_attempts;
 DROP TABLE IF EXISTS password_reset_tokens;
+DROP TABLE IF EXISTS password_reset_attempts;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS task_history;
 DROP TABLE IF EXISTS tasks;
@@ -108,6 +109,15 @@ CREATE TABLE password_reset_tokens (
 );
 
 CREATE INDEX idx_password_reset_tokens_user_id ON password_reset_tokens (user_id);
+
+CREATE TABLE password_reset_attempts (
+    attempt_key CHAR(64) PRIMARY KEY,
+    attempts INTEGER NOT NULL,
+    window_started_at INTEGER NOT NULL,
+    locked_until INTEGER NULL
+);
+
+CREATE INDEX idx_password_reset_attempts_window_started_at ON password_reset_attempts (window_started_at);
 
 CREATE TABLE audit_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

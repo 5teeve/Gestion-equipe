@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\PasswordResetToken;
+use App\Models\PasswordResetAttempt;
 use App\Models\User;
 use App\Utils\Config;
 use App\Utils\PasswordResetMailer;
@@ -26,6 +27,9 @@ class PasswordResetRequestController
     /** @var PasswordResetToken */
     private $tokens;
 
+    /** @var PasswordResetAttempt */
+    private $rateLimiter;
+
     /** @var PasswordResetMailer */
     private $mailer;
 
@@ -37,6 +41,7 @@ class PasswordResetRequestController
         Session $session,
         User $user,
         PasswordResetToken $tokens,
+        PasswordResetAttempt $rateLimiter,
         PasswordResetMailer $mailer,
         Config $config
     ) {
@@ -44,6 +49,7 @@ class PasswordResetRequestController
         $this->session = $session;
         $this->user = $user;
         $this->tokens = $tokens;
+        $this->rateLimiter = $rateLimiter;
         $this->mailer = $mailer;
         $this->config = $config;
     }
@@ -55,13 +61,19 @@ class PasswordResetRequestController
 
     public function request(): void
     {
-        $data = $this->app->request()->data;
-        $email = mb_strtolower(trim((string) ($data->email ?? '')));
+        $request = $this->app->request();
+        $data = $request->data;
+        $email = mb_substr(mb_strtolower(trim((string) ($data->email ?? ''))), 0, 254);
         $submittedCsrf = $data->csrf_token ?? null;
         $storedCsrf = $this->session->get('csrf_token');
         if (!is_string($submittedCsrf) || !is_string($storedCsrf) || !hash_equals($storedCsrf, $submittedCsrf)) {
             $this->app->response()->status(403);
             $this->render('Votre session a expiré. Rechargez la page et réessayez.', $email);
+            return;
+        }
+
+        if (!$this->rateLimiter->allowRequest($email, (string) $request->ip)) {
+            $this->render(null, $email, self::GENERIC_MESSAGE);
             return;
         }
 

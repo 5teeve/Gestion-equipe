@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS customers;
 DROP TABLE IF EXISTS login_attempts;
 DROP TABLE IF EXISTS password_reset_tokens;
+DROP TABLE IF EXISTS password_reset_attempts;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS task_history;
 DROP TABLE IF EXISTS tasks;
@@ -114,6 +115,14 @@ CREATE TABLE password_reset_tokens (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_password_reset_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_password_reset_tokens_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE password_reset_attempts (
+    attempt_key CHAR(64) PRIMARY KEY,
+    attempts INT NOT NULL,
+    window_started_at INT NOT NULL,
+    locked_until INT NULL,
+    INDEX idx_password_reset_attempts_window_started_at (window_started_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE audit_log (
