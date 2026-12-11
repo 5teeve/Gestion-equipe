@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\Order;
+use App\Models\Product;
 use DateTimeImmutable;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -15,13 +17,17 @@ class TeamHomeController
     private $session;
     private $user;
     private $db;
+    private Product $product;
+    private Order $order;
 
-    public function __construct(Engine $app, Session $session, User $user, SimplePdo $db)
+    public function __construct(Engine $app, Session $session, User $user, SimplePdo $db, Product $product, Order $order)
     {
         $this->app = $app;
         $this->session = $session;
         $this->user = $user;
         $this->db = $db;
+        $this->product = $product;
+        $this->order = $order;
     }
 
     public function index(): void
@@ -78,8 +84,9 @@ class TeamHomeController
         $customers->execute([':from' => $from . ' 00:00:00', ':to' => $toExclusive->format('Y-m-d') . ' 00:00:00']);
         $newCustomers = (int) $customers->fetchColumn();
 
-        $lowStock = $this->db->query('SELECT id, nom, stock FROM products WHERE deleted_at IS NULL AND stock <= 5 ORDER BY stock, nom');
-        $stockProducts = $lowStock === false ? [] : $lowStock->fetchAll(\PDO::FETCH_ASSOC);
+        $stockProducts = $this->product->lowStockProducts(Product::LOW_STOCK_THRESHOLD);
+        $overdueCutoff = (new DateTimeImmutable('now'))->modify('-7 days')->format('Y-m-d H:i:s');
+        $overdueOrderCount = $this->order->overdueCount($overdueCutoff);
 
         $chartStart = $fromDate->modify('first day of this month');
         $chartEnd = $toExclusive->modify('first day of this month');
@@ -131,6 +138,9 @@ class TeamHomeController
             'order_count' => (int) $orderTotals['total'],
             'new_customers' => $newCustomers,
             'stock_products' => $stockProducts,
+            'stock_threshold' => Product::LOW_STOCK_THRESHOLD,
+            'overdue_order_count' => $overdueOrderCount,
+            'overdue_cutoff' => $overdueCutoff,
             'revenue_months' => array_values($revenueByMonth),
             'status_totals' => $statusTotals,
         ]);

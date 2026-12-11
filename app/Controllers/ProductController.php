@@ -30,6 +30,10 @@ class ProductController
         $search = trim((string) ($query->q ?? ''));
         $categoryId = max(0, (int) ($query->category ?? 0));
         $status = (string) ($query->status ?? 'active');
+        $stock = (string) ($query->stock ?? 'all');
+        if (!in_array($stock, ['all', 'low'], true)) {
+            $stock = 'all';
+        }
         if (!in_array($status, ['active', 'deleted', 'all'], true)
             || !$this->authorization->allows('catalog.manage', $role)) {
             $status = 'active';
@@ -42,11 +46,11 @@ class ProductController
             $perPage = 10;
         }
 
-        $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction);
+        $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction, $stock === 'low');
         $pages = max(1, (int) ceil($result['total'] / $perPage));
         if ($page > $pages) {
             $page = $pages;
-            $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction);
+            $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction, $stock === 'low');
         }
 
         $token = $this->session->get('csrf_token');
@@ -66,6 +70,7 @@ class ProductController
             'search' => $search,
             'category_id' => $categoryId,
             'status' => $status,
+            'stock' => $stock,
             'sort' => $sort,
             'direction' => $direction,
             'csrf_token' => $token,

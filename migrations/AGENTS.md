@@ -8,10 +8,10 @@ This project keeps four database scripts:
 
 - `20261208120000_migration.sql`: complete SQLite schema, rebuilt from scratch.
 - `20261208120000_migration.mysql.sql`: complete MySQL schema, rebuilt from scratch.
-- `20261208120000_seed.sql`: SQLite demo data.
-- `20261208120000_seed.mysql.sql`: MySQL demo data.
+- `20261208120100_seed.sql`: SQLite demo data.
+- `20261208120100_seed.mysql.sql`: MySQL demo data.
 
-The migration command only applies files ending in `_migration.sql` or `_migration.mysql.sql`. Seeds are separate: import the matching seed file once after its schema migration has completed. Seeds contain demo accounts; the password for each is `password123`.
+Migration files must sort before their matching seed files by timestamp. The migration command only applies files ending in `_migration.sql` or `_migration.mysql.sql`. Seeds are separate: import the matching seed file once after its schema migration has completed. Seeds contain demo accounts; the password for each is `password123`.
 
 ## Rules
 

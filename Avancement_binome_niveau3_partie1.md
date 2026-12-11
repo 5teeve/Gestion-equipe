@@ -93,9 +93,9 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 05-12-26 | ETU 1 |
-| Connexions échouées enregistrées | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 11-12-26 | ETU 2 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 08-12-26 | ETU 1 |
-| Changements de rôle enregistrés | [ ] | … | … |
+| Changements de rôle enregistrés | [x] | 11-12-26 | ETU 2 |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | 11-12-26 | ETU 2 |
 | Liste paginée avec filtre par action, utilisateur et date | [x] | 11-12-26 | … |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11-12-26 | ETU 2 |
@@ -104,7 +104,9 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| product.delete | Effacer une produit |
+| customer.delete | Effacer une client |
+
 
 ---
 
@@ -112,16 +114,18 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 08-12-26 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [x] | 08-12-26 | EUT 1 |
+| Affichage chronologique dans le détail d'une commande | [x] | 08-12-26 | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11-12-26 | ETU 1 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| en cours | payée, annulée | utilisateur, gestionnaire, administrateur |
+| payée | aucune | aucun |
+| annulée | aucune | aucun |
 
 ---
 
@@ -142,10 +146,10 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -157,7 +161,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 2 | ChatGPT (Codex) | Implémenter la vérification, le renvoi et la confirmation d'une nouvelle adresse | Relecture du code ; tests automatisés et PHPStan à exécuter | Jeton stocké haché, durée 24 heures, envoi simulé dans le journal local en développement et `mail()` en production |
+| 2 | ChatGPT | Aide sur la vérification et la confirmation d'une nouvelle adresse | Verification manuel | Jeton stocké haché, envoi simulé dans le journal local en développement et `mail()` en production |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -190,6 +194,6 @@ Une ligne par séance de travail.
 
 **Difficultés principales :** le formulaire de récupération demande l’ancien mot de passe ; vérification d’adresse et écran de journal absents ; PHPStan échoue (140 erreurs). Parcours authentifiés non testés en HTTP.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** À reformuler et valider par les deux membres. Point à discuter : un changement de mot de passe nécessitant l’ancien secret n’est pas une procédure de récupération par jeton temporaire.
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Les tokens pour la changement de mot de passe, qui peut etre envoyer par mail
 
 **Points à reprendre avec l'enseignant :** accès avant validation e-mail, durée et stockage du jeton, mode d’envoi, portée du journal et transitions de statut autorisées.

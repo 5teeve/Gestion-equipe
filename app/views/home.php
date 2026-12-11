@@ -1,4 +1,7 @@
 <?php
+/** @var int $stock_threshold */
+/** @var int $overdue_order_count */
+/** @var string $overdue_cutoff */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -70,7 +73,7 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
         <article class="dashboard-stat"><span>Chiffre d’affaires</span><strong><?= $money($revenue) ?></strong><small>Sur la période choisie</small></article>
         <article class="dashboard-stat"><span>Commandes</span><strong><?= (int) $order_count ?></strong><small>Commandes actives</small></article>
         <article class="dashboard-stat"><span>Nouveaux clients</span><strong><?= (int) $new_customers ?></strong><small>Clients créés sur la période</small></article>
-        <article class="dashboard-stat <?= count($stock_products) > 0 ? 'stat-warning' : '' ?>"><span>Stock bas</span><strong><?= count($stock_products) ?></strong><small>Produits avec 5 unités ou moins</small></article>
+        <article class="dashboard-stat <?= count($stock_products) > 0 ? 'stat-warning' : '' ?>"><span>Stock bas</span><strong><?= count($stock_products) ?></strong><small>Produits avec <?= (int) $stock_threshold ?> unités ou moins</small></article>
     </section>
 
     <section class="dashboard-charts">
@@ -97,11 +100,18 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
         </article>
     </section>
 
-    <section class="list-card stock-alert" aria-labelledby="stock-title">
-        <div class="list-heading"><div><h2 id="stock-title">Alerte de stock</h2><p>Seuil d’alerte : 5 unités ou moins.</p></div><a href="<?= $escape($base_url) ?>products">Voir les produits</a></div>
+    <section class="dashboard-alerts" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Alertes</h2>
+        <article class="list-card stock-alert" aria-labelledby="stock-title">
+        <div class="list-heading"><div><h3 id="stock-title"><span class="alert-icon" aria-hidden="true">⚠</span> Alerte de stock</h3><p>Seuil d’alerte : <?= (int) $stock_threshold ?> unités ou moins.</p></div><a href="<?= $escape($base_url) ?>products?stock=low">Voir les produits sous le seuil</a></div>
         <?php if ($stock_products): ?>
             <ul><?php foreach ($stock_products as $product): ?><li><a href="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>"><?= $escape($product['nom']) ?></a><strong><?= (int) $product['stock'] ?> en stock</strong></li><?php endforeach; ?></ul>
         <?php else: ?><p>Aucun produit sous le seuil.</p><?php endif; ?>
+        </article>
+        <article class="list-card stock-alert" aria-labelledby="overdue-title">
+            <div class="list-heading"><div><h3 id="overdue-title"><span class="alert-icon" aria-hidden="true">⚠</span> Commandes en retard</h3><p>En cours depuis plus de 7 jours (avant le <?= $escape((new DateTimeImmutable($overdue_cutoff))->format('d/m/Y')) ?>).</p></div><a href="<?= $escape($base_url) ?>orders?overdue=1">Voir les commandes concernées</a></div>
+            <p><strong><?= (int) $overdue_order_count ?></strong> commande<?= $overdue_order_count === 1 ? '' : 's' ?> en attente depuis plus de 7 jours.</p>
+        </article>
     </section>
 
     <footer class="dashboard-footer"><span>Connecté en tant que <?= $escape($user['role']) ?></span><span>Mis à jour le <?= $escape($updated_at) ?></span></footer>
