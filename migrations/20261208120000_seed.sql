@@ -1,4 +1,4 @@
----- mot de passe : password123
+---- mot de passe :     
 
 INSERT INTO users (id, nom, email, mdp, role) VALUES
     (1, 'Admin', 'admin@equipe.mg', '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS', 'administrateur'),
