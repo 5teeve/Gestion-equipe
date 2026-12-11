@@ -121,7 +121,7 @@ class OrderDetailDataTest extends TestCase
     {
         $order = new Order($this->db);
 
-        self::assertTrue($order->changeStatus(1, 1, 2, ['en cours']));
+        self::assertTrue($order->changeStatus(1, 1, 2, ['en cours' => ['payée', 'annulée']]));
         $history = $order->statusHistory(1);
 
         self::assertCount(2, $history);
@@ -133,8 +133,27 @@ class OrderDetailDataTest extends TestCase
         $order = new Order($this->db);
         $this->db->exec('UPDATE orders SET id_statut = 2 WHERE id = 1');
 
-        self::assertFalse($order->changeStatus(1, 1, 3, ['en cours']));
+        self::assertFalse($order->changeStatus(1, 1, 3, ['en cours' => ['payée', 'annulée']]));
         self::assertSame(2, (int) $this->fetchColumn('SELECT id_statut FROM orders WHERE id = 1'));
+    }
+
+    public function testOrdinaryUserCannotMarkTheirOwnOrderAsPaid(): void
+    {
+        $order = new Order($this->db);
+
+        self::assertFalse($order->changeStatus(1, 1, 2, ['en cours' => ['annulée']]));
+        self::assertSame(1, (int) $this->fetchColumn('SELECT id_statut FROM orders WHERE id = 1'));
+        self::assertSame(1, (int) $this->fetchColumn('SELECT COUNT(*) FROM order_history'));
+    }
+
+    public function testOrdinaryUserCanCancelTheirOwnPendingOrder(): void
+    {
+        $order = new Order($this->db);
+
+        self::assertTrue($order->changeStatus(1, 1, 3, ['en cours' => ['annulée']]));
+        self::assertSame(3, (int) $this->fetchColumn('SELECT id_statut FROM orders WHERE id = 1'));
+        self::assertSame(3, (int) $this->fetchColumn('SELECT nouveau_statut_id FROM order_history ORDER BY id DESC LIMIT 1'));
+        self::assertSame(2, (int) $this->fetchColumn('SELECT COUNT(*) FROM order_history'));
     }
 
     public function testDeleteMovesOrderToTrashAndWritesAuditLog(): void

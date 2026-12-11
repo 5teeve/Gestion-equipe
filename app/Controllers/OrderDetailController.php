@@ -39,13 +39,22 @@ class OrderDetailController
         $lines = $this->order->linesWithProducts($id);
         $history = $this->order->statusHistory($id);
         $role = (string) $this->session->get('role');
+        $transitions = $this->statusTransitionsForRole($role);
+        $currentStatus = (string) $order['statut'];
+        $visibleStatuses = array_merge([$currentStatus], $transitions[$currentStatus] ?? []);
+        $statuses = array_values(array_filter(
+            $this->order->statuses(),
+            static function (array $status) use ($visibleStatuses): bool {
+                return in_array((string) $status['val'], $visibleStatuses, true);
+            }
+        ));
         $returnTo = $this->safeReturnTo((string) ($this->app->request()->query->return ?? '/orders'));
 
         $this->app->render('orders/show.php', [
             'order' => $order,
             'lines' => $lines,
             'history' => $history,
-            'statuses' => $this->order->statuses(),
+            'statuses' => $statuses,
             'can_update' => $this->authorization->canAccessOrder(
                 $this->db, $id, (int) $this->session->get('user_id'), $role, 'update'
             ),
@@ -75,16 +84,29 @@ class OrderDetailController
         }
         $newStatus = (int) ($this->app->request()->data->id_statut ?? 0);
         $role = (string) $this->session->get('role');
-        $allowedStatuses = $role === RoleAuthorization::USER ? ['en cours'] : ['en cours', 'payée', 'annulée'];
         $updated = $this->order->changeStatus(
             $id,
             (int) $this->session->get('user_id'),
             $newStatus,
-            $allowedStatuses
+            $this->statusTransitionsForRole($role)
         );
         $this->session->set('order_flash', $updated ? 'Statut de la commande mis à jour.' : 'Le statut n’a pas pu être modifié.');
         $returnTo = $this->safeReturnTo((string) ($this->app->request()->data->return_to ?? '/orders'));
         $this->app->redirect('/orders/' . $id . '?return=' . rawurlencode($returnTo));
+    }
+
+    /** @return array<string, array<int, string>> */
+    private function statusTransitionsForRole(string $role): array
+    {
+        if ($role === RoleAuthorization::USER) {
+            return ['en cours' => ['annulée']];
+        }
+
+        if ($this->authorization->allows('order.manage_all', $role)) {
+            return ['en cours' => ['payée', 'annulée']];
+        }
+
+        return [];
     }
 
     /** @param mixed $id */
