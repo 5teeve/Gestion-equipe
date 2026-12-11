@@ -138,6 +138,7 @@ class Customer extends ActiveRecord
         );
         $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
     }
+
     /** @param array{nom: string, telephone: ?string, email: ?string, adresse: ?string} $values */
     public function createCustomer(array $values): int
     {

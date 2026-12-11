@@ -20,6 +20,7 @@ $url = static function (array $changes = []) use ($base_url, $query): string {
     <nav aria-label="Navigation principale">
         <a href="<?= $escape($base_url) ?>">Accueil</a>
         <span aria-current="page">Comptes</span>
+        <a class="admin-nav-button" href="<?= $escape($base_url) ?>admin/journal">Journal des actions</a>
     </nav>
     <h1>Gestion des comptes</h1>
     <?php if (!empty($flash['message'])): ?>

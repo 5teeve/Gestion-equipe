@@ -81,121 +81,48 @@ class User
         return $st->execute([':nom' => $nom, ':id' => $id]);
     }
 
-    /** @return array{token: string, email: string}|null */
-    public function issueEmailVerification(int $id, ?string $pendingEmail = null): ?array
+    public function updateRole(int $id, string $role, int $actorId): bool
     {
-        $st = $this->db->prepare('SELECT email, email_verified_at, pending_email, email_verification_sent_at FROM users WHERE id = :id AND disabled_at IS NULL');
-        $st->execute([':id' => $id]);
-        $user = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$user) {
-            return null;
+        if ($id < 1 || $actorId < 1
+            || !in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {
+            return false;
         }
 
-        $email = $pendingEmail ?? (string) $user['email'];
-        if ($pendingEmail === null && !empty($user['email_verified_at'])) {
-            return null;
-        }
-        if ($pendingEmail !== null && $pendingEmail !== (string) $user['pending_email']) {
-            if ($this->emailExists($pendingEmail, $id)) {
-                return null;
+        $this->db->beginTransaction();
+        try {
+            $current = $this->db->prepare('SELECT role FROM users WHERE id = :id');
+            $current->execute([':id' => $id]);
+            $oldRole = $current->fetchColumn();
+            if (!is_string($oldRole)) {
+                $this->db->rollBack();
+                return false;
             }
-            $save = $this->db->prepare('UPDATE users SET pending_email = :email WHERE id = :id');
-            $save->execute([':email' => $pendingEmail, ':id' => $id]);
-            $user['email_verification_sent_at'] = null;
+
+            if ($oldRole === $role) {
+                $this->db->commit();
+                return true;
+            }
+
+            $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
+            $statement->execute([':role' => $role, ':id' => $id]);
+
+            $audit = $this->db->prepare(
+                'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+            );
+            $audit->execute([
+                ':user_id' => $actorId,
+                ':action' => 'user.role_changed',
+                ':target' => 'users#' . $id . ':' . $oldRole . '->' . $role,
+            ]);
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
         }
-
-        $sentAt = $user['email_verification_sent_at'] ?? null;
-        if (is_string($sentAt) && strtotime($sentAt) > time() - 60) {
-            return null;
-        }
-        $token = bin2hex(random_bytes(32));
-        $update = $this->db->prepare('UPDATE users SET email_verification_token_hash = :token, email_verification_expires_at = :expires, email_verification_sent_at = CURRENT_TIMESTAMP WHERE id = :id');
-        $update->execute([':token' => hash('sha256', $token), ':expires' => date('Y-m-d H:i:s', time() + 86400), ':id' => $id]);
-        return ['token' => $token, 'email' => $email];
-    }
-
-    public function verifyEmail(string $token): bool
-    {
-        $st = $this->db->prepare('SELECT id, pending_email FROM users WHERE email_verification_token_hash = :token AND email_verification_expires_at > CURRENT_TIMESTAMP AND disabled_at IS NULL');
-        $st->execute([':token' => hash('sha256', $token)]);
-        $row = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$row) {
-            return false;
-        }
-        $id = (int) $row['id'];
-        $email = $row['pending_email'] ?: null;
-        if (is_string($email) && $this->emailExists($email, $id)) {
-            return false;
-        }
-        $update = $this->db->prepare('UPDATE users SET email = COALESCE(:email, email), pending_email = NULL, email_verified_at = CURRENT_TIMESTAMP, email_verification_token_hash = NULL, email_verification_expires_at = NULL, email_verification_sent_at = NULL WHERE id = :id');
-        return $update->execute([':email' => $email, ':id' => $id]);
-    }
-
-    /** @return array<string, mixed>|null */
-    public function findForVerification(string $email): ?array
-    {
-        $st = $this->db->prepare('SELECT id, email_verified_at FROM users WHERE email = :email AND disabled_at IS NULL');
-        $st->execute([':email' => $email]);
-        return $st->fetch(PDO::FETCH_ASSOC) ?: null;
-    }
-
-    /** @return array<string, mixed>|null */
-    public function findForPasswordReset(string $email): ?array
-    {
-        $st = $this->db->prepare('SELECT id, email, password_reset_requested_at FROM users WHERE email = :email AND disabled_at IS NULL');
-        $st->execute([':email' => $email]);
-        return $st->fetch(PDO::FETCH_ASSOC) ?: null;
-    }
-
-    /** @return array{token: string, email: string}|null */
-    public function issuePasswordReset(int $id): ?array
-    {
-        $st = $this->db->prepare('SELECT email, password_reset_requested_at FROM users WHERE id = :id AND disabled_at IS NULL');
-        $st->execute([':id' => $id]);
-        $user = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$user) {
-            return null;
-        }
-        $requestedAt = $user['password_reset_requested_at'] ?? null;
-        if (is_string($requestedAt) && strtotime($requestedAt) > time() - 60) {
-            return null;
-        }
-
-        $token = bin2hex(random_bytes(32));
-        $update = $this->db->prepare('UPDATE users SET password_reset_token_hash = :token, password_reset_expires_at = :expires, password_reset_requested_at = CURRENT_TIMESTAMP WHERE id = :id');
-        $update->execute([
-            ':token' => hash('sha256', $token),
-            ':expires' => date('Y-m-d H:i:s', time() + 3600),
-            ':id' => $id,
-        ]);
-        return ['token' => $token, 'email' => (string) $user['email']];
-    }
-
-    public function isPasswordResetTokenValid(string $token): bool
-    {
-        $st = $this->db->prepare('SELECT 1 FROM users WHERE password_reset_token_hash = :token AND password_reset_expires_at > CURRENT_TIMESTAMP AND disabled_at IS NULL');
-        $st->execute([':token' => hash('sha256', $token)]);
-        return (bool) $st->fetchColumn();
-    }
-
-    public function resetPassword(string $token, string $password): bool
-    {
-        $st = $this->db->prepare('UPDATE users SET mdp = :password, password_reset_token_hash = NULL, password_reset_expires_at = NULL, password_reset_requested_at = NULL WHERE password_reset_token_hash = :token AND password_reset_expires_at > CURRENT_TIMESTAMP AND disabled_at IS NULL');
-        $st->execute([
-            ':password' => password_hash($password, PASSWORD_DEFAULT),
-            ':token' => hash('sha256', $token),
-        ]);
-        return $st->rowCount() === 1;
-    }
-
-    public function updateRole(int $id, string $role): bool
-    {
-        if (!in_array($role, [self::ROLE_UTILISATEUR, self::ROLE_GESTIONNAIRE, self::ROLE_ADMINISTRATEUR], true)) {
-            return false;
-        }
-
-        $statement = $this->db->prepare('UPDATE users SET role = :role WHERE id = :id');
-        return $statement->execute([':role' => $role, ':id' => $id]);
     }
 
     public function deactivate(int $id, int $actorId): bool
