@@ -36,7 +36,10 @@ $escape = static function ($value): string {
         </div>
         <div class="form-field">
             <label for="email">Adresse e-mail</label>
-            <input id="email" value="<?= $escape($user['email']) ?>" readonly>
+            <input id="email" name="email" type="email" value="<?= $escape($old['email'] ?? $user['email']) ?>" autocomplete="email" required>
+            <?php if (empty($user['email_verified_at'])): ?><p>Adresse non vérifiée. Consultez votre boîte e-mail pour confirmer l’adresse.</p><?php endif; ?>
+            <?php if (!empty($user['pending_email'])): ?><p>Adresse en attente de confirmation : <?= $escape($user['pending_email']) ?>. L’adresse actuelle reste active jusqu’à sa validation.</p><?php endif; ?>
+            <?php if (isset($errors['email'])): ?><p class="field-error" role="alert">⚠ <?= $escape($errors['email']) ?></p><?php endif; ?>
         </div>
         <p>Rôle : <?= $escape($user['role']) ?> (non modifiable)</p>
         <h2>Changer le mot de passe</h2>
