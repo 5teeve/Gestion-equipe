@@ -1,4 +1,10 @@
 <?php
+/** @var string|null $error */
+/** @var string|null $success */
+/** @var array{email?: string} $old */
+/** @var string $csrf_token */
+/** @var string $base_url */
+/** @var string $csp_nonce */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -38,40 +44,15 @@ $escape = static function ($value): string {
                 <label for="email">Adresse e-mail</label>
                 <input id="email" name="email" type="email" value="<?= $escape($old['email'] ?? '') ?>"
                     autocomplete="email" required>
-                <label for="ancien">Ancienne mot de passe</label>
-                <div class="password-input">
-                    <input id="ancien" name="ancienne" type="password" required>
-                    <button class="password-toggle" type="button" data-password-toggle="ancien"
-                        aria-label="Afficher le mot de passe" aria-pressed="false">
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path class="eye-slash" d="M3 3l18 18"></path>
-                        </svg>
-                    </button>
-                </div>
-                <label for="nouvelle">Nouvelle mot de passe</label>
-                <div class="password-input">
-                    <input id="nouvelle" name="nouvelle" type="password" required>
-                    <button class="password-toggle" type="button" data-password-toggle="nouvelle"
-                        aria-label="Afficher le mot de passe" aria-pressed="false">
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path class="eye-slash" d="M3 3l18 18"></path>
-                        </svg>
-                    </button>
-                </div>
             </div>
 
-            <button type="submit">Envoyer le lien</button>
+            <button type="submit" data-loading-label="Envoi…">Envoyer le lien de réinitialisation</button>
         </form>
 
         <p class="auth-footer">
             <a href="<?= $escape($base_url) ?>login">Retour à la connexion</a>
         </p>
     </main>
-    <script src="<?= $escape($base_url) ?>js/password-toggle.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
     <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 

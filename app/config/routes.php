@@ -3,6 +3,7 @@
 use App\Controllers\AuthController;
 use App\Controllers\AdminAuditLogController;
 use App\Controllers\PasswordResetController;
+use App\Controllers\PasswordResetRequestController;
 use App\Controllers\CustomerController;
 use App\Controllers\CustomerFormController;
 use App\Controllers\AdminUsersController;
@@ -30,8 +31,8 @@ $router->group('', function (Router $router) {
     $router->get('/register', [AuthController::class, 'showRegister'])->addMiddleware(GuestMiddleware::class);
     $router->post('/register', [AuthController::class, 'register'])->addMiddleware(GuestMiddleware::class);
 
-    $router->get('/forgot-password', [AuthController::class, 'showForgotPassword'])->addMiddleware(GuestMiddleware::class);
-    $router->post('/forgot-password', [AuthController::class, 'forgotPassword'])->addMiddleware(GuestMiddleware::class);
+    $router->get('/forgot-password', [PasswordResetRequestController::class, 'show'])->addMiddleware(GuestMiddleware::class);
+    $router->post('/forgot-password', [PasswordResetRequestController::class, 'request'])->addMiddleware(GuestMiddleware::class);
 
     $router->get('/reset-password', [PasswordResetController::class, 'show']);
     $router->post('/reset-password', [PasswordResetController::class, 'update']);

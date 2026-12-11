@@ -28,55 +28,6 @@ class AuthController
         $this->loginAttempt = $loginAttempt;
     }
 
-    public function forgotPassword(): void
-    {
-        $data = Flight::request()->data;
-        $email = mb_strtolower(trim((string) ($data->email ?? '')));
-        $ancienne = (string) ($data->ancienne ?? '');
-        $nouvelle = (string) ($data->nouvelle ?? '');
-
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
-            Flight::response()->status(403);
-            Flight::render('auth/forgot-password.php', [
-                'error' => 'Votre session a expiré. Veuillez réessayer.',
-                'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
-            ]);
-            return;
-        }
-
-        $user = $this->user->changePassword($email, $ancienne, $nouvelle);
-
-        if (!$user) {
-            Flight::response()->status(401);
-            Flight::render('auth/forgot-password.php', [
-                'error' => 'Identifiants incorrects.',
-                'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
-            ]);
-            return;
-        }
-
-        $this->session->regenerate(true);
-        $this->session->set('csrf_token', bin2hex(random_bytes(32)));
-        $this->session->set('last_activity', time());
-        $this->session->set('flash', [
-            'type' => 'success',
-            'message' => 'Votre mot de passe a été changé avec succès.',
-        ]);
-
-        Flight::redirect('/login');
-    }
-
-    public function showForgotPassword(): void
-    {
-        Flight::render('auth/forgot-password.php', [
-            'errors' => [],
-            'old' => [],
-            'csrf_token' => $this->csrfToken(),
-        ]);
-    }
-
     public function showRegister(): void
     {
         Flight::render('auth/register.php', [

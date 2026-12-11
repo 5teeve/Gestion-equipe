@@ -31,6 +31,16 @@ class User
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    public function activeIdByEmail(string $email): ?int
+    {
+        $statement = $this->db->prepare(
+            'SELECT id FROM users WHERE email = :email AND disabled_at IS NULL'
+        );
+        $statement->execute([':email' => $email]);
+        $id = $statement->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
     public function emailExists(string $email, ?int $exceptId = null): bool
     {
         $st = $this->db->prepare('SELECT 1 FROM users WHERE email = :email AND id != :id');

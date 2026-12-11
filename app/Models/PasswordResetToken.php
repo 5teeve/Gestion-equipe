@@ -32,6 +32,40 @@ class PasswordResetToken
         return $this->statusForRow($row);
     }
 
+    public function issueForUser(int $userId): string
+    {
+        if ($userId < 1) {
+            throw new \InvalidArgumentException('A positive user ID is required.');
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + 3600);
+        $statement = $this->db->prepare(
+            'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+             VALUES (:user_id, :token_hash, :expires_at)'
+        );
+        $statement->execute([
+            ':user_id' => $userId,
+            ':token_hash' => hash('sha256', $token),
+            ':expires_at' => $expiresAt,
+        ]);
+
+        return $token;
+    }
+
+    public function revoke(string $token): void
+    {
+        $hash = $this->hashToken($token);
+        if ($hash === null) {
+            return;
+        }
+
+        $statement = $this->db->prepare(
+            'DELETE FROM password_reset_tokens WHERE token_hash = :token_hash AND used_at IS NULL'
+        );
+        $statement->execute([':token_hash' => $hash]);
+    }
+
     public function resetPassword(string $token, string $newPassword): string
     {
         $hash = $this->hashToken($token);
