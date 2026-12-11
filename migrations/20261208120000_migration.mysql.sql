@@ -23,6 +23,9 @@ CREATE TABLE users (
     email_verification_token_hash CHAR(64) NULL,
     email_verification_expires_at DATETIME NULL,
     email_verification_sent_at DATETIME NULL,
+    password_reset_token_hash CHAR(64) NULL,
+    password_reset_expires_at DATETIME NULL,
+    password_reset_requested_at DATETIME NULL,
     mdp VARCHAR(1000) NOT NULL,
     role VARCHAR(255) NOT NULL DEFAULT 'utilisateur',
     disabled_at DATETIME NULL

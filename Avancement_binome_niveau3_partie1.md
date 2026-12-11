@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | | |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [x] | 07-12-26 | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [x] | 05-12-26 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [x] | 08-12-26 | ETU 1 |
+| Page de demande de réinitialisation | [x] | 11-12-26 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11-12-26 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11-12-26 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 11-12-26 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11-12-26 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 11-12-26 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11-12-26 | ETU 1 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix :
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : une heure, pour limiter le temps d'utilisation d'un lien de réinitialisation intercepté.
+- Jeton stocké en clair ou haché, avec la raison : haché avec SHA-256 ; le jeton brut n'est transmis que dans le lien et ne reste pas en base.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : simulé dans `app/log/email-reset-password.log` en développement ; `mail()` en production.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Un jeton qui expire réduit la période pendant laquelle un lien intercepté peut être utilisé.
+Un jeton à usage unique empêche une seconde modification du mot de passe avec le même lien.
+Le hachage évite qu'une fuite de la base fournisse directement des liens valides.
 
 ---
 
@@ -90,13 +92,13 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 05-12-26 | ETU 1 |
 | Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
+| Suppressions (logiques et définitives) enregistrées | [x] | 08-12-26 | ETU 1 |
 | Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11-12-26 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11-12-26 | … |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11-12-26 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
