@@ -13,6 +13,7 @@
 /** @var string $date_from */
 /** @var string $date_to */
 /** @var string $deleted */
+/** @var bool $overdue */
 /** @var string $sort */
 /** @var string $direction */
 /** @var string $csrf_token */
@@ -30,6 +31,7 @@ $query = [
     'from' => $date_from,
     'to' => $date_to,
     'deleted' => $deleted,
+    'overdue' => $overdue ? '1' : '0',
     'per_page' => $per_page,
 ];
 $url = static function (array $changes = []) use ($query): string {
@@ -37,7 +39,7 @@ $url = static function (array $changes = []) use ($query): string {
 };
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
-$hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_from !== '' || $date_to !== '' || $deleted !== 'active';
+$hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_from !== '' || $date_to !== '' || $deleted !== 'active' || $overdue;
 ?>
 <!doctype html>
 <html lang="fr">
@@ -63,7 +65,7 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
     <section class="list-card" aria-labelledby="list-title">
         <div class="list-heading">
             <div>
-                <h2 id="list-title">Liste des commandes</h2>
+                <h2 id="list-title"><?= $overdue ? 'Commandes en retard' : 'Liste des commandes' ?></h2>
                 <p role="status" aria-live="polite"><?= $total ?> résultat<?= $total === 1 ? '' : 's' ?></p>
             </div>
             <a class="create-link" href="<?= $escape($base_url) ?>orders/create?return=<?= rawurlencode('/orders?' . http_build_query($query + ['sort' => $sort, 'dir' => $direction, 'page' => $page])) ?>">+ Nouvelle commande</a>
@@ -107,6 +109,13 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
                     <option value="active" <?= $deleted === 'active' ? 'selected' : '' ?>>Commandes actives</option>
                     <option value="deleted" <?= $deleted === 'deleted' ? 'selected' : '' ?>>Corbeille</option>
                     <option value="all" <?= $deleted === 'all' ? 'selected' : '' ?>>Actives et corbeille</option>
+                </select>
+            </label>
+            <label>
+                <span>Échéance</span>
+                <select name="overdue">
+                    <option value="0" <?= !$overdue ? 'selected' : '' ?>>Toutes les commandes</option>
+                    <option value="1" <?= $overdue ? 'selected' : '' ?>>En retard (en cours depuis plus de 7 jours)</option>
                 </select>
             </label>
             <label>

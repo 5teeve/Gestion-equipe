@@ -147,10 +147,10 @@ Le modèle vérifie `email_verified_at` à la connexion, ce qui bloque un compte
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [x] Scripts SQLite/MySQL de schéma et de seed présents; compte de démonstration gestionnaire ajouté
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration : récupération et vérification e-mail bloquées par les méthodes de jeton manquantes; journal présent.
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 

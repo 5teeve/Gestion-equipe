@@ -9,6 +9,7 @@
 /** @var string $search */
 /** @var int $category_id */
 /** @var string $status */
+/** @var string $stock */
 /** @var string $sort */
 /** @var string $direction */
 /** @var string $csrf_token */
@@ -19,17 +20,18 @@
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
-$query = ['q' => $search, 'category' => $category_id, 'status' => $status, 'per_page' => $per_page];
+$query = ['q' => $search, 'category' => $category_id, 'status' => $status, 'stock' => $stock, 'per_page' => $per_page];
 $url = static function (array $changes = []) use ($query): string {
     return '?' . http_build_query(array_merge($query, $changes));
 };
 $first = $total === 0 ? 0 : (($page - 1) * $per_page + 1);
 $last = min($page * $per_page, $total);
-$hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active';
+$hasCriteria = $search !== '' || $category_id > 0 || $status !== 'active' || $stock === 'low';
 $returnToList = '/products?' . http_build_query([
     'q' => $search,
     'category' => $category_id,
     'status' => $status,
+    'stock' => $stock,
     'sort' => $sort,
     'dir' => $direction,
     'page' => $page,
@@ -88,6 +90,13 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
                     <option value="active" <?= $status === 'active' ? 'selected' : '' ?>>Produits actifs</option>
                     <option value="deleted" <?= $status === 'deleted' ? 'selected' : '' ?>>Corbeille</option>
                     <option value="all" <?= $status === 'all' ? 'selected' : '' ?>>Actifs et corbeille</option>
+                </select>
+            </label>
+            <label>
+                <span>Niveau de stock</span>
+                <select name="stock">
+                    <option value="all" <?= $stock === 'all' ? 'selected' : '' ?>>Tous les niveaux</option>
+                    <option value="low" <?= $stock === 'low' ? 'selected' : '' ?>>Stock bas</option>
                 </select>
             </label>
             <label>

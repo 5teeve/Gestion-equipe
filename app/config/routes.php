@@ -9,6 +9,7 @@ use App\Controllers\CustomerDetailController;
 use App\Controllers\OrderDetailController;
 use App\Controllers\OrderFormController;
 use App\Controllers\ProfileController;
+use App\Controllers\PreferencesController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
 use App\Controllers\ProductFormController;
@@ -61,6 +62,8 @@ $router->group('', function (Router $router) {
         $router->post('/orders', [OrderFormController::class, 'store']);
         $router->get('/profile', [ProfileController::class, 'show']);
         $router->post('/profile', [ProfileController::class, 'update']);
+        $router->get('/preferences', [PreferencesController::class, 'show']);
+        $router->post('/preferences', [PreferencesController::class, 'update']);
         $router->post('/logout', [AuthController::class, 'logout']);
         $router->get('/customers/@id', [CustomerDetailController::class, 'show']);
         $router->get('/orders/@id', [OrderDetailController::class, 'show']);

@@ -26,7 +26,7 @@ class Order extends ActiveRecord
     }
 
     /** @return array{items: array<int, array<string, mixed>>, total: int} */
-    public function paginate(int $page, int $perPage, string $search, int $statusId, int $customerId, string $from, string $to, string $sort, string $direction, string $deleted): array
+    public function paginate(int $page, int $perPage, string $search, int $statusId, int $customerId, string $from, string $to, string $sort, string $direction, string $deleted, ?string $overdueCutoff = null): array
     {
         $page = max(1, $page);
         $perPage = min(100, max(5, $perPage));
@@ -56,6 +56,10 @@ class Order extends ActiveRecord
             $filters[] = 'o.deleted_at IS NULL';
         } elseif ($deleted === 'deleted') {
             $filters[] = 'o.deleted_at IS NOT NULL';
+        }
+        if ($overdueCutoff !== null) {
+            $filters[] = "s.val = 'en cours' AND o.date_commande < :overdue_cutoff";
+            $params[':overdue_cutoff'] = $overdueCutoff;
         }
 
         $where = $filters ? ' WHERE ' . implode(' AND ', $filters) : '';
@@ -87,6 +91,16 @@ class Order extends ActiveRecord
         $statement->execute();
 
         return ['items' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+    }
+
+    public function overdueCount(string $cutoff): int
+    {
+        $statement = $this->db->prepare(
+            "SELECT COUNT(*) FROM orders o INNER JOIN statut s ON s.id = o.id_statut
+             WHERE o.deleted_at IS NULL AND s.val = 'en cours' AND o.date_commande < :cutoff"
+        );
+        $statement->execute([':cutoff' => $cutoff]);
+        return (int) $statement->fetchColumn();
     }
 
     /** @return array<int, array{id: int, val: string}> */

@@ -31,6 +31,13 @@ class OrderController
         $search = trim((string) ($query->q ?? ''));
         $statusId = max(0, (int) ($query->status ?? 0));
         $customerId = max(0, (int) ($query->customer ?? 0));
+        $overdue = (string) ($query->overdue ?? '') === '1';
+        $overdueCutoff = $overdue
+            ? (new DateTimeImmutable('now'))->modify('-7 days')->format('Y-m-d H:i:s')
+            : null;
+        if ($overdue) {
+            $statusId = 0;
+        }
         $rawFrom = (string) ($query->from ?? '');
         $rawTo = (string) ($query->to ?? '');
         $from = $this->dateValue($rawFrom);
@@ -45,6 +52,9 @@ class OrderController
             $filterNotice = 'La date de début doit précéder la date de fin. Les dates ont été ignorées.';
         }
         $deleted = (string) ($query->deleted ?? 'active');
+        if ($overdue) {
+            $deleted = 'active';
+        }
         if (!in_array($deleted, ['active', 'deleted', 'all'], true)
             || !$this->authorization->allows('order.restore', $role)) {
             $deleted = 'active';
@@ -57,11 +67,11 @@ class OrderController
             $perPage = 10;
         }
 
-        $result = $this->order->paginate($page, $perPage, $search, $statusId, $customerId, $from, $to, $sort, $direction, $deleted);
+        $result = $this->order->paginate($page, $perPage, $search, $statusId, $customerId, $from, $to, $sort, $direction, $deleted, $overdueCutoff);
         $pages = max(1, (int) ceil($result['total'] / $perPage));
         if ($page > $pages) {
             $page = $pages;
-            $result = $this->order->paginate($page, $perPage, $search, $statusId, $customerId, $from, $to, $sort, $direction, $deleted);
+            $result = $this->order->paginate($page, $perPage, $search, $statusId, $customerId, $from, $to, $sort, $direction, $deleted, $overdueCutoff);
         }
 
         $token = $this->session->get('csrf_token');
@@ -86,6 +96,7 @@ class OrderController
             'date_to' => $to,
             'filter_notice' => $filterNotice,
             'deleted' => $deleted,
+            'overdue' => $overdue,
             'sort' => $sort,
             'direction' => $direction,
             'csrf_token' => $token,

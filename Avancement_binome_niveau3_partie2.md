@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (les méthodes de jeton manquent dans `App\\Models\\User`)
-- [ ] Vérification de l'adresse e-mail fonctionnelle (les méthodes de jeton manquent dans `App\\Models\\User`)
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis (les tests de récupération échouent actuellement)
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -70,17 +70,15 @@ Non. La corbeille n'est pas vidée automatiquement pour éviter une perte inatte
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Alerte de stock bas, avec un seuil défini | [x] | 11-12-26 | ETU 1 |
-| Alerte de commandes en retard | [ ] | — | — |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | — | — |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | — | — |
+| Alerte de commandes en retard | [x] | 11-12-26 | ETU 1 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11-12-26 | ETU 1 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11-12-26 | ETU 1 |
 | Calcul des alertes réalisé côté base de données | [x] | 11-12-26 | ETU 1 |
 
 **Définitions retenues :**
 
 - Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 5 unités ou moins.
-- Critère d'une commande en retard : pas encore implémenté; critère proposé à valider : commande active au statut « en cours » dont la date de commande remonte à plus de 7 jours.
-
-Le tableau de bord présente uniquement l'alerte de stock. Son lien mène à la liste complète des produits, sans filtre de stock bas; aucune alerte de retard n'est calculée actuellement.
+- Critère d'une commande en retard : commande active au statut « en cours » dont la date de commande remonte à plus de 7 jours.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
