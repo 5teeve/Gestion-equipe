@@ -8,6 +8,8 @@ use PDO;
 
 class Product extends ActiveRecord
 {
+    public const LOW_STOCK_THRESHOLD = 5;
+
     private PDO $db;
 
     /** @var array<string, array{string, class-string, string}> */
@@ -22,7 +24,7 @@ class Product extends ActiveRecord
     }
 
     /** @return array{items: array<int, array<string, mixed>>, total: int} */
-    public function paginate(int $page, int $perPage, string $search, int $categoryId, string $status, string $sort, string $direction): array
+    public function paginate(int $page, int $perPage, string $search, int $categoryId, string $status, string $sort, string $direction, bool $lowStockOnly = false): array
     {
         $page = max(1, $page);
         $perPage = min(100, max(5, $perPage));
@@ -35,6 +37,9 @@ class Product extends ActiveRecord
         if ($categoryId > 0) {
             $filters[] = 'p.category_id = :category_id';
             $params[':category_id'] = $categoryId;
+        }
+        if ($lowStockOnly) {
+            $filters[] = 'p.stock <= ' . self::LOW_STOCK_THRESHOLD;
         }
         if ($status === 'active') {
             $filters[] = 'p.deleted_at IS NULL';
@@ -62,6 +67,17 @@ class Product extends ActiveRecord
         $statement->execute();
 
         return ['items' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+    }
+
+    /** @return array<int, array{id: int, nom: string, stock: int}> */
+    public function lowStockProducts(int $threshold = self::LOW_STOCK_THRESHOLD): array
+    {
+        $statement = $this->db->prepare(
+            'SELECT id, nom, stock FROM products WHERE deleted_at IS NULL AND stock <= :threshold ORDER BY stock, nom'
+        );
+        $statement->bindValue(':threshold', max(0, $threshold), PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** @return array<int, array{id: int, nom: string}> */

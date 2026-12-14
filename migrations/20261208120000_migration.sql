@@ -31,6 +31,12 @@ CREATE TABLE users (
     disabled_at DATETIME NULL
 );
 
+CREATE TABLE user_preferences (
+    user_id INTEGER PRIMARY KEY,
+    language VARCHAR(2) NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE statut (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     val VARCHAR(255) NOT NULL UNIQUE
