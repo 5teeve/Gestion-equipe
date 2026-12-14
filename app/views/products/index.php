@@ -1,5 +1,7 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
+/** @var bool $can_manage */
 /** @var array<int, array<string, mixed>> $products */
 /** @var array<int, array{id: int, nom: string}> $categories */
 /** @var int $total */
@@ -45,18 +47,20 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Produits · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/customers.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="customers-page">
+<body class="app-shell">
+<?php
+$nav_current = 'products';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page">
     <header class="page-header">
         <div>
-            <a class="back-link" href="<?= $escape($base_url) ?>">← Accueil</a>
             <p class="eyebrow">Gestion commerciale</p>
             <h1>Produits</h1>
             <p class="subtitle">Parcourez le catalogue, les catégories et les niveaux de stock.</p>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
@@ -170,6 +174,7 @@ $createUrl = $base_url . 'products/create?return=' . rawurlencode($returnToList)
         </footer>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>

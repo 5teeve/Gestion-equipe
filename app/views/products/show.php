@@ -1,5 +1,6 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
 /** @var array<string, mixed> $product */
 /** @var array<int, array{id: int, nom: string}> $categories */
 /** @var bool $can_manage */
@@ -21,10 +22,14 @@ $productId = (int) $product['id'];
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $escape($product['nom']) ?> · Produit</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/details.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="detail-page">
+<body class="app-shell">
+<?php
+$nav_current = 'products';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page detail-page">
     <header class="detail-header">
         <div>
             <a class="back-link" href="<?= $escape($base_url . ltrim($return_to, '/')) ?>">← Retour à la liste des produits</a>
@@ -32,10 +37,11 @@ $productId = (int) $product['id'];
             <h1><?= $escape($product['nom']) ?></h1>
             <?php if ($product['deleted_at'] !== null): ?><span class="badge deleted">Produit supprimé</span><?php endif; ?>
         </div>
-        <div class="header-actions">
-            <?php if ($can_manage && $product['deleted_at'] === null): ?><a class="profile-link" href="<?= $escape($base_url) ?>products/<?= $productId ?>/edit?return=<?= rawurlencode($return_to) ?>">Modifier le produit</a><?php endif; ?>
-            <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
-        </div>
+        <?php if ($can_manage && $product['deleted_at'] === null): ?>
+            <div class="header-actions">
+                <a class="profile-link" href="<?= $escape($base_url) ?>products/<?= $productId ?>/edit?return=<?= rawurlencode($return_to) ?>">Modifier le produit</a>
+            </div>
+        <?php endif; ?>
     </header>
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
@@ -113,6 +119,7 @@ $productId = (int) $product['id'];
         </section>
     <?php endif; ?>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

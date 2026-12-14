@@ -1,5 +1,6 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
 /** @var array<string, mixed> $order */
 /** @var array<int, array<string, mixed>> $lines */
 /** @var array<int, array<string, mixed>> $history */
@@ -23,10 +24,14 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Commande #<?= $orderId ?> · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/details.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="detail-page">
+<body class="app-shell">
+<?php
+$nav_current = 'orders';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page detail-page">
     <header class="detail-header">
         <div>
             <a class="back-link" href="<?= $escape($base_url . ltrim($return_to, '/')) ?>">← Retour à la liste</a>
@@ -34,7 +39,6 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
             <h1>Commande #<?= $orderId ?></h1>
             <span class="badge"><?= $escape($order['statut']) ?></span>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
@@ -135,6 +139,7 @@ $currentUrl = '/orders/' . $orderId . '?return=' . rawurlencode($return_to);
         <?php endif; ?>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

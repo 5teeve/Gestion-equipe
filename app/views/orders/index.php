@@ -1,5 +1,7 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
+/** @var string $filter_notice */
 /** @var array<int, array<string, mixed>> $orders */
 /** @var array<int, array{id: int, val: string}> $statuses */
 /** @var array<int, array{id: int, nom: string}> $customers */
@@ -47,18 +49,20 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Commandes · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/customers.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="customers-page">
+<body class="app-shell">
+<?php
+$nav_current = 'orders';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page">
     <header class="page-header">
         <div>
-            <a class="back-link" href="<?= $escape($base_url) ?>">← Accueil</a>
             <p class="eyebrow">Gestion commerciale</p>
             <h1>Commandes</h1>
             <p class="subtitle">Suivez les commandes par statut, client et période.</p>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
@@ -194,6 +198,7 @@ $hasCriteria = $search !== '' || $status_id > 0 || $customer_id > 0 || $date_fro
         </footer>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>

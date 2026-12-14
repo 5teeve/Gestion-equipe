@@ -1,5 +1,6 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
 /** @var array<string, mixed> $customer */
 /** @var array<int, array<string, mixed>> $orders */
 /** @var bool $can_view_orders */
@@ -19,10 +20,14 @@ $backLabel = strpos($return_to, '/orders/') === 0 ? 'Retour à la commande' : 'R
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $escape($customer['nom']) ?> · Client</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/details.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="detail-page">
+<body class="app-shell">
+<?php
+$nav_current = 'customers';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page detail-page">
     <header class="detail-header">
         <div>
             <a class="back-link" href="<?= $escape($base_url . ltrim($return_to, '/')) ?>">← <?= $escape($backLabel) ?></a>
@@ -30,10 +35,11 @@ $backLabel = strpos($return_to, '/orders/') === 0 ? 'Retour à la commande' : 'R
             <h1><?= $escape($customer['nom']) ?></h1>
             <?php if ($customer['deleted_at'] !== null): ?><span class="badge deleted">Client supprimé</span><?php endif; ?>
         </div>
-        <div class="header-actions">
-            <?php if ($can_update): ?><a class="profile-link" href="<?= $escape($base_url) ?>customers/<?= $customerId ?>/edit?return=<?= rawurlencode($return_to) ?>">Modifier le client</a><?php endif; ?>
-            <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
-        </div>
+        <?php if ($can_update): ?>
+            <div class="header-actions">
+                <a class="profile-link" href="<?= $escape($base_url) ?>customers/<?= $customerId ?>/edit?return=<?= rawurlencode($return_to) ?>">Modifier le client</a>
+            </div>
+        <?php endif; ?>
     </header>
 
     <?php if ($flash !== null): ?><p class="notice" role="status"><?= $escape($flash) ?></p><?php endif; ?>
@@ -77,5 +83,7 @@ $backLabel = strpos($return_to, '/orders/') === 0 ? 'Retour à la commande' : 'R
         <?php endif; ?>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
+<script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

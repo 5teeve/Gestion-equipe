@@ -84,25 +84,6 @@ $twig->addGlobal('app_env', $config->env());
 // Always trailing slash so {{ base_url }}posts joins correctly under subpaths
 $twig->addGlobal('base_url', $config->baseUrl());
 
-$phpView = new \flight\template\View($viewsPath);
-$phpView->extension = '.php';
-$phpView->restrictToPath = true;
-
-$app->map('render', function (string $template, array $data = []) use ($app, $twig, $phpView, $config) {
-    if (substr($template, -4) === '.php') {
-        $data['base_url'] = $config->baseUrl();
-        $data['csp_nonce'] = (string) $app->get('csp_nonce');
-        $app->response()->write($phpView->fetch($template, $data));
-        return;
-    }
-
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
-    }
-    $app->response()->write($twig->render($template, $data));
-});
-
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -119,6 +100,53 @@ if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
 $session = new Session($sessionOptions);
+
+$phpView = new \flight\template\View($viewsPath);
+$phpView->extension = '.php';
+$phpView->restrictToPath = true;
+
+$app->map('render', function (string $template, array $data = []) use ($app, $twig, $phpView, $config, $session) {
+    if (substr($template, -4) === '.php') {
+        $data['base_url'] = $config->baseUrl();
+        $data['csp_nonce'] = (string) $app->get('csp_nonce');
+        if (!array_key_exists('nav_user_id', $data)) {
+            $data['nav_user_id'] = (int) $session->get('user_id', 0);
+        }
+        if (!array_key_exists('nav_role', $data)) {
+            $data['nav_role'] = (string) $session->get('role', '');
+        }
+        if (!array_key_exists('csrf_token', $data) && (int) $data['nav_user_id'] > 0) {
+            $token = $session->get('csrf_token');
+            if (!is_string($token)) {
+                $token = bin2hex(random_bytes(32));
+                $session->set('csrf_token', $token);
+            }
+            $data['csrf_token'] = $token;
+        }
+        if (!array_key_exists('nav_path', $data)) {
+            $rawUrl = (string) ($app->request()->url ?? '/');
+            $parsedPath = parse_url($rawUrl, PHP_URL_PATH);
+            $data['nav_path'] = '/' . ltrim(is_string($parsedPath) && $parsedPath !== '' ? $parsedPath : '/', '/');
+        }
+        if (!array_key_exists('nav_query', $data)) {
+            $rawUrl = (string) ($app->request()->url ?? '/');
+            $parsedQuery = parse_url($rawUrl, PHP_URL_QUERY);
+            $queryParams = [];
+            if (is_string($parsedQuery) && $parsedQuery !== '') {
+                parse_str($parsedQuery, $queryParams);
+            }
+            $data['nav_query'] = $queryParams;
+        }
+        $app->response()->write($phpView->fetch($template, $data));
+        return;
+    }
+
+    // Allow "welcome" or "welcome.twig"
+    if (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
+    }
+    $app->response()->write($twig->render($template, $data));
+});
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
