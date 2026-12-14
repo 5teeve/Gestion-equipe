@@ -32,6 +32,7 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
                 <a href="<?= $escape($base_url) ?>admin/users">Comptes</a>
             <?php endif; ?>
             <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
+            <a href="<?= $escape($base_url) ?>preferences">Préférences</a>
             <form class="dashboard-logout" method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
                 <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
                 <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>

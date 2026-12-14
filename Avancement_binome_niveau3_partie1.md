@@ -133,15 +133,14 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Refuser (410): "Ce lien de réinitialisation a expiré. Il ne permet plus de modifier votre mot de passe. Demandez un nouveau lien" |
+| Jeton de réinitialisation déjà utilisé | Refusé | Refusé (410): "Ce lien de reinitialisation est deja utilisé.  Il ne permet plus de modifier votre mot de passe. Demandez un nouveau lien" et le formulaire est masqué|
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Meme message et statut 200: "Si un compte correspond a cette addresse, un lien de reinitialisation sera envoyé." |
+| Plusieurs demandes rapprochées | Limite appliquée | Les 3 premieres demandes passent, la 4 eme et les suivantes sont bloqués pendant 15 minutes |
+| Accès au journal avec un compte non administrateur | Refus (403) | HTTP 403 |
+| Changement de statut non autorisé par un utilisateur | Refus | Refus: un simple utilisateur ne peux pas marquer la commande comme paye |
 
-**Autres tests réalisés :** le 11/12/2026, PHPUnit : 14 tests, 57 assertions, succès. Test HTTP local : /login, /register et /forgot-password répondent 200 ; / et /orders redirigent vers l’authentification (302) ; /admin/journal répond 404. PHPStan échoue avec 140 erreurs dans le projet.
-
+**Autres tests réalisés :**
 ---
 
 ## Étape 6 : Jalon de la partie 1
@@ -175,7 +174,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11-12-26 | 4h | Verification email, journal des actions sensibles, update mot de passe oublier, test de securite | … | … |
 
 ---
 
@@ -183,8 +182,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | verification email, update mot de passe oublier |
+| Membre 2 (ETU 2) | journal des actions sensibles, test de securite |
 
 ---
 

@@ -30,6 +30,8 @@ if ($navCurrent === '') {
         $navCurrent = 'products';
     } elseif (strpos($requestPath, '/profile') === 0) {
         $navCurrent = 'profile';
+    } elseif (strpos($requestPath, '/preferences') === 0) {
+        $navCurrent = 'preferences';
     } elseif (strpos($requestPath, '/register') === 0) {
         $navCurrent = 'register';
     } elseif (strpos($requestPath, '/forgot-password') === 0) {
@@ -56,6 +58,7 @@ $navLink = static function (string $key) use ($navCurrent): string {
                     <a href="<?= $escape($base_url) ?>admin/users"<?= $navLink('accounts') ?>>Comptes</a>
                 <?php endif; ?>
                 <a href="<?= $escape($base_url) ?>profile"<?= $navLink('profile') ?>>Mon profil</a>
+                <a href="<?= $escape($base_url) ?>preferences"<?= $navLink('preferences') ?>>Préférences</a>
                 <form class="app-logout" method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
                     <input type="hidden" name="csrf_token" value="<?= $escape($navCsrf) ?>">
                     <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>

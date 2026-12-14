@@ -32,6 +32,12 @@ CREATE TABLE users (
     disabled_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE user_preferences (
+    user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+    language VARCHAR(2) NOT NULL DEFAULT 'fr' CHECK (language IN ('fr', 'en')),
+    CONSTRAINT fk_user_preferences_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE statut (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     val VARCHAR(255) NOT NULL UNIQUE

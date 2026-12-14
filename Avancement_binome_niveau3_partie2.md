@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -38,8 +38,8 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminer | 11-12-26 |
 | 2 | Alertes du tableau de bord | Terminer | 11-12-26 |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 3 | Préférences de l'utilisateur | En cours | … |
+| 4 | Gestion de la perte de connexion | À faire | … |  
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -95,15 +95,15 @@ ORDER BY stock, nom;
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11-12-26 | ETU 1 |
 | Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
 | Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
+| Préférences enregistrées côté serveur | [x] | 11-12-26 | ETU 1 |
 | Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Le choix Français/English est stocké dans `user_preferences` par compte. Les libellés de l’interface restent en français; aucune traduction n’est activée.
 
 ---
 
@@ -129,10 +129,10 @@ ORDER BY stock, nom;
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
@@ -186,7 +186,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11-12-26 | 1h | alerte dashboard | Gestion de la perte de connexion, controle de qualite, jalon finale | preference retrouver,  |
 
 ---
 
@@ -194,19 +194,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | corbeille et restauration, alerte dashboard |
+| Membre 2 (ETU 2) | gestion de perte de connexion |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** corbeille et restauration, alerte dashboard
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** manque de temps pour une projet si complexe
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** routes protege
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Evolutions: creation de skill pour faire une fonctionnalite et le tester
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** la gestion des roles
