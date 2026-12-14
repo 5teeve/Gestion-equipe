@@ -1,4 +1,4 @@
-# TODO — Gestion d'une papeterie (clients, produits, commandes)
+# TODO — Gestion de papeterie (clients, produits, commandes)
 
 Contexte : une petite papeterie vend des articles (cahiers, stylos, ramettes…) à des clients (élèves, écoles, entreprises). Un employé saisit les commandes.
 
@@ -62,7 +62,7 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 - [x] Routes et formulaires HTML/PHP de connexion et d'inscription, avec CSS séparé
 - [x] Afficher / masquer le mot de passe sur les formulaires
 - [x] Protection CSRF des formulaires d'authentification
-- [x] Mot de passe oublié (lien à jeton temporaire)
+- [ ] Mot de passe oublié (lien à jeton temporaire) : les méthodes de jeton manquent dans `App\\Models\\User`, les tests échouent.
 - [x] Message d'erreur générique (« identifiants incorrects »)
 - [x] Limite de tentatives de connexion
 - [ ] Mot de passe oublié **par e-mail** (niveau 3) : envoi SMTP, ou mode local justifié dans le README
@@ -135,34 +135,40 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 ## 6. Formulaire (créer / modifier)
 - [x] Formulaire client (nom, téléphone, e-mail, adresse)
 - [x] Formulaire produit (catégorie, nom, prix, stock)
-- [ ] Formulaire commande avec **plusieurs lignes** : ajout/retrait de lignes, total recalculé **côté serveur**
-- [ ] Vérifier le stock disponible à l'enregistrement d'une commande
-- [ ] Valeurs par défaut (statut = « en cours », date du jour)
-- [ ] Validation côté client **et** serveur, messages d'erreur précis par champ
-- [ ] Saisie conservée après erreur
-- [ ] Anti double envoi (bouton désactivé)
-- [ ] Boutons Enregistrer / Annuler
-- [ ] Écriture dans `order_history` quand le statut change
+- [x] Formulaire commande avec **plusieurs lignes** : ajout/retrait de lignes, total recalculé **côté serveur**
+- [x] Vérifier le stock demandé à l'enregistrement d'une commande (les quantités d'un même produit sont additionnées dans la commande)
+- [x] Valeurs par défaut (statut = « en cours », date du jour)
+- [x] Validation côté client **et** serveur, messages d'erreur précis par champ
+- [x] Saisie conservée après erreur
+- [x] Anti double envoi (bouton désactivé)
+- [x] Boutons Enregistrer / Annuler
+- [x] Écriture dans `order_history` quand le statut change
+
+Le contrôle compare la commande aux stocks actuels, mais le stock n'est pas décrémenté ou réservé après l'enregistrement.
 
 ## 7. Suppression
-- [ ] Confirmation avant suppression
-- [ ] Suppression logique (`deleted_at`) pour clients, produits et commandes
-- [ ] Corbeille et restauration (niveau 3)
-- [ ] Suppression définitive (administrateur seulement)
-- [ ] Décider et justifier : un client qui a des commandes → suppression logique ou refus
-- [ ] Décider et justifier : un produit déjà présent dans des commandes → suppression logique ou refus
-- [ ] Contrôle de droit côté serveur
-- [ ] Journal dans `audit_log`
+- [x] Confirmation avant suppression
+- [x] Suppression logique (`deleted_at`) pour clients, produits et commandes
+- [x] Corbeille et restauration (niveau 3)
+- [x] Suppression définitive (administrateur seulement)
+- [x] Décider et justifier : un client qui a des commandes → suppression logique ou refus
+- [x] Décider et justifier : un produit déjà présent dans des commandes → suppression logique ou refus
+- [x] Contrôle de droit côté serveur
+- [x] Journal dans `audit_log`
+
+Un client ou un produit est d'abord déplacé dans la corbeille. Sa suppression définitive est refusée tant qu'une commande ou une ligne de commande le référence. La suppression définitive d'une commande supprime ses lignes et son historique par clé étrangère en cascade.
 
 ## 8. Tableau de bord
-- [ ] Indicateurs : chiffre d'affaires du mois, nombre de commandes, produits en rupture ou presque, nouveaux clients
-- [ ] Un graphique (ex. chiffre d'affaires par mois en barres) et un second si utile (commandes par statut)
-- [ ] Choix de la période
-- [ ] Alerte : produits sous un seuil de stock
-- [ ] Raccourcis (nouvelle commande, nouveau client)
-- [ ] Totaux identiques à ceux des listes
-- [ ] Date de mise à jour affichée
-- [ ] Justifier le type de graphique choisi
+- [x] Indicateurs : chiffre d'affaires, nombre de commandes, produits en stock bas, nouveaux clients
+- [x] Graphiques en barres : chiffre d'affaires par mois et commandes par statut
+- [x] Choix de la période
+- [x] Alerte : produits avec 5 unités ou moins
+- [x] Raccourcis (nouvelle commande, nouveau client)
+- [x] Totaux calculés depuis les commandes actives de la période choisie
+- [x] Date de mise à jour affichée
+- [x] Justifier le type de graphique choisi
+
+Les barres verticales permettent de comparer l'évolution du chiffre d'affaires d'un mois à l'autre; les barres par statut comparent les volumes entre catégories. Les indicateurs sont calculés à partir des commandes actives dans la période choisie.
 
 ## Recette finale
 - [ ] Parcours utilisateur complet (inscription → client → commande → suppression → restauration)
@@ -176,8 +182,8 @@ Relations : un client a plusieurs commandes ; une commande a plusieurs lignes ; 
 Les deux membres participent à tout et doivent savoir présenter l'ensemble.
 
 ## Dépôt et code
-- [ ] README : contexte, installation, comptes de démo, tableau des droits, choix techniques justifiés
-- [ ] Script SQL du schéma + jeu de données de démonstration
+- [x] README : contexte, installation, comptes de démo, tableau des droits, choix techniques justifiés
+- [x] Scripts SQL du schéma + jeu de données de démonstration (SQLite et MySQL; comptes de démo dont un gestionnaire)
 - [ ] Application fonctionnelle (niveaux 1 et 2 minimum, niveau 3 si le temps le permet)
 
 ## Note de recherche

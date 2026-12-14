@@ -13,7 +13,7 @@
 | Membre 2 (user git) | Mihaja24 |
 | ETU 2 (numéro étudiant du membre 2) | 4167 |
 | Contexte choisi (gargote, papeterie, autre) | Papeterie |
-| Nom du projet | Gestion Equipes |
+| Nom du projet | Gestion de papeterie |
 | Adresse du dépôt Git | https://github.com/5teeve/Gestion-equipe.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -26,7 +26,7 @@
 - [x] Tri, recherche et filtres fonctionnent côté serveur
 - [x] La suppression logique (`deleted_at`) fonctionne
 - [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Le `README` et les scripts SQLite/MySQL du schéma et des seeds sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
@@ -36,10 +36,10 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | Terminer | 07-12-26 |
-| 2 | Vérification de l'adresse e-mail | Terminer | 11-12-26 |
-| 3 | Journal des actions sensibles | En cours (table/modèle et quelques écritures ; écran absent) | — |
-| 4 | Historique des changements de statut des commandes | En cours (code et tests présents ; parcours HTTP à vérifier) | — |
+| 1 | Mot de passe oublié | En cours | — |
+| 2 | Vérification de l'adresse e-mail | En cours | — |
+| 3 | Journal des actions sensibles | Terminé (route, écran paginé et filtres présents) | — |
+| 4 | Historique des changements de statut des commandes | Terminé (modèle, affichage et tests unitaires présents) | — |
 | 5 | Tests de sécurité de la partie 1 | En cours (tests existants, cas demandés incomplets) | — |
 | 6 | Jalon de la partie 1 | À faire | — |
 
@@ -50,18 +50,18 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 11-12-26 | ETU 1 |
-| Jeton aléatoire stocké avec une date d'expiration | [x] | 11-12-26 | ETU 1 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11-12-26 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [ ] | — | — |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | — | — |
 | Page de saisie du nouveau mot de passe | [x] | 11-12-26 | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [x] | 11-12-26 | ETU 1 |
-| Message identique que le compte existe ou non | [x] | 11-12-26 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [x] | 11-12-26 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [ ] | — | — |
+| Message identique que le compte existe ou non | [ ] | — | — |
+| Limite du nombre de demandes par adresse ou par période | [ ] | — | — |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : une heure, pour limiter le temps d'utilisation d'un lien de réinitialisation intercepté.
-- Jeton stocké en clair ou haché, avec la raison : haché avec SHA-256 ; le jeton brut n'est transmis que dans le lien et ne reste pas en base.
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : simulé dans `app/log/email-reset-password.log` en développement ; `mail()` en production.
+- Durée de validité prévue : une heure, pour limiter le temps d'utilisation d'un lien intercepté. Le parcours n'est pas fonctionnel tant que les méthodes de jeton manquent dans `App\\Models\\User`.
+- Stockage prévu : haché avec SHA-256 ; le jeton brut serait transmis dans le lien sans être conservé en base. Ce choix n'est pas encore appliqué au modèle.
+- Envoi prévu : simulé dans `app/log/email-reset-password.log` en développement ; `mail()` en production. L'appel d'envoi existe, mais la génération du jeton manque.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
@@ -76,15 +76,15 @@ Le hachage évite qu'une fuite de la base fournisse directement des liens valide
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11-12-26 | ETU 1 |
-| Lien de vérification envoyé à l'inscription | [x] | 11-12-26 | ETU 1 |
-| Renvoi possible du lien | [x] | 11-12-26 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [ ] | — | — |
+| Renvoi possible du lien | [ ] | — | — |
 | Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11-12-26 | ETU 1 |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11-12-26 | ETU 1 |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11-12-26 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | — | — |
+| Ancienne adresse conservée jusqu'à la confirmation | [ ] | — | — |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonctions de l'application. Il peut demander un nouvel e-mail depuis la page de connexion. L'adresse active n'est remplacée qu'après validation du lien envoyé à la nouvelle adresse.
+Le modèle vérifie `email_verified_at` à la connexion, ce qui bloque un compte non vérifié. L'envoi et la confirmation du lien ne sont pas opérationnels, car les méthodes de jeton manquent dans `App\\Models\\User`; le changement d'adresse n'est donc pas démontrable.
 
 ---
 
@@ -93,18 +93,22 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 05-12-26 | ETU 1 |
-| Connexions échouées enregistrées | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 11-12-26 | ETU 2 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 08-12-26 | ETU 1 |
-| Changements de rôle enregistrés | [ ] | … | … |
+| Changements de rôle enregistrés | [x] | 11-12-26 | ETU 2 |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | 11-12-26 | ETU 2 |
-| Liste paginée avec filtre par action, utilisateur et date | [x] | 11-12-26 | … |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11-12-26 | ETU 2 |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11-12-26 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| product.delete | Tracer les suppressions de produits |
+| customer.delete | Tracer les suppressions de clients |
+| login.failed | Repérer les tentatives de connexion échouées |
+| user.role.update | Garder une trace des changements de rôle |
+
 
 ---
 
@@ -112,16 +116,18 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 08-12-26 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [x] | 08-12-26 | EUT 1 |
+| Affichage chronologique dans le détail d'une commande | [x] | 08-12-26 | ETU 1 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11-12-26 | ETU 1 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| en cours | payée, annulée | utilisateur, gestionnaire, administrateur |
+| payée | aucune | aucun |
+| annulée | aucune | aucun |
 
 ---
 
@@ -129,23 +135,22 @@ Avant confirmation, l'utilisateur ne peut pas se connecter ni accéder aux fonct
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Non vérifiable : méthode de jeton absente dans `App\\Models\\User`; le test PHPUnit correspondant échoue. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Non vérifiable : méthode de jeton absente dans `App\\Models\\User`; le test PHPUnit correspondant échoue. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Non vérifié : le test de récupération ne passe pas car la méthode de jeton est absente. |
+| Plusieurs demandes rapprochées | Limite appliquée | La limite de connexion existe; aucune limite de demandes de réinitialisation n'est implémentée ni vérifiée. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Route réservée au groupe admin dans `app/config/routes.php`; test HTTP de refus à exécuter. |
+| Changement de statut non autorisé par un utilisateur | Refus | Test unitaire ajouté : un utilisateur ne peut pas passer sa commande de « en cours » à « payée »; le test ciblé passe. |
 
-**Autres tests réalisés :** le 11/12/2026, PHPUnit : 14 tests, 57 assertions, succès. Test HTTP local : /login, /register et /forgot-password répondent 200 ; / et /orders redirigent vers l’authentification (302) ; /admin/journal répond 404. PHPStan échoue avec 140 erreurs dans le projet.
-
+**Autres tests réalisés :** le test PHPUnit ciblé des transitions de statut passe (9 tests, 34 assertions). La suite complète compte 25 tests et 87 assertions, avec 3 erreurs sur les tests de récupération car `User::issuePasswordReset()` manque. `composer analyse` ne peut pas ouvrir son socket local; en mode debug, PHPStan s'exécute et signale notamment les méthodes de jeton absentes.
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] Scripts SQLite/MySQL de schéma et de seed présents; compte de démonstration gestionnaire ajouté
+- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration : récupération et vérification e-mail bloquées par les méthodes de jeton manquantes; journal présent.
 
 **Adresse du dernier commit : …**
 
@@ -157,7 +162,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| 2 | ChatGPT (Codex) | Implémenter la vérification, le renvoi et la confirmation d'une nouvelle adresse | Relecture du code ; tests automatisés et PHPStan à exécuter | Jeton stocké haché, durée 24 heures, envoi simulé dans le journal local en développement et `mail()` en production |
+| 2 | ChatGPT | certaines fonctions de vérification d'e-mail et de réinitialisation | Relecture du modèle et des contrôleurs; méthodes de jeton manquantes | Les cases non fonctionnelles ont été décochées et l'état réel précisé |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -171,7 +176,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11-12-26 | 4h | Verification email, journal des actions sensibles, update mot de passe oublier, test de securite | … | … |
 
 ---
 
@@ -179,17 +184,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | verification email, update mot de passe oublier |
+| Membre 2 (ETU 2) | journal des actions sensibles, test de securite |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** l’application démarre, les pages publiques de connexion/inscription et le formulaire « mot de passe oublié » s’affichent ; les 14 tests PHPUnit passent ; historique de statut et quelques traces d’audit déjà présents.
+**Points réussis :** les pages publiques de connexion/inscription et le formulaire « mot de passe oublié » s’affichent; le journal d'audit et l'historique des statuts sont présents. Le garde-fou contre le paiement par un utilisateur est couvert par un test unitaire.
 
-**Difficultés principales :** le formulaire de récupération demande l’ancien mot de passe ; vérification d’adresse et écran de journal absents ; PHPStan échoue (140 erreurs). Parcours authentifiés non testés en HTTP.
+**Difficultés principales :** les méthodes de jetons manquent dans `App\\Models\\User`, donc les parcours de récupération et de vérification d'adresse ne sont pas fonctionnels; les tests de récupération échouent. Les tests HTTP authentifiés restent incomplets.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** À reformuler et valider par les deux membres. Point à discuter : un changement de mot de passe nécessitant l’ancien secret n’est pas une procédure de récupération par jeton temporaire.
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Les tokens pour la changement de mot de passe, qui peut etre envoyer par mail
 
-**Points à reprendre avec l'enseignant :** accès avant validation e-mail, durée et stockage du jeton, mode d’envoi, portée du journal et transitions de statut autorisées.
+**Points à reprendre avec l'enseignant :** terminer les méthodes de jetons et vérifier en HTTP l'accès avant validation e-mail; confirmer le choix d'une heure et du hachage du jeton.

@@ -264,4 +264,66 @@ Hand-written and AI-generated code should look the same: one controller style, o
 ## License
 
 MIT — see [LICENSE](LICENSE).
-# Gestion-equipe
+## Application : Gestion de papeterie
+
+### Contexte
+
+Cette application gère une petite papeterie : clients, catégories, produits, stock et commandes saisies par les employés. Elle utilise les rôles visiteur, utilisateur, gestionnaire et administrateur.
+
+### Installation et données de démonstration
+
+Après l’installation du squelette Flight décrite plus haut, créer les tables avec `php runway migrate`, puis importer le seed correspondant dans une base vierge :
+
+- SQLite : `migrations/20261208120000_seed.sql`
+- MySQL : `migrations/20261208120000_seed.mysql.sql`
+
+Les migrations sont des schémas complets qui suppriment puis recréent les tables. Elles conviennent à une installation ou à une remise à zéro volontaire, pas à une base contenant des données à garder.
+
+Les quatre comptes de démonstration utilisent le mot de passe `password123` :
+
+| Rôle | Adresse e-mail |
+|---|---|
+| Administrateur | `admin@equipe.mg` |
+| Gestionnaire | `gestionnaire@equipe.mg` |
+| Utilisateur | `aina@equipe.mg` |
+| Utilisateur | `mihaja@equipe.mg` |
+
+Le seed contient également 15 clients, 6 catégories, 40 produits, 25 commandes et leurs lignes. Les stocks sont vérifiés lors de la création d'une commande, mais ne sont pas décrémentés ni réservés après son enregistrement.
+
+### Droits par rôle
+
+| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+|---|---|---|---|---|
+| Connexion et inscription | oui | non | non | non |
+| Clients : voir, créer, modifier | non | oui | oui | oui |
+| Clients : corbeille et restauration | non | non | oui | oui |
+| Produits : voir | non | oui | oui | oui |
+| Produits : créer, modifier, corbeille et restauration | non | non | oui | oui |
+| Commandes : créer | non | oui | oui | oui |
+| Commandes : voir | non | les siennes | toutes | toutes |
+| Commandes : modifier le statut | non | ses commandes « en cours » | toutes | toutes |
+| Commandes : corbeille et restauration | non | non | oui | oui |
+| Tableau de bord | non | non | oui | oui |
+| Gestion des comptes et des rôles | non | non | non | oui |
+| Suppression définitive et journal des actions | non | non | non | oui |
+
+Un utilisateur ne peut pas changer le statut d'une commande vers « payée » ou « annulée ». Seuls le gestionnaire et l'administrateur peuvent appliquer ces statuts.
+
+### Envoi des e-mails
+
+En développement (`app.debug = true`), l'envoi est simulé dans `app/log/email-reset-password.log` et `app/log/email-verify-email.log`. En production, le service appelle PHP `mail()` avec l'expéditeur défini par `mail.from`. Les méthodes de jeton appelées par `AuthController` manquent actuellement dans `App\\Models\\User` : les parcours de récupération et de vérification ne sont donc pas fonctionnels jusqu'à leur implémentation.
+
+### Choix techniques du projet
+
+- FlightPHP fournit les routes et le cycle HTTP avec un contrôleur par action.
+- SQLite est la base par défaut pour faciliter l'installation; des scripts MySQL appariés sont aussi fournis.
+- PDO avec requêtes préparées protège les accès SQL, et ActiveRecord représente les entités.
+- Les mots de passe sont hachés avec `password_hash`; les sessions, jetons CSRF et vérifications de rôle protègent les parcours authentifiés.
+- Le calcul des totaux de commande et les contrôles de stock sont faits côté serveur.
+
+### Fonctions à terminer ou à valider
+
+- Implémenter dans `App\\Models\\User` les méthodes de jetons de récupération et de vérification d'e-mail appelées par `AuthController`, puis réussir les tests de ces parcours.
+- Compléter les maquettes et la note de recherche demandées par le cahier des charges.
+- Réaliser et consigner un test avec une personne extérieure au binôme ainsi qu'un essai avec un grand nombre de lignes.
+- Terminer les vérifications de démonstration et des routes protégées, notamment les refus d'actions non autorisées.

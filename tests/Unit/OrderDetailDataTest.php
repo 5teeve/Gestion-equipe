@@ -121,11 +121,20 @@ class OrderDetailDataTest extends TestCase
     {
         $order = new Order($this->db);
 
-        self::assertTrue($order->changeStatus(1, 1, 2, ['en cours']));
+        self::assertTrue($order->changeStatus(1, 1, 2, ['en cours', 'payée', 'annulée']));
         $history = $order->statusHistory(1);
 
         self::assertCount(2, $history);
         self::assertContains('payée', array_column($history, 'nouveau_statut'));
+    }
+
+    public function testUserCannotMarkAnOrderAsPaid(): void
+    {
+        $order = new Order($this->db);
+
+        self::assertFalse($order->changeStatus(1, 1, 2, ['en cours']));
+        self::assertSame(1, (int) $this->fetchColumn('SELECT id_statut FROM orders WHERE id = 1'));
+        self::assertSame(1, (int) $this->fetchColumn('SELECT COUNT(*) FROM order_history'));
     }
 
     public function testStatusChangeIsBlockedWhenCurrentStatusIsNotEditable(): void

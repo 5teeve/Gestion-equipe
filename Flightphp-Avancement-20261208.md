@@ -13,7 +13,7 @@
 | Membre 2 (user git)                         | Mihaja24                                     |
 | ETU 2 (numéro étudiant du membre 2)         | 4167                                         |
 | Contexte choisi (gargote, papeterie, autre) | papeterie                                    |
-| Nom du projet                               | Gestion papeterie                            |
+| Nom du projet                               | Gestion de papeterie                         |
 | Adresse du dépôt Git                        | https://github.com/5teeve/Gestion-equipe.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -24,8 +24,8 @@
 
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `migrations/20261208120000_migration.sql` puis `migrations/20261208120000_seed.sql`
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
@@ -42,10 +42,10 @@
 | 4   | Formulaires complets                          | Terminer | 08-12-26    |
 | 5   | Suppression logique et suppression définitive | Terminer | 08-12-26    |
 | 6   | Tableau de bord                               | Terminer | 08-12-26    |
-| 7   | Profil et paramètres                          | Termine  | 07-12-26    |
+| 7   | Profil et paramètres                          | Terminé  | 07-12-26    |
 | 8   | Navigation et retours à l'utilisateur         | Terminer | 08-12-26    |
-| 9   | Design finalisé                               | À faire  | …           |
-| 10  | Jalon final et démonstration                  | À faire  | …           |
+| 9   | Design finalisé                               | En cours | …           |
+| 10  | Jalon final et démonstration                  | En cours | …           |
 
 ---
 
@@ -74,9 +74,9 @@
 | ------------------------------------------------------------------------- | ---- | -------- | -------------------------------------- |
 | Tables `Order` et `OrderLine` ajoutées au schéma                          | [x]  | 08-12-26 | ETU 2                                  |
 | Création d'une commande avec plusieurs lignes                             | [x]  | 08-12-26 | ETU 2                                  |
-| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …        | …                                      |
-| Total de la commande recalculé à chaque modification des lignes           | [x]  | 08-12-26 | ETU 2                                  |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 08-12-26 | ETU 2                                  |
+| Prix unitaire du produit copié dans chaque ligne (`prix_unitaire`)        | [x]  | 08-12-26 | ETU 2                                  |
+| Total des lignes recalculé côté serveur à la création                     | [x]  | 08-12-26 | ETU 2                                  |
+| Statuts (`en cours`, `payée`, `annulée`) et changements de statut          | [x]  | 08-12-26 | ETU 2                                  |
 | Liste et détail d'une commande avec le client et les lignes               | [x]  | 08-12-26 | ETU 2                                  |
 | Un utilisateur ne modifie que ses propres commandes                       | [x]  | 08-12-26 | ETU 2                                  |
 | Annulation d'une commande par le gestionnaire                             | [x]  | 08-12-26 | ETU 2                                  |
@@ -87,7 +87,7 @@ Le total d’une commande est la somme des quantités multipliées par leur prix
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-- Erreur d'autorisation (role)
+- L'accès à la commande d'un autre utilisateur est refusé côté serveur. Un test de régression vérifie aussi qu'un utilisateur ne peut pas passer sa commande « en cours » au statut « payée ».
 
 ---
 
@@ -108,9 +108,7 @@ Le total d’une commande est la somme des quantités multipliées par leur prix
 - Le modèle ajoute une condition SQL paramétrée, puis renvoie les résultats filtrés.
   …
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
-
-- Test pas realisé
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Aucun test de performance avec un grand nombre de lignes n'a été réalisé.
 
 ---
 
@@ -126,7 +124,7 @@ Le total d’une commande est la somme des quantités multipliées par leur prix
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Connexion                  | E-mail et mot de passe requis; identifiants vérifiés côté serveur; limitation après plusieurs échecs.                                                         | « Identifiants incorrects. » ou « Trop de tentatives de connexion. Réessayez dans 15 minutes. »                                                       |
 | Inscription                | Nom requis (255 caractères max.); e-mail valide et unique; mot de passe d'au moins 8 caractères et confirmation identique.                                    | Message sous le champ concerné : nom obligatoire, e-mail invalide/déjà utilisé ou mot de passe trop court/non identique.                              |
-| Mot de passe oublié        | E-mail au format valide; ancien et nouveau mots de passe requis; ancien mot de passe vérifié côté serveur.                                                    | « Identifiants incorrects. »                                                                                                                          |
+| Mot de passe oublié        | E-mail valide pour demander un lien; jeton à usage unique valable une heure; nouveau mot de passe d'au moins 8 caractères.                                  | Message générique après la demande; erreur si le lien est invalide ou expiré, ou si le nouveau mot de passe est trop court.                            |
 | Profil                     | Nom requis (255 caractères max.); pour changer le mot de passe, nouveau mot de passe d'au moins 8 caractères et ancien mot de passe valide.                   | Message sous le champ concerné : nom invalide, mot de passe trop court ou ancien mot de passe manquant/incorrect.                                     |
 | Client                     | Nom requis (255 caractères max.); téléphone limité à 50 caractères; e-mail facultatif, valide et limité à 255 caractères; adresse limitée à 5 000 caractères. | Message sous le champ concerné, par exemple « Saisissez une adresse e-mail valide. »                                                                  |
 | Produit                    | Catégorie existante; nom requis (255 caractères max.); prix numérique positif ou nul; stock entier positif ou nul.                                            | Message sous le champ concerné, par exemple « Choisissez une catégorie valide. » ou « Le stock doit être un entier positif ou nul. »                  |
@@ -145,7 +143,7 @@ Le total d’une commande est la somme des quantités multipliées par leur prix
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression normale déplace les clients, produits et commandes dans la corbeille en renseignant `deleted_at`. La suppression définitive d'un client lié à une commande ou d'un produit lié à une ligne est refusée pour conserver l'historique. La suppression définitive d'une commande supprime ses lignes et son historique grâce aux clés étrangères en cascade.
 
 ---
 
@@ -160,9 +158,9 @@ Le total d’une commande est la somme des quantités multipliées par leur prix
 | Graphique d'évolution adapté à la donnée | [x]  | 08-12-26 | ETU 2                                  |
 | Totaux identiques à ceux des listes      | [x]  | 08-12-26 | ETU 2                                  |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :**
 
-- Card
+Deux graphiques en barres sont utilisés : des barres verticales comparent le chiffre d'affaires par mois; des barres horizontales comparent le nombre de commandes par statut.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -183,9 +181,9 @@ WHERE deleted_at IS NULL
 - [x] Modification du nom et de l'e-mail
 - [x] Changement de mot de passe avec saisie de l'ancien
 - [x] Aucun champ « rôle » accepté dans une requête de profil
-- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Aucun test HTTP spécifique n'a été réalisé. À la relecture du code, `ProfileController` ne lit pas de champ `role` et les méthodes du modèle de profil ne modifient que le nom, l'e-mail ou le mot de passe.
 
 ---
 
@@ -207,21 +205,21 @@ WHERE deleted_at IS NULL
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [x] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [x] Contraste du texte vérifié (13,71:1 pour le texte `#1d2939` sur le fond `#f5f7fb`, calcul selon [WCAG 2.1, critère 1.4.3](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum))
 - [x] Affichage correct sur téléphone
-- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Le test avec une personne extérieure au binôme n'a pas été réalisé; aucune remarque de testeur n'est disponible.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
 - [x] Dépôt Git propre, avec un historique de commits lisible
-- [x] `README` à jour (installation, lancement, comptes de démonstration)
-- [x] `schema.sql` et `seed.sql` à jour
+- [x] `README` à jour (contexte, installation, comptes, droits, choix techniques et e-mails)
+- [x] Scripts de schéma et de seed SQLite/MySQL à jour (`migrations/20261208120000_*`)
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
@@ -284,16 +282,6 @@ Une ligne par séance de travail.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route relie une adresse et une méthode HTTP à une action du contrôleur. Les données envoyées par un formulaire viennent du client, donc le serveur les valide toujours, et le rôle d'un utilisateur se lit en session, jamais dans la requête. L'accès à la base passe par des requêtes préparées, et `PRAGMA foreign_keys = ON` active les clés étrangères de SQLite.
 
-**Points à reprendre avec l'enseignant :** La note de recherche et les maquettes ne sont pas terminées. Le test avec un grand nombre de lignes n'a pas été fait. La règle choisie pour les données liées à une suppression est à documenter. La valeur de contraste mesurée et les remarques de la personne extérieure au binôme sont à ajouter. …
+**Points à reprendre avec l'enseignant :** La note de recherche et les maquettes ne sont pas terminées. Le test avec un grand nombre de lignes, le test HTTP du profil et le test avec une personne extérieure au binôme restent à faire. Les méthodes des jetons de récupération et de vérification d'e-mail manquent dans `App\\Models\\User` sur la branche actuelle.
 
 ---
-
-## Points du suivi à corriger avant de le rendre
-
-- Étape 2 : « Prix unitaire copié dans la ligne » est décoché alors que l'explication juste dessous le décrit. Cochez-le s'il est fait.
-- Étape 6 : le type de graphique indique « Card ». Une carte n'est pas un graphique, et le cahier demande un graphique d'évolution. Précisez le graphique (barres ou courbe du chiffre d'affaires par période) et justifiez-le.
-- Formulaire « Mot de passe oublié » : les règles décrites (ancien mot de passe requis) correspondent au changement de mot de passe. Décrivez le vrai formulaire : e-mail valide, jeton à durée limitée, nouveau mot de passe.
-- Étape 9 : les cases sont cochées, mais la valeur de contraste mesurée et les remarques du testeur sont vides. Remplissez-les ou décochez les cases.
-- Vue d'ensemble : l'écriture « Terminer » / « Termine » devient « Terminé », comme dans la légende.
-- Prérequis : la case « Les clients : liste, détail, création… » est décochée alors que le niveau 2 en dépend.
-- Étape 5, étape 7 et adresse du dernier commit : champs vides, à remplir avec ce que vous avez réellement fait.

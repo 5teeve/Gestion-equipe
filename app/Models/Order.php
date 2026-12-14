@@ -298,7 +298,8 @@ class Order extends ActiveRecord
             }
             $valid = $this->db->prepare('SELECT val FROM statut WHERE id = :id');
             $valid->execute([':id' => $newStatusId]);
-            if (!is_string($valid->fetchColumn())) {
+            $newStatus = $valid->fetchColumn();
+            if (!is_string($newStatus) || !in_array($newStatus, $allowedStatuses, true)) {
                 $this->db->rollBack();
                 return false;
             }
