@@ -13,10 +13,10 @@ use flight\Session;
 
 class TeamHomeController
 {
-    private $app;
-    private $session;
-    private $user;
-    private $db;
+    private Engine $app;
+    private Session $session;
+    private User $user;
+    private SimplePdo $db;
     private Product $product;
     private Order $order;
 
@@ -40,7 +40,8 @@ class TeamHomeController
         }
 
         $query = $this->app->request()->query;
-        $period = (string) ($query->period ?? 'month');
+        $explicitPeriod = isset($query->period) && (string) $query->period !== '';
+        $period = $explicitPeriod ? (string) $query->period : 'month';
         if (!in_array($period, ['month', '3months', '6months', 'year', 'custom'], true)) {
             $period = 'month';
         }
@@ -69,14 +70,19 @@ class TeamHomeController
             }
         }
 
-        $fromDate = new DateTimeImmutable($from);
         $toExclusive = (new DateTimeImmutable($to))->modify('+1 day');
-        $orders = $this->db->prepare(
-            'SELECT COUNT(*) AS total, COALESCE(SUM(o.total), 0) AS revenue
-             FROM orders o WHERE o.deleted_at IS NULL AND o.date_commande >= :from AND o.date_commande < :to'
-        );
-        $orders->execute([':from' => $from . ' 00:00:00', ':to' => $toExclusive->format('Y-m-d') . ' 00:00:00']);
-        $orderTotals = $orders->fetch(\PDO::FETCH_ASSOC) ?: ['total' => 0, 'revenue' => 0];
+        $orderTotals = $this->orderStats($from, $toExclusive);
+        if (!$explicitPeriod && $orderTotals['total'] === 0) {
+            $yearFrom = $today->modify('first day of january')->format('Y-m-d');
+            $yearTotals = $this->orderStats($yearFrom, $toExclusive);
+            if ($yearTotals['total'] > 0) {
+                $period = 'year';
+                $from = $yearFrom;
+                $orderTotals = $yearTotals;
+            }
+        }
+
+        $fromDate = new DateTimeImmutable($from);
 
         $customers = $this->db->prepare(
             'SELECT COUNT(*) FROM customers WHERE deleted_at IS NULL AND created_at >= :from AND created_at < :to'
@@ -89,7 +95,7 @@ class TeamHomeController
         $overdueOrderCount = $this->order->overdueCount($overdueCutoff);
 
         $chartStart = $fromDate->modify('first day of this month');
-        $chartEnd = $toExclusive->modify('first day of this month');
+        $chartEnd = (new DateTimeImmutable($to))->modify('first day of next month');
         $revenueByMonth = [];
         while ($chartStart < $chartEnd) {
             $key = $chartStart->format('Y-m');
@@ -144,5 +150,26 @@ class TeamHomeController
             'revenue_months' => array_values($revenueByMonth),
             'status_totals' => $statusTotals,
         ]);
+    }
+
+    /**
+     * @return array{total: int, revenue: float}
+     */
+    private function orderStats(string $from, DateTimeImmutable $toExclusive): array
+    {
+        $orders = $this->db->prepare(
+            'SELECT COUNT(*) AS total, COALESCE(SUM(o.total), 0) AS revenue
+             FROM orders o WHERE o.deleted_at IS NULL AND o.date_commande >= :from AND o.date_commande < :to'
+        );
+        $orders->execute([':from' => $from . ' 00:00:00', ':to' => $toExclusive->format('Y-m-d') . ' 00:00:00']);
+        $row = $orders->fetch(\PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            return ['total' => 0, 'revenue' => 0.0];
+        }
+
+        return [
+            'total' => (int) ($row['total'] ?? 0),
+            'revenue' => (float) ($row['revenue'] ?? 0.0),
+        ];
     }
 }

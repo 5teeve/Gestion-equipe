@@ -21,7 +21,7 @@ $escape = static function ($value): string {
 <body class="app-shell">
 <?php
 $nav_current = 'account';
-require __DIR__ . '/partials/sidebar.php';
+require __DIR__ . '/../partials/sidebar.php';
 ?>
 <main class="app-page detail-page">
     <header class="page-header">

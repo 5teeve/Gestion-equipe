@@ -102,4 +102,26 @@ class SidebarViewTest extends TestCase
 
         self::assertGreaterThanOrEqual(19, $checked);
     }
+
+    public function testAllSidebarRequiresResolveToExistingPartial(): void
+    {
+        $viewsRoot = dirname(__DIR__, 2) . '/app/views';
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($viewsRoot));
+        $checked = 0;
+
+        foreach ($iterator as $file) {
+            if (!$file instanceof \SplFileInfo || !$file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $contents = (string) file_get_contents($file->getPathname());
+            if (preg_match("/require\\s+__DIR__\\s*\\.\\s*'([^']+sidebar\\.php)'/", $contents, $matches) === 1) {
+                $target = realpath($file->getPath() . $matches[1]);
+                self::assertNotFalse($target, $file->getPathname() . ' references missing partial ' . $matches[1]);
+                self::assertFileExists($target);
+                $checked++;
+            }
+        }
+
+        self::assertSame(14, $checked);
+    }
 }
