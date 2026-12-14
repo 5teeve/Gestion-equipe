@@ -16,31 +16,12 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tableau de bord · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/customers.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
     <link rel="stylesheet" href="<?= $escape($base_url) ?>css/home.css">
 </head>
-<body>
-<nav class="dashboard-navbar" aria-label="Navigation principale">
-    <div class="dashboard-navbar-inner">
-        <a class="dashboard-brand" href="<?= $escape($base_url) ?>">Papeterie</a>
-        <div class="dashboard-nav-links">
-            <a href="<?= $escape($base_url) ?>" aria-current="page">Tableau de bord</a>
-            <a href="<?= $escape($base_url) ?>orders">Commandes</a>
-            <a href="<?= $escape($base_url) ?>customers">Clients</a>
-            <a href="<?= $escape($base_url) ?>products">Produits</a>
-            <?php if (($user['role'] ?? '') === 'administrateur'): ?>
-                <a href="<?= $escape($base_url) ?>admin/users">Comptes</a>
-            <?php endif; ?>
-            <a href="<?= $escape($base_url) ?>profile">Mon profil</a>
-            <a href="<?= $escape($base_url) ?>preferences">Préférences</a>
-            <form class="dashboard-logout" method="post" action="<?= $escape($base_url) ?>logout" data-loading-form>
-                <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
-                <button type="submit" data-loading-label="Déconnexion…">Se déconnecter</button>
-            </form>
-        </div>
-    </div>
-</nav>
-<main class="customers-page dashboard-page">
+<body class="app-shell">
+<?php require __DIR__ . '/partials/sidebar.php'; ?>
+<main class="app-page dashboard-page">
     <header class="page-header">
         <div>
             <p class="eyebrow">Gestion commerciale</p>
@@ -117,6 +98,7 @@ $maxStatus = max(array_merge([1], array_map(static function ($item): int { retur
 
     <footer class="dashboard-footer"><span>Connecté en tant que <?= $escape($user['role']) ?></span><span>Mis à jour le <?= $escape($updated_at) ?></span></footer>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

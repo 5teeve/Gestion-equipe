@@ -30,67 +30,80 @@ $pageUrl = static function (int $targetPage) use ($base_url, $query): string {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Journal des actions</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/admin-journal.css">
+    <title>Journal des actions · Papeterie</title>
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="admin-journal">
-    <header class="journal-header">
+<body class="app-shell">
+<?php
+$nav_current = 'admin';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page">
+    <header class="page-header">
         <div>
             <p class="eyebrow">Administration</p>
             <h1>Journal des actions</h1>
-            <p>Consultez les actions sensibles enregistrées dans l’application.</p>
+            <p class="subtitle">Consultez les actions sensibles enregistrées dans l’application.</p>
         </div>
-        <nav aria-label="Navigation principale">
-        <a href="<?= $escape($base_url) ?>">Accueil</a>
-        <a href="<?= $escape($base_url) ?>admin/users">Comptes</a>
-        <span aria-current="page">Journal</span>
-        </nav>
+        <div class="header-actions">
+            <a class="profile-link" href="<?= $escape($base_url) ?>admin/users">Gestion des comptes</a>
+        </div>
     </header>
-
-    <form class="journal-filters" method="get" action="<?= $escape($base_url) ?>admin/journal" data-loading-form>
-        <label for="action">Action
-        <select id="action" name="action">
-            <option value="">Toutes les actions</option>
-            <?php foreach ($actions as $availableAction): ?>
-                <option value="<?= $escape($availableAction) ?>"<?= $action === $availableAction ? ' selected' : '' ?>>
-                    <?= $escape($availableAction) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        </label>
-
-        <label for="user_id">Utilisateur
-        <select id="user_id" name="user_id">
-            <option value="">Tous les utilisateurs</option>
-            <?php foreach ($users as $user): ?>
-                <option value="<?= (int) $user['id'] ?>"<?= $user_id === (int) $user['id'] ? ' selected' : '' ?>>
-                    <?= $escape($user['nom']) ?> (<?= $escape($user['email']) ?>)
-                </option>
-            <?php endforeach; ?>
-        </select>
-        </label>
-
-        <label for="date_from">Du
-        <input id="date_from" name="date_from" type="date" value="<?= $escape($date_from) ?>">
-        </label>
-        <label for="date_to">Au
-        <input id="date_to" name="date_to" type="date" value="<?= $escape($date_to) ?>">
-        </label>
-        <div class="filter-actions">
-            <button type="submit" data-loading-label="Filtrage…">Filtrer</button>
-        <a href="<?= $escape($base_url) ?>admin/journal">Effacer les filtres</a>
-        </div>
-    </form>
 
     <?php if ($date_error !== ''): ?>
         <p class="form-error" role="alert"><?= $escape($date_error) ?></p>
     <?php endif; ?>
 
-    <?php if ($items === []): ?>
-        <p class="empty-state" role="status">Aucune action ne correspond aux filtres sélectionnés.</p>
-    <?php else: ?>
-        <div class="journal-table-wrap">
+    <section class="list-card" aria-labelledby="journal-list-title">
+        <div class="list-heading">
+            <div>
+                <h2 id="journal-list-title">Historique des actions</h2>
+                <p role="status" aria-live="polite"><?= (int) $total ?> entrée<?= (int) $total === 1 ? '' : 's' ?></p>
+            </div>
+        </div>
+
+        <form class="filters" method="get" action="<?= $escape($base_url) ?>admin/journal" data-loading-form>
+            <label for="action">
+                <span>Action</span>
+                <select id="action" name="action">
+                    <option value="">Toutes les actions</option>
+                    <?php foreach ($actions as $availableAction): ?>
+                        <option value="<?= $escape($availableAction) ?>"<?= $action === $availableAction ? ' selected' : '' ?>>
+                            <?= $escape($availableAction) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+
+            <label class="search-field" for="user_id">
+                <span>Utilisateur</span>
+                <select id="user_id" name="user_id">
+                    <option value="">Tous les utilisateurs</option>
+                    <?php foreach ($users as $user): ?>
+                        <option value="<?= (int) $user['id'] ?>"<?= $user_id === (int) $user['id'] ? ' selected' : '' ?>>
+                            <?= $escape($user['nom']) ?> (<?= $escape($user['email']) ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+
+            <label for="date_from">
+                <span>Du</span>
+                <input id="date_from" name="date_from" type="date" value="<?= $escape($date_from) ?>">
+            </label>
+
+            <label for="date_to">
+                <span>Au</span>
+                <input id="date_to" name="date_to" type="date" value="<?= $escape($date_to) ?>">
+            </label>
+
+            <div class="filter-actions">
+                <button class="action-button" type="submit" data-loading-label="Filtrage…">Filtrer</button>
+                <a href="<?= $escape($base_url) ?>admin/journal">Effacer les filtres</a>
+            </div>
+        </form>
+
+        <div class="table-wrap">
             <table>
                 <thead>
                 <tr>
@@ -101,7 +114,13 @@ $pageUrl = static function (int $targetPage) use ($base_url, $query): string {
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($items as $item):
+                <?php if ($items === []): ?>
+                    <tr><td class="empty-state" colspan="4" role="status">
+                        <span class="empty-icon" aria-hidden="true">⌕</span>
+                        <strong>Aucune action enregistrée</strong>
+                        <span>Aucune action ne correspond aux filtres sélectionnés.</span>
+                    </td></tr>
+                <?php else: foreach ($items as $item):
                     $timestamp = strtotime((string) $item['created_at']);
                     $actor = $item['utilisateur'] ?? null;
                     if (is_string($actor) && isset($item['email_utilisateur'])) {
@@ -110,24 +129,26 @@ $pageUrl = static function (int $targetPage) use ($base_url, $query): string {
                 ?>
                     <tr>
                         <td><?= $timestamp === false ? '—' : $escape(date('d/m/Y H:i:s', $timestamp)) ?></td>
-                        <td><?= $escape($item['action']) ?></td>
+                        <td class="primary-cell"><?= $escape($item['action']) ?></td>
                         <td><?= $actor === null ? 'Visiteur / non identifié' : $escape($actor) ?></td>
                         <td><?= $escape($item['cible']) ?></td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endforeach; endif; ?>
                 </tbody>
             </table>
         </div>
-    <?php endif; ?>
 
-    <footer class="journal-pagination">
-        <p>Page <?= (int) $page ?> sur <?= (int) $pages ?> · <?= (int) $total ?> entrée(s)</p>
-        <nav aria-label="Pagination">
-            <a class="page-link<?= $page <= 1 ? ' disabled' : '' ?>" href="<?= $escape($pageUrl(max(1, $page - 1))) ?>"<?= $page <= 1 ? ' aria-disabled="true"' : '' ?>>Précédent</a>
-            <a class="page-link<?= $page >= $pages ? ' disabled' : '' ?>" href="<?= $escape($pageUrl(min($pages, $page + 1))) ?>"<?= $page >= $pages ? ' aria-disabled="true"' : '' ?>>Suivant</a>
-        </nav>
-    </footer>
+        <footer class="pagination-bar">
+            <p>Page <?= (int) $page ?> sur <?= (int) $pages ?> · <?= (int) $total ?> entrée(s)</p>
+            <nav aria-label="Pagination">
+                <a class="page-button<?= $page <= 1 ? ' disabled' : '' ?>" href="<?= $escape($pageUrl(max(1, $page - 1))) ?>"<?= $page <= 1 ? ' aria-disabled="true" tabindex="-1"' : '' ?>>← Précédent</a>
+                <span>Page <?= (int) $page ?> / <?= (int) $pages ?></span>
+                <a class="page-button<?= $page >= $pages ? ' disabled' : '' ?>" href="<?= $escape($pageUrl(min($pages, $page + 1))) ?>"<?= $page >= $pages ? ' aria-disabled="true" tabindex="-1"' : '' ?>>Suivant →</a>
+            </nav>
+        </footer>
+    </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

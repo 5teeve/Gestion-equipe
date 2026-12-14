@@ -1,5 +1,6 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
 /** @var string $mode */
 /** @var array<string, mixed>|null $customer */
 /** @var array<string, string> $errors */
@@ -28,17 +29,20 @@ $cancel = $editing
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $editing ? 'Modifier le client' : 'Nouveau client' ?> · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/details.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="detail-page">
+<body class="app-shell">
+<?php
+$nav_current = 'customers';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page detail-page">
     <header class="detail-header">
         <div>
             <a class="back-link" href="<?= $escape($base_url . $cancel) ?>">← Annuler et revenir</a>
             <p class="eyebrow">Gestion commerciale</p>
             <h1><?= $editing ? 'Modifier le client' : 'Nouveau client' ?></h1>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <section class="detail-card" aria-labelledby="form-title">
@@ -83,6 +87,7 @@ $cancel = $editing
         </form>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
 </html>

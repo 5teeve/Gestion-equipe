@@ -1,5 +1,6 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
 /** @var array<int, array<string, mixed>> $customers */
 /** @var int $total */
 /** @var int $page */
@@ -40,18 +41,20 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Clients · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/customers.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="customers-page">
+<body class="app-shell">
+<?php
+$nav_current = 'customers';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page">
     <header class="page-header">
         <div>
-            <a class="back-link" href="<?= $escape($base_url) ?>">← Accueil</a>
             <p class="eyebrow">Gestion commerciale</p>
             <h1>Clients</h1>
             <p class="subtitle">Retrouvez et parcourez les clients de la papeterie.</p>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <?php if ($flash !== ''): ?><p class="notice" role="status" aria-live="polite"><?= $escape($flash) ?></p><?php endif; ?>
@@ -151,6 +154,7 @@ $createUrl = $base_url . 'customers/create?return=' . rawurlencode($returnToList
         </footer>
     </section>
 </main>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/list-filters.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>

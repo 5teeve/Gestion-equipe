@@ -1,5 +1,6 @@
 <?php
 /** @var string $base_url */
+/** @var string $csp_nonce */
 /** @var array<int, array{id: int, nom: string}> $customers */
 /** @var array<int, array{id: int, nom: string, prix: float, stock: int}> $products */
 /** @var array<string, string> $errors */
@@ -19,17 +20,20 @@ $cancel = ltrim($return_to, '/');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nouvelle commande · Papeterie</title>
-    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/details.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/layout.css">
 </head>
-<body>
-<main class="detail-page">
+<body class="app-shell">
+<?php
+$nav_current = 'orders';
+require __DIR__ . '/../partials/sidebar.php';
+?>
+<main class="app-page detail-page">
     <header class="detail-header">
         <div>
             <a class="back-link" href="<?= $escape($base_url . $cancel) ?>">← Annuler et revenir</a>
             <p class="eyebrow">Gestion commerciale</p>
             <h1>Nouvelle commande</h1>
         </div>
-        <a class="profile-link" href="<?= $escape($base_url) ?>profile">Mon profil</a>
     </header>
 
     <section class="detail-card" aria-labelledby="form-title">
@@ -125,6 +129,7 @@ $cancel = ltrim($return_to, '/');
         <button class="remove-line-button" type="button" data-remove-line aria-label="Retirer cette ligne">Retirer</button>
     </div>
 </template>
+<script src="<?= $escape($base_url) ?>js/sidebar.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/order-form.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 <script src="<?= $escape($base_url) ?>js/form-feedback.js" nonce="<?= $escape($csp_nonce) ?>" defer></script>
 </body>
