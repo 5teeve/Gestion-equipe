@@ -93,6 +93,30 @@ class Order extends ActiveRecord
         return ['items' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
     }
 
+    /**
+     * Liste complète des commandes actives (sans pagination), pour l'API v1.
+     * Si $ownerId est fourni, ne retourne que les commandes saisies par cet utilisateur.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listAll(?int $ownerId = null): array
+    {
+        $sql = 'SELECT o.id, o.customer_id, c.nom AS client, c.email AS client_email,'
+            . ' o.date_commande, o.total, s.val AS statut'
+            . ' FROM orders o INNER JOIN customers c ON c.id = o.customer_id'
+            . ' INNER JOIN statut s ON s.id = o.id_statut'
+            . ' WHERE o.deleted_at IS NULL';
+        $params = [];
+        if ($ownerId !== null) {
+            $sql .= ' AND o.user_id = :owner_id';
+            $params[':owner_id'] = $ownerId;
+        }
+        $statement = $this->db->prepare($sql . ' ORDER BY o.id');
+        $statement->execute($params);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function overdueCount(string $cutoff): int
     {
         $statement = $this->db->prepare(

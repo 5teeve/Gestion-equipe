@@ -43,9 +43,10 @@ class AuthMiddleware
 
         $url = (string) ($this->app->request()->url ?? '');
         if (strpos($url, '/api/') === 0 || $url === '/api') {
-            $this->app->response()->status(401);
+            // halt() envoie la réponse tout de suite : si on retournait false, Flight la
+            // remplacerait par un « 403 Forbidden » en texte.
             $this->app->response()->header('Content-Type', 'application/json; charset=utf-8');
-            $this->app->response()->write('{"error":"authentication_required"}');
+            $this->app->halt(401, (string) json_encode(['erreur' => 'Authentification requise.'], JSON_UNESCAPED_UNICODE));
         } else {
             $this->app->redirect('/login');
         }

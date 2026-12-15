@@ -80,3 +80,6 @@ $router->group('', function (Router $router) {
         }, [AdminMiddleware::class]);
     }, [AuthMiddleware::class, ResourceAuthorizationMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
+
+// API REST (TP webservice) : routes dans app/api/routes.php
+require __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'api' . DIRECTORY_SEPARATOR . 'routes.php';
