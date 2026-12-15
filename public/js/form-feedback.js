@@ -30,8 +30,36 @@ const showNetworkError = (form, message) => {
 };
 
 document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) => {
+    const draftKey = 'pending-order-draft:' + new URL(form.action, window.location.href).pathname;
+    const saveDraft = () => {
+        const entries = Array.from(new FormData(form).entries())
+            .filter(([name]) => name !== 'csrf_token' && name !== 'submission_key');
+        try {
+            sessionStorage.setItem(draftKey, JSON.stringify(entries));
+        } catch (error) {
+            // The live form still keeps the values if browser storage is unavailable.
+        }
+    };
+    try {
+        const savedDraft = sessionStorage.getItem(draftKey);
+        if (savedDraft) {
+            const entries = JSON.parse(savedDraft);
+            if (Array.isArray(entries)) {
+                entries.forEach(([name, value]) => {
+                    if (typeof name !== 'string' || typeof value !== 'string') return;
+                    const control = form.elements.namedItem(name);
+                    if (control && 'value' in control) control.value = value;
+                });
+            }
+        }
+    } catch (error) {
+        // Invalid or disabled session storage must not prevent order entry.
+    }
+    form.addEventListener('input', saveDraft);
+    form.addEventListener('change', saveDraft);
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        saveDraft();
         const button = event.submitter instanceof HTMLButtonElement
             ? event.submitter
             : form.querySelector('button[type="submit"]');
@@ -59,6 +87,7 @@ document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) =
                 document.close();
                 return;
             }
+            sessionStorage.removeItem(draftKey);
             window.location.assign(response.url);
         } catch (error) {
             showNetworkError(form, 'Envoi impossible : la connexion a échoué. Vos saisies sont conservées. Vérifiez le réseau puis réessayez.');
