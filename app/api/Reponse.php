@@ -29,4 +29,17 @@ class Reponse
     {
         $this->app->json(['erreur' => $message], $code);
     }
+
+    /** @param mixed $data */
+    public function cree($data, string $location): void
+    {
+        $this->app->response()->header('Location', $location);
+        $this->app->json($data, 201);
+    }
+
+    public function sansContenu(): void
+    {
+        $this->app->response()->clearBody();
+        $this->app->response()->status(204);
+    }
 }
