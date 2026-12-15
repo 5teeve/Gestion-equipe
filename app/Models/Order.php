@@ -99,7 +99,7 @@ class Order extends ActiveRecord
      *
      * @return array<int, array<string, mixed>>
      */
-    public function lister(?int $ownerId = null): array
+    public function listAll(?int $ownerId = null): array
     {
         $sql = 'SELECT o.id, o.customer_id, c.nom AS client, c.email AS client_email,'
             . ' o.date_commande, o.total, s.val AS statut'
@@ -115,23 +115,6 @@ class Order extends ActiveRecord
         $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
-    }
-
-    /** @return array<string, mixed>|null */
-    public function lire(int $id, ?int $ownerId = null): ?array
-    {
-        if ($id < 1) {
-            return null;
-        }
-
-        $order = $this->findDetail($id);
-        if ($order === null || $order['deleted_at'] !== null
-            || ($ownerId !== null && (int) $order['user_id'] !== $ownerId)) {
-            return null;
-        }
-
-        $order['lignes'] = $this->linesWithProducts($id);
-        return $order;
     }
 
     public function overdueCount(string $cutoff): int

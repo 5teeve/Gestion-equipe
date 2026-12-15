@@ -32,7 +32,9 @@ class ResourceAuthorizationMiddleware
     {
         $request = $this->app->request();
         $path = (string) (parse_url((string) $request->url, PHP_URL_PATH) ?? '/');
-        $resourcePath = strpos($path, '/api/') === 0 ? substr($path, 4) : $path;
+        $isApi = strpos($path, '/api/') === 0 || $path === '/api';
+        // /api/v1/orders/5 -> /orders/5 : mêmes règles de droits que les pages web.
+        $resourcePath = $isApi ? (preg_replace('#^/api(?:/v\d+)?#', '', $path) ?: '/') : $path;
         $method = strtoupper((string) $request->method);
         $role = (string) $this->session->get('role');
         $userId = (int) $this->session->get('user_id');
@@ -41,25 +43,19 @@ class ResourceAuthorizationMiddleware
             && (!$this->customerExists((int) $customerMatch[1])
                 || (!$this->authorization->allows('customer.restore', $role)
                     && $this->customerIsDeleted((int) $customerMatch[1])))) {
-            $this->app->response()->status(404);
-            $this->app->response()->write('Client introuvable.');
-            return false;
+            return $this->deny(404, 'Client introuvable.', $isApi);
         }
 
         if ($method === 'GET' && preg_match('#^/orders/(\d+)$#', $resourcePath, $orderMatch) === 1
             && !$this->orderExists((int) $orderMatch[1])) {
-            $this->app->response()->status(404);
-            $this->app->response()->write('Commande introuvable.');
-            return false;
+            return $this->deny(404, 'Commande introuvable.', $isApi);
         }
 
         if ($method === 'GET' && preg_match('#^/products/(\d+)$#', $resourcePath, $productMatch) === 1
             && (!$this->productExists((int) $productMatch[1])
                 || (!$this->authorization->allows('catalog.manage', $role)
                     && $this->productIsDeleted((int) $productMatch[1])))) {
-            $this->app->response()->status(404);
-            $this->app->response()->write('Produit introuvable.');
-            return false;
+            return $this->deny(404, 'Produit introuvable.', $isApi);
         }
 
         $allowed = $this->permissionFor($method, rtrim($resourcePath, '/') ?: '/', $role, $userId);
@@ -68,13 +64,24 @@ class ResourceAuthorizationMiddleware
             return true;
         }
 
-        $this->app->response()->status(403);
-        if (strpos($path, '/api/') === 0 || $path === '/api') {
+        return $this->deny(403, 'Accès interdit.', $isApi);
+    }
+
+    /**
+     * Refuse la requête. Pour l'API, halt() envoie tout de suite une réponse JSON avec le bon code
+     * (en retournant false, Flight remplacerait le code par « 403 Forbidden » en texte).
+     * Pour les pages web, le comportement d'origine est conservé.
+     */
+    private function deny(int $status, string $message, bool $isApi): bool
+    {
+        if ($isApi) {
             $this->app->response()->header('Content-Type', 'application/json; charset=utf-8');
-            $this->app->response()->write('{"error":"forbidden"}');
-        } else {
-            $this->app->response()->write('Accès interdit.');
+            $this->app->halt($status, (string) json_encode(['erreur' => $message], JSON_UNESCAPED_UNICODE));
+            return false;
         }
+
+        $this->app->response()->status($status);
+        $this->app->response()->write($message);
         return false;
     }
 
