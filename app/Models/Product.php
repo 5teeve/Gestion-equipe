@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Utils\SoftDeleteHelper;
 use flight\ActiveRecord;
 use PDO;
 
@@ -11,23 +12,39 @@ class Product extends ActiveRecord
     public const LOW_STOCK_THRESHOLD = 5;
 
     private PDO $db;
+    private SoftDeleteHelper $softDelete;
 
     /** @var array<string, array{string, class-string, string}> */
     protected array $relations = [
         'category' => [self::BELONGS_TO, Category::class, 'category_id'],
     ];
 
-    public function __construct(PDO $databaseConnection)
+    public function __construct(PDO $databaseConnection, SoftDeleteHelper $softDelete)
     {
         $this->db = $databaseConnection;
+        $this->softDelete = $softDelete;
         parent::__construct($databaseConnection, 'products');
     }
 
-    /** @return array{items: array<int, array<string, mixed>>, total: int} */
-    public function paginate(int $page, int $perPage, string $search, int $categoryId, string $status, string $sort, string $direction, bool $lowStockOnly = false): array
+    /**
+     * @param array{
+     *   page?: int, per_page?: int, search?: string,
+     *   category_id?: int, status?: string, sort?: string,
+     *   direction?: string, low_stock?: bool
+     * } $f
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int}
+     */
+    public function paginate(array $f = []): array
     {
-        $page = max(1, $page);
-        $perPage = min(100, max(5, $perPage));
+        $page = max(1, (int) ($f['page'] ?? 1));
+        $perPage = min(100, max(5, (int) ($f['per_page'] ?? 10)));
+        $search = trim((string) ($f['search'] ?? ''));
+        $categoryId = max(0, (int) ($f['category_id'] ?? 0));
+        $status = (string) ($f['status'] ?? 'active');
+        $sort = (string) ($f['sort'] ?? 'nom');
+        $dir = strtoupper((string) ($f['direction'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+        $lowStockOnly = !empty($f['low_stock']);
+
         $filters = [];
         $params = [];
         if ($search !== '') {
@@ -46,18 +63,25 @@ class Product extends ActiveRecord
         } elseif ($status === 'deleted') {
             $filters[] = 'p.deleted_at IS NOT NULL';
         }
+
         $where = $filters ? ' WHERE ' . implode(' AND ', $filters) : '';
-        $from = ' FROM products p INNER JOIN categories c ON c.id = p.category_id';
-        $count = $this->db->prepare('SELECT COUNT(*)' . $from . $where);
+        $joins = ' FROM products p INNER JOIN categories c ON c.id = p.category_id';
+
+        $count = $this->db->prepare('SELECT COUNT(*)' . $joins . $where);
         $count->execute($params);
         $total = (int) $count->fetchColumn();
 
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $pages);
+
         $columns = ['nom' => 'p.nom', 'categorie' => 'c.nom', 'prix' => 'p.prix', 'stock' => 'p.stock'];
         $orderBy = $columns[$sort] ?? 'p.nom';
-        $order = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
+
         $statement = $this->db->prepare(
             'SELECT p.id, p.nom, p.category_id, c.nom AS categorie, p.prix, p.stock, p.deleted_at'
-            . $from . $where . ' ORDER BY ' . $orderBy . ' ' . $order . ', p.id ASC LIMIT :limit OFFSET :offset'
+            . $joins . $where
+            . ' ORDER BY ' . $orderBy . ' ' . $dir . ', p.id ASC'
+            . ' LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $key => $value) {
             $statement->bindValue($key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -66,7 +90,11 @@ class Product extends ActiveRecord
         $statement->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $statement->execute();
 
-        return ['items' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+        return [
+            'items' => $statement->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+        ];
     }
 
     /** @return array<int, array{id: int, nom: string, stock: int}> */
@@ -137,69 +165,23 @@ class Product extends ActiveRecord
 
     public function softDelete(int $id, int $userId): bool
     {
-        return $this->changeDeletedState($id, $userId, false);
+        return $this->softDelete->softDelete('products', $id, $userId, 'product');
     }
 
     public function restore(int $id, int $userId): bool
     {
-        return $this->changeDeletedState($id, $userId, true);
+        return $this->softDelete->restore('products', $id, $userId, 'product');
     }
 
     public function forceDelete(int $id, int $userId): bool
     {
-        $this->db->beginTransaction();
-        try {
-            $statement = $this->db->prepare(
-                'DELETE FROM products WHERE id = :id AND deleted_at IS NOT NULL
-                 AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = :line_product_id)'
-            );
-            $statement->execute([':id' => $id, ':line_product_id' => $id]);
-            if ($statement->rowCount() !== 1) {
-                $this->db->rollBack();
-                return false;
-            }
-            $this->logAction($userId, 'product.force_delete', 'products#' . $id);
-            $this->db->commit();
-            return true;
-        } catch (\Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
-    }
-
-    private function changeDeletedState(int $id, int $userId, bool $restore): bool
-    {
-        $this->db->beginTransaction();
-        try {
-            $deletedAt = $restore ? 'NULL' : 'CURRENT_TIMESTAMP';
-            $condition = $restore ? 'IS NOT NULL' : 'IS NULL';
-            $statement = $this->db->prepare(
-                'UPDATE products SET deleted_at = ' . $deletedAt . ' WHERE id = :id AND deleted_at ' . $condition
-            );
-            $statement->execute([':id' => $id]);
-            if ($statement->rowCount() !== 1) {
-                $this->db->rollBack();
-                return false;
-            }
-            $action = $restore ? 'product.restore' : 'product.delete';
-            $this->logAction($userId, $action, 'products#' . $id);
-            $this->db->commit();
-            return true;
-        } catch (\Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
-    }
-
-    private function logAction(int $userId, string $action, string $target): void
-    {
-        $statement = $this->db->prepare(
-            'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+        return $this->softDelete->forceDelete(
+            'products',
+            $id,
+            $userId,
+            'product.force_delete',
+            'NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = :line_product_id)',
+            [':line_product_id' => $id]
         );
-        $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
     }
 }

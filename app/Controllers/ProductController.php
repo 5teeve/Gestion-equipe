@@ -46,12 +46,18 @@ class ProductController
             $perPage = 10;
         }
 
-        $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction, $stock === 'low');
+        $result = $this->product->paginate([
+            'page' => $page,
+            'per_page' => $perPage,
+            'search' => $search,
+            'category_id' => $categoryId,
+            'status' => $status,
+            'sort' => $sort,
+            'direction' => $direction,
+            'low_stock' => $stock === 'low',
+        ]);
+        $page = $result['page'];
         $pages = max(1, (int) ceil($result['total'] / $perPage));
-        if ($page > $pages) {
-            $page = $pages;
-            $result = $this->product->paginate($page, $perPage, $search, $categoryId, $status, $sort, $direction, $stock === 'low');
-        }
 
         $token = $this->session->get('csrf_token');
         if (!is_string($token)) {

@@ -43,27 +43,27 @@ class ResourceAuthorizationMiddleware
         $userId = (int) $this->session->get('user_id');
 
         if ($method === 'GET' && preg_match('#^/customers/(\d+)$#', $resourcePath, $customerMatch) === 1
-            && (!$this->customerExists((int) $customerMatch[1])
+            && (!$this->recordExists('customers', (int) $customerMatch[1])
                 || (!$this->authorization->allows('customer.restore', $role)
-                    && $this->customerIsDeleted((int) $customerMatch[1])))) {
+                    && $this->isDeleted('customers', (int) $customerMatch[1])))) {
             return $this->deny(404, 'Client introuvable.', $isApi);
         }
 
         if ($method === 'GET' && preg_match('#^/orders/(\d+)$#', $resourcePath, $orderMatch) === 1
-            && !$this->orderExists((int) $orderMatch[1])) {
+            && !$this->recordExists('orders', (int) $orderMatch[1])) {
             return $this->deny(404, 'Commande introuvable.', $isApi);
         }
 
         if ($isApi && in_array($method, ['PUT', 'DELETE'], true)
             && preg_match('#^/orders/(\d+)$#', $resourcePath, $orderMatch) === 1
-            && !$this->activeOrderExists((int) $orderMatch[1])) {
+            && !$this->recordExists('orders', (int) $orderMatch[1], true)) {
             return $this->deny(404, 'Commande introuvable.', true);
         }
 
         if ($method === 'GET' && preg_match('#^/products/(\d+)$#', $resourcePath, $productMatch) === 1
-            && (!$this->productExists((int) $productMatch[1])
+            && (!$this->recordExists('products', (int) $productMatch[1])
                 || (!$this->authorization->allows('catalog.manage', $role)
-                    && $this->productIsDeleted((int) $productMatch[1])))) {
+                    && $this->isDeleted('products', (int) $productMatch[1])))) {
             return $this->deny(404, 'Produit introuvable.', $isApi);
         }
 
@@ -94,45 +94,21 @@ class ResourceAuthorizationMiddleware
         return false;
     }
 
-    private function orderExists(int $orderId): bool
+    private function recordExists(string $table, int $id, bool $onlyActive = false): bool
     {
-        $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id');
-        $statement->execute([':id' => $orderId]);
+        $sql = "SELECT 1 FROM {$table} WHERE id = :id";
+        if ($onlyActive) {
+            $sql .= ' AND deleted_at IS NULL';
+        }
+        $statement = $this->db->prepare($sql);
+        $statement->execute([':id' => $id]);
         return $statement->fetchColumn() !== false;
     }
 
-    private function activeOrderExists(int $orderId): bool
+    private function isDeleted(string $table, int $id): bool
     {
-        $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id AND deleted_at IS NULL');
-        $statement->execute([':id' => $orderId]);
-        return $statement->fetchColumn() !== false;
-    }
-
-    private function customerExists(int $customerId): bool
-    {
-        $statement = $this->db->prepare('SELECT 1 FROM customers WHERE id = :id');
-        $statement->execute([':id' => $customerId]);
-        return $statement->fetchColumn() !== false;
-    }
-
-    private function productExists(int $productId): bool
-    {
-        $statement = $this->db->prepare('SELECT 1 FROM products WHERE id = :id');
-        $statement->execute([':id' => $productId]);
-        return $statement->fetchColumn() !== false;
-    }
-
-    private function customerIsDeleted(int $customerId): bool
-    {
-        $statement = $this->db->prepare('SELECT deleted_at IS NOT NULL FROM customers WHERE id = :id');
-        $statement->execute([':id' => $customerId]);
-        return (bool) $statement->fetchColumn();
-    }
-
-    private function productIsDeleted(int $productId): bool
-    {
-        $statement = $this->db->prepare('SELECT deleted_at IS NOT NULL FROM products WHERE id = :id');
-        $statement->execute([':id' => $productId]);
+        $statement = $this->db->prepare("SELECT deleted_at IS NOT NULL FROM {$table} WHERE id = :id");
+        $statement->execute([':id' => $id]);
         return (bool) $statement->fetchColumn();
     }
 

@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Models\LoginAttempt;
 use App\Models\User;
+use App\Utils\Csrf;
 use App\Utils\EmailVerificationMailer;
 use Flight;
 use flight\Session;
@@ -25,12 +26,21 @@ class AuthController
     /** @var EmailVerificationMailer */
     private $mailer;
 
-    public function __construct(Session $session, User $user, LoginAttempt $loginAttempt, EmailVerificationMailer $mailer)
-    {
+    /** @var Csrf */
+    private $csrf;
+
+    public function __construct(
+        Session $session,
+        User $user,
+        LoginAttempt $loginAttempt,
+        EmailVerificationMailer $mailer,
+        Csrf $csrf
+    ) {
         $this->session = $session;
         $this->user = $user;
         $this->loginAttempt = $loginAttempt;
         $this->mailer = $mailer;
+        $this->csrf = $csrf;
     }
 
     public function forgotPassword(): void
@@ -38,12 +48,12 @@ class AuthController
         $data = Flight::request()->data;
         $email = mb_strtolower(trim((string) ($data->email ?? '')));
 
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+        if (!$this->csrf->isValid($data->csrf_token ?? null)) {
             Flight::response()->status(403);
             Flight::render('auth/forgot-password.php', [
                 'error' => 'Votre session a expiré. Veuillez réessayer.',
                 'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -62,7 +72,7 @@ class AuthController
             'errors' => [],
             'old' => [],
             'success' => 'Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé.',
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -71,7 +81,7 @@ class AuthController
         Flight::render('auth/forgot-password.php', [
             'errors' => [],
             'old' => [],
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -82,7 +92,7 @@ class AuthController
             'token' => $token,
             'valid' => $token !== '' && $this->user->isPasswordResetTokenValid($token),
             'error' => null,
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -94,7 +104,7 @@ class AuthController
         $confirmation = (string) ($data->password_confirm ?? '');
         $error = null;
 
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+        if (!$this->csrf->isValid($data->csrf_token ?? null)) {
             Flight::response()->status(403);
             $error = 'Votre session a expiré. Veuillez réessayer.';
         } elseif (mb_strlen($password) < self::PASSWORD_MIN) {
@@ -113,7 +123,7 @@ class AuthController
                 'token' => $token,
                 'valid' => $this->user->isPasswordResetTokenValid($token),
                 'error' => $error,
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -130,7 +140,7 @@ class AuthController
         Flight::render('auth/register.php', [
             'errors' => [],
             'old' => [],
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -142,12 +152,12 @@ class AuthController
         $password = (string) ($data->password ?? '');
         $confirm = (string) ($data->password_confirm ?? '');
 
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+        if (!$this->csrf->isValid($data->csrf_token ?? null)) {
             Flight::response()->status(403);
             Flight::render('auth/register.php', [
                 'errors' => ['form' => 'Votre session a expiré. Veuillez réessayer.'],
                 'old' => ['nom' => $nom, 'email' => $email],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -175,7 +185,7 @@ class AuthController
             Flight::render('auth/register.php', [
                 'errors' => $errors,
                 'old' => ['nom' => $nom, 'email' => $email],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -203,7 +213,7 @@ class AuthController
             'error' => null,
             'old' => [],
             'flash' => is_array($flash) ? $flash : [],
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -214,7 +224,7 @@ class AuthController
         Flight::render('auth/email-verification.php', [
             'message' => $verified ? 'Adresse e-mail vérifiée. Vous pouvez vous connecter.' : 'Ce lien est invalide ou expiré. Demandez un nouveau lien.',
             'verified' => $verified,
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -222,9 +232,9 @@ class AuthController
     {
         $data = Flight::request()->data;
         $email = mb_strtolower(trim((string) ($data->email ?? '')));
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+        if (!$this->csrf->isValid($data->csrf_token ?? null)) {
             Flight::response()->status(403);
-            Flight::render('auth/email-verification.php', ['message' => 'Votre session a expiré. Veuillez réessayer.', 'verified' => false, 'csrf_token' => $this->csrfToken()]);
+            Flight::render('auth/email-verification.php', ['message' => 'Votre session a expiré. Veuillez réessayer.', 'verified' => false, 'csrf_token' => $this->csrf->token()]);
             return;
         }
         $user = filter_var($email, FILTER_VALIDATE_EMAIL) ? $this->user->findForVerification($email) : null;
@@ -237,7 +247,7 @@ class AuthController
         Flight::render('auth/email-verification.php', [
             'message' => 'Si cette adresse correspond à un compte non vérifié, un nouveau lien sera envoyé. Vérifiez aussi vos courriers indésirables.',
             'verified' => false,
-            'csrf_token' => $this->csrfToken(),
+            'csrf_token' => $this->csrf->token(),
         ]);
     }
 
@@ -247,12 +257,12 @@ class AuthController
         $email = mb_strtolower(trim((string) ($data->email ?? '')));
         $password = (string) ($data->password ?? '');
 
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+        if (!$this->csrf->isValid($data->csrf_token ?? null)) {
             Flight::response()->status(403);
             Flight::render('auth/login.php', [
                 'error' => 'Votre session a expiré. Veuillez réessayer.',
                 'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -264,7 +274,7 @@ class AuthController
             Flight::render('auth/login.php', [
                 'error' => 'Trop de tentatives de connexion. Réessayez dans 15 minutes.',
                 'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -277,7 +287,7 @@ class AuthController
             Flight::render('auth/login.php', [
                 'error' => 'Identifiants incorrects.',
                 'old' => ['email' => $email],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -296,12 +306,12 @@ class AuthController
 
     public function logout(): void
     {
-        if (!$this->hasValidCsrfToken(Flight::request()->data->csrf_token ?? null)) {
+        if (!$this->csrf->isValid(Flight::request()->data->csrf_token ?? null)) {
             Flight::response()->status(403);
             Flight::render('auth/login.php', [
                 'error' => 'Votre session a expiré. Veuillez réessayer.',
                 'old' => [],
-                'csrf_token' => $this->csrfToken(),
+                'csrf_token' => $this->csrf->token(),
             ]);
             return;
         }
@@ -309,26 +319,5 @@ class AuthController
         $this->session->clear()->regenerate(true);
         $this->session->set('flash', ['type' => 'success', 'message' => 'Vous êtes déconnecté.']);
         Flight::redirect('/login');
-    }
-
-    private function csrfToken(): string
-    {
-        $token = $this->session->get('csrf_token');
-        if (!is_string($token)) {
-            $token = bin2hex(random_bytes(32));
-            $this->session->set('csrf_token', $token);
-        }
-
-        return $token;
-    }
-
-    /** @param mixed $submittedToken */
-    private function hasValidCsrfToken($submittedToken): bool
-    {
-        $storedToken = $this->session->get('csrf_token');
-
-        return is_string($submittedToken)
-            && is_string($storedToken)
-            && hash_equals($storedToken, $submittedToken);
     }
 }

@@ -41,12 +41,16 @@ class CustomerController
             $perPage = 10;
         }
 
-        $result = $this->customer->paginate($page, $perPage, $search, $status, $sort, $direction);
+        $result = $this->customer->paginate([
+            'page' => $page,
+            'per_page' => $perPage,
+            'search' => $search,
+            'status' => $status,
+            'sort' => $sort,
+            'direction' => $direction,
+        ]);
+        $page = $result['page'];
         $pages = max(1, (int) ceil($result['total'] / $perPage));
-        if ($page > $pages) {
-            $page = $pages;
-            $result = $this->customer->paginate($page, $perPage, $search, $status, $sort, $direction);
-        }
 
         $token = $this->csrfToken();
         $flash = (string) ($this->session->get('customer_flash') ?? '');

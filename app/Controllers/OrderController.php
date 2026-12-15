@@ -67,12 +67,21 @@ class OrderController
             $perPage = 10;
         }
 
-        $result = $this->order->paginate($page, $perPage, $search, $statusId, $customerId, $from, $to, $sort, $direction, $deleted, $overdueCutoff);
+        $result = $this->order->paginate([
+            'page' => $page,
+            'per_page' => $perPage,
+            'search' => $search,
+            'status_id' => $statusId,
+            'customer_id' => $customerId,
+            'from' => $from,
+            'to' => $to,
+            'deleted' => $deleted,
+            'sort' => $sort,
+            'direction' => $direction,
+            'overdue_cutoff' => $overdueCutoff,
+        ]);
+        $page = $result['page'];
         $pages = max(1, (int) ceil($result['total'] / $perPage));
-        if ($page > $pages) {
-            $page = $pages;
-            $result = $this->order->paginate($page, $perPage, $search, $statusId, $customerId, $from, $to, $sort, $direction, $deleted, $overdueCutoff);
-        }
 
         $token = $this->session->get('csrf_token');
         if (!is_string($token)) {

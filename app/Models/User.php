@@ -56,15 +56,12 @@ class User
     public function authenticate(string $email, string $password): ?array
     {
         $user = $this->findByEmailWithHash($email);
-
-        $hash = is_string($user['mdp'] ?? null)
-            ? $user['mdp']
-            : '$2y$10$hJjsYGrWA2IGeRDmuBLRJeYG4JDmz1zU/EF/Q0qc4j8VRVKo7aLvS';
-
-        if (!password_verify($password, $hash) || $user === null || empty($user['email_verified_at'])) {
+        if ($user === null || empty($user['email_verified_at'])) {
             return null;
         }
-
+        if (!is_string($user['mdp'] ?? null) || !password_verify($password, $user['mdp'])) {
+            return null;
+        }
         unset($user['mdp']);
         return $user;
     }

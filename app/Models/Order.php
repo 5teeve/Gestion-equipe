@@ -3,14 +3,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Utils\SoftDeleteHelper;
 use flight\ActiveRecord;
 use DateTimeImmutable;
 use PDO;
 
-
 class Order extends ActiveRecord
 {
     private PDO $db;
+    private SoftDeleteHelper $softDelete;
 
     /** @var array<string, array{string, class-string, string}> */
     protected array $relations = [
@@ -19,9 +20,10 @@ class Order extends ActiveRecord
         'status' => [self::BELONGS_TO, OrderStatus::class, 'id_statut'],
     ];
 
-    public function __construct(PDO $databaseConnection)
+    public function __construct(PDO $databaseConnection, SoftDeleteHelper $softDelete)
     {
         $this->db = $databaseConnection;
+        $this->softDelete = $softDelete;
         parent::__construct($databaseConnection, 'orders');
     }
 
@@ -64,16 +66,41 @@ class Order extends ActiveRecord
         return $erreurs;
     }
 
-    /** @return array{items: array<int, array<string, mixed>>, total: int} */
-    public function paginate(int $page, int $perPage, string $search, int $statusId, int $customerId, string $from, string $to, string $sort, string $direction, string $deleted, ?string $overdueCutoff = null): array
+    /**
+     * @param array{
+     *   page?: int, per_page?: int, search?: string,
+     *   status_id?: int, customer_id?: int,
+     *   from?: string, to?: string, deleted?: string,
+     *   sort?: string, direction?: string, overdue_cutoff?: ?string
+     * } $f
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int}
+     */
+    public function paginate(array $f = []): array
     {
-        $page = max(1, $page);
-        $perPage = min(100, max(5, $perPage));
+        $page = max(1, (int) ($f['page'] ?? 1));
+        $perPage = min(100, max(5, (int) ($f['per_page'] ?? 10)));
+        $search = trim((string) ($f['search'] ?? ''));
+        $statusId = max(0, (int) ($f['status_id'] ?? 0));
+        $customerId = max(0, (int) ($f['customer_id'] ?? 0));
+        $from = (string) ($f['from'] ?? '');
+        $to = (string) ($f['to'] ?? '');
+        $deleted = (string) ($f['deleted'] ?? 'active');
+        $cutoff = $f['overdue_cutoff'] ?? null;
+        $sort = (string) ($f['sort'] ?? 'date');
+        $dir = strtoupper((string) ($f['direction'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+
         $filters = [];
         $params = [];
+
+        // Recherche : id exact si numérique (utilise l'index), sinon nom/email
         if ($search !== '') {
-            $filters[] = '(CAST(o.id AS TEXT) LIKE :search OR c.nom LIKE :search OR c.email LIKE :search)';
-            $params[':search'] = '%' . $search . '%';
+            if (ctype_digit($search)) {
+                $filters[] = 'o.id = :search_id';
+                $params[':search_id'] = (int) $search;
+            } else {
+                $filters[] = '(c.nom LIKE :search OR c.email LIKE :search)';
+                $params[':search'] = '%' . $search . '%';
+            }
         }
         if ($statusId > 0) {
             $filters[] = 'o.id_statut = :status_id';
@@ -88,25 +115,31 @@ class Order extends ActiveRecord
             $params[':date_from'] = $from . ' 00:00:00';
         }
         if ($to !== '') {
-            $filters[] = 'o.date_commande < :date_to';
-            $params[':date_to'] = (new DateTimeImmutable($to))->modify('+1 day')->format('Y-m-d') . ' 00:00:00';
+            $filters[] = 'o.date_commande <= :date_to';
+            $params[':date_to'] = $to . ' 23:59:59';
         }
         if ($deleted === 'active') {
             $filters[] = 'o.deleted_at IS NULL';
         } elseif ($deleted === 'deleted') {
             $filters[] = 'o.deleted_at IS NOT NULL';
         }
-        if ($overdueCutoff !== null) {
+        if (is_string($cutoff) && $cutoff !== '') {
             $filters[] = "s.val = 'en cours' AND o.date_commande < :overdue_cutoff";
-            $params[':overdue_cutoff'] = $overdueCutoff;
+            $params[':overdue_cutoff'] = $cutoff;
         }
 
         $where = $filters ? ' WHERE ' . implode(' AND ', $filters) : '';
-        $fromSql = ' FROM orders o INNER JOIN customers c ON c.id = o.customer_id'
+        $joins = ' FROM orders o'
+            . ' INNER JOIN customers c ON c.id = o.customer_id'
             . ' INNER JOIN statut s ON s.id = o.id_statut';
-        $count = $this->db->prepare('SELECT COUNT(*)' . $fromSql . $where);
+
+        $count = $this->db->prepare('SELECT COUNT(*)' . $joins . $where);
         $count->execute($params);
         $total = (int) $count->fetchColumn();
+
+        // Clamp page → le controller n'a plus besoin d'un 2e appel
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min($page, $pages);
 
         $columns = [
             'id' => 'o.id',
@@ -116,11 +149,13 @@ class Order extends ActiveRecord
             'statut' => 's.val',
         ];
         $orderBy = $columns[$sort] ?? 'o.date_commande';
-        $order = strtoupper($direction) === 'ASC' ? 'ASC' : 'DESC';
+
         $statement = $this->db->prepare(
             'SELECT o.id, o.customer_id, c.nom AS client, c.email AS client_email,'
             . ' o.date_commande, o.total, s.val AS statut, o.deleted_at'
-            . $fromSql . $where . ' ORDER BY ' . $orderBy . ' ' . $order . ', o.id DESC LIMIT :limit OFFSET :offset'
+            . $joins . $where
+            . ' ORDER BY ' . $orderBy . ' ' . $dir . ', o.id DESC'
+            . ' LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $key => $value) {
             $statement->bindValue($key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -129,7 +164,11 @@ class Order extends ActiveRecord
         $statement->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $statement->execute();
 
-        return ['items' => $statement->fetchAll(PDO::FETCH_ASSOC), 'total' => $total];
+        return [
+            'items' => $statement->fetchAll(PDO::FETCH_ASSOC),
+            'total' => $total,
+            'page' => $page,
+        ];
     }
 
     /**
@@ -431,66 +470,21 @@ class Order extends ActiveRecord
 
     public function softDelete(int $orderId, int $userId): bool
     {
-        return $this->changeDeletedState($orderId, $userId, false);
+        return $this->softDelete->softDelete('orders', $orderId, $userId, 'order');
     }
 
     public function restore(int $orderId, int $userId): bool
     {
-        return $this->changeDeletedState($orderId, $userId, true);
+        return $this->softDelete->restore('orders', $orderId, $userId, 'order');
     }
 
     public function forceDelete(int $orderId, int $userId): bool
     {
-        $this->db->beginTransaction();
-        try {
-            $statement = $this->db->prepare('DELETE FROM orders WHERE id = :id AND deleted_at IS NOT NULL');
-            $statement->execute([':id' => $orderId]);
-            if ($statement->rowCount() !== 1) {
-                $this->db->rollBack();
-                return false;
-            }
-            $this->logAction($userId, 'order.force_delete', 'orders#' . $orderId);
-            $this->db->commit();
-            return true;
-        } catch (\Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
-    }
-
-    private function changeDeletedState(int $orderId, int $userId, bool $restore): bool
-    {
-        $this->db->beginTransaction();
-        try {
-            $deletedAt = $restore ? 'NULL' : 'CURRENT_TIMESTAMP';
-            $condition = $restore ? 'IS NOT NULL' : 'IS NULL';
-            $statement = $this->db->prepare(
-                'UPDATE orders SET deleted_at = ' . $deletedAt . ' WHERE id = :id AND deleted_at ' . $condition
-            );
-            $statement->execute([':id' => $orderId]);
-            if ($statement->rowCount() !== 1) {
-                $this->db->rollBack();
-                return false;
-            }
-            $action = $restore ? 'order.restore' : 'order.delete';
-            $this->logAction($userId, $action, 'orders#' . $orderId);
-            $this->db->commit();
-            return true;
-        } catch (\Throwable $error) {
-            if ($this->db->inTransaction()) {
-                $this->db->rollBack();
-            }
-            throw $error;
-        }
-    }
-
-    private function logAction(int $userId, string $action, string $target): void
-    {
-        $statement = $this->db->prepare(
-            'INSERT INTO audit_log (user_id, action, cible) VALUES (:user_id, :action, :target)'
+        return $this->softDelete->forceDelete(
+            'orders',
+            $orderId,
+            $userId,
+            'order.force_delete'
         );
-        $statement->execute([':user_id' => $userId, ':action' => $action, ':target' => $target]);
     }
 }
