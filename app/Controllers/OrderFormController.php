@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\Order;
-use DateTimeImmutable;
 use flight\Engine;
 use flight\Session;
 
@@ -42,15 +41,29 @@ class OrderFormController
         $customerIds = array_map(static function (array $customer): int {
             return (int) $customer['id'];
         }, $customers);
+
+        $rawLines = $data->lines ?? [];
+        $validationErrors = Order::valider([
+            'customer_id' => $rawCustomerId,
+            'date_commande' => $rawDate,
+            'lines' => $rawLines,
+        ]);
+        if (isset($validationErrors['customer_id'])) {
+            $errors['customer_id'] = 'Choisissez un client actif.';
+        }
+        if (isset($validationErrors['date_commande'])) {
+            $errors['date_commande'] = 'Saisissez une date valide au format jour/mois/année.';
+        }
+        if (isset($validationErrors['lines'])) {
+            $errors['lines'] = is_array($rawLines) && $rawLines === []
+                ? 'Ajoutez au moins une ligne à la commande.'
+                : 'Les lignes de commande sont invalides.';
+        }
+
         if (!is_int($customerId) || !in_array($customerId, $customerIds, true)) {
             $errors['customer_id'] = 'Choisissez un client actif.';
         }
 
-        if (!$this->validDate($rawDate)) {
-            $errors['date_commande'] = 'Saisissez une date valide au format jour/mois/année.';
-        }
-
-        $rawLines = $data->lines ?? [];
         $oldLines = [];
         $validLines = [];
         if (!is_array($rawLines)) {
@@ -81,7 +94,6 @@ class OrderFormController
             }
         }
         if ($oldLines === []) {
-            $errors['lines'] = 'Ajoutez au moins une ligne à la commande.';
             $oldLines = [['product_id' => '', 'quantity' => '1']];
         }
         if (count($validLines) !== count($oldLines) && !isset($errors['lines'])) {
@@ -147,15 +159,6 @@ class OrderFormController
             'csrf_token' => $token,
             'return_to' => $returnTo,
         ]);
-    }
-
-    private function validDate(string $value): bool
-    {
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-        $dateErrors = DateTimeImmutable::getLastErrors();
-        return $date !== false
-            && ($dateErrors === false || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0))
-            && $date->format('Y-m-d') === $value;
     }
 
     /** @param mixed $value */

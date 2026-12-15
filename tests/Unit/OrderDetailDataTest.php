@@ -77,6 +77,30 @@ class OrderDetailDataTest extends TestCase
         self::assertNull((new Order($this->db))->findDetail(999));
     }
 
+    public function testOrderValidationAcceptsExistingOrderFields(): void
+    {
+        self::assertSame([], Order::valider([
+            'customer_id' => '1',
+            'lines' => [['product_id' => '1', 'quantity' => '2']],
+            'date_commande' => '2026-12-15',
+        ]));
+    }
+
+    public function testOrderValidationReportsMissingAndInvalidFields(): void
+    {
+        $errors = Order::valider([
+            'customer_id' => '',
+            'lines' => [],
+            'statut' => 'inconnu',
+            'date_commande' => '15-12-2026',
+        ]);
+
+        self::assertSame('obligatoire', $errors['customer_id']);
+        self::assertSame('ajoutez au moins une ligne', $errors['lines']);
+        self::assertSame('valeur non autorisée', $errors['statut']);
+        self::assertSame('format AAAA-MM-JJ attendu', $errors['date_commande']);
+    }
+
     public function testCreateOrderStoresMultipleLinesAndCalculatesTotalOnServer(): void
     {
         $orderModel = new Order($this->db);

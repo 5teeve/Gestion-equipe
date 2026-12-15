@@ -6,7 +6,6 @@ namespace App\api\v1;
 use App\api\Reponse;
 use App\Models\Order;
 use App\Utils\RoleAuthorization;
-use DateTimeImmutable;
 use flight\Engine;
 use flight\Session;
 
@@ -70,9 +69,21 @@ class OrderControllerV1
     /** POST /api/v1/commandes */
     public function creer(): void
     {
-        $data = $this->lireCorps(true);
-        if ($data === null) {
+        $body = $this->lireJson();
+        if ($body === null) {
             $this->reponse->erreur('Corps JSON invalide ou commande mal formée.', 400);
+            return;
+        }
+
+        $errors = Order::valider($body);
+        if ($errors) {
+            $this->reponse->erreur($this->messageErreurs($errors), 400);
+            return;
+        }
+
+        $data = $this->normaliserCorps($body, true);
+        if ($data === null) {
+            $this->reponse->erreur('Lignes de commande invalides.', 400);
             return;
         }
 
@@ -101,9 +112,21 @@ class OrderControllerV1
             return;
         }
 
-        $data = $this->lireCorps(false);
-        if ($data === null) {
+        $body = $this->lireJson();
+        if ($body === null) {
             $this->reponse->erreur('Corps JSON invalide ou commande mal formée.', 400);
+            return;
+        }
+
+        $errors = Order::valider($body);
+        if ($errors) {
+            $this->reponse->erreur($this->messageErreurs($errors), 400);
+            return;
+        }
+
+        $data = $this->normaliserCorps($body, false);
+        if ($data === null) {
+            $this->reponse->erreur('Commande mal formée.', 400);
             return;
         }
 
@@ -132,17 +155,22 @@ class OrderControllerV1
         $this->reponse->sansContenu();
     }
 
-    /** @return array{customer_id: int, date_commande: string, lines?: array<int, array{product_id: int, quantity: int}>}|null */
-    private function lireCorps(bool $avecLignes): ?array
+    /** @return array<string, mixed>|null */
+    private function lireJson(): ?array
     {
         $body = json_decode($this->app->request()->getBody(), true);
-        if (!is_array($body)) {
-            return null;
-        }
+        return is_array($body) ? $body : null;
+    }
 
+    /**
+     * @param array<string, mixed> $body
+     * @return array{customer_id: int, date_commande: string, lines?: array<int, array{product_id: int, quantity: int}>}|null
+     */
+    private function normaliserCorps(array $body, bool $avecLignes): ?array
+    {
         $customerId = filter_var($body['customer_id'] ?? null, FILTER_VALIDATE_INT);
         $date = $body['date_commande'] ?? null;
-        if (!is_int($customerId) || $customerId < 1 || !is_string($date) || !$this->validDate($date)) {
+        if (!is_int($customerId) || !is_string($date)) {
             return null;
         }
 
@@ -176,12 +204,13 @@ class OrderControllerV1
         return $commande;
     }
 
-    private function validDate(string $value): bool
+    /** @param array<string, string> $errors */
+    private function messageErreurs(array $errors): string
     {
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-        $errors = DateTimeImmutable::getLastErrors();
-        return $date !== false
-            && ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0))
-            && $date->format('Y-m-d') === $value;
+        $messages = [];
+        foreach ($errors as $field => $message) {
+            $messages[] = $field . ' : ' . $message;
+        }
+        return implode('; ', $messages);
     }
 }
