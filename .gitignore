@@ -29,5 +29,4 @@
 .DS_Store
 Thumbs.db
 
-*.md
-!Avancement_binome_niveau3_partie2.md
+/suivi
