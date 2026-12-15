@@ -32,7 +32,6 @@ class OrderControllerV1
     public function lister(): void
     {
         $role = (string) $this->session->get('role');
-        // Un utilisateur ne voit que ses commandes ; gestionnaire et administrateur voient tout.
         $ownerId = $this->authorization->allows('order.view_all', $role)
             ? null
             : (int) $this->session->get('user_id');
