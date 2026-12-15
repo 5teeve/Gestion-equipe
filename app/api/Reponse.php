@@ -5,10 +5,6 @@ namespace App\api;
 
 use flight\Engine;
 
-/**
- * Aides pour les réponses JSON de l'API (partie 3 du TP).
- * Injectée dans les contrôleurs d'API : un seul endroit décide du format.
- */
 class Reponse
 {
     private Engine $app;
@@ -28,5 +24,18 @@ class Reponse
     public function erreur(string $message, int $code): void
     {
         $this->app->json(['erreur' => $message], $code);
+    }
+
+    /** @param mixed $data */
+    public function cree($data, string $location): void
+    {
+        $this->app->response()->header('Location', $location);
+        $this->app->json($data, 201);
+    }
+
+    public function sansContenu(): void
+    {
+        $this->app->response()->clearBody();
+        $this->app->response()->status(204);
     }
 }

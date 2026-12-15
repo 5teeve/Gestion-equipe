@@ -126,6 +126,21 @@ class OrderDetailDataTest extends TestCase
         self::assertSame('en cours', $history[0]['nouveau_statut']);
     }
 
+    public function testUpdateOrderChangesCustomerAndDateWithoutChangingLinesOrTotal(): void
+    {
+        $this->db->exec("INSERT INTO customers VALUES (2, 'Client B', 'b@example.mg', '0340000001', 'Tana', NULL);");
+        $updated = (new Order($this->db))->updateOrder(1, 2, '2026-12-15 00:00:00');
+
+        self::assertTrue($updated);
+        self::assertSame('Client B', $this->fetchColumn(
+            'SELECT c.nom FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = 1'
+        ));
+        self::assertSame('2026-12-15 00:00:00', $this->fetchColumn('SELECT date_commande FROM orders WHERE id = 1'));
+        self::assertSame(5000.0, (float) $this->fetchColumn('SELECT total FROM orders WHERE id = 1'));
+        self::assertSame(1, (int) $this->fetchColumn('SELECT product_id FROM order_lines WHERE order_id = 1'));
+        self::assertSame(2, (int) $this->fetchColumn('SELECT quantite FROM order_lines WHERE order_id = 1'));
+    }
+
     public function testOrderCreationRejectsCombinedQuantitiesAboveAvailableStock(): void
     {
         $orderModel = new Order($this->db);

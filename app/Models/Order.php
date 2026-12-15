@@ -302,6 +302,31 @@ class Order extends ActiveRecord
         }
     }
 
+    public function updateOrder(int $orderId, int $customerId, string $date): bool
+    {
+        if ($orderId < 1 || $customerId < 1) {
+            return false;
+        }
+
+        $statement = $this->db->prepare(
+            'UPDATE orders
+             SET customer_id = :customer_id, date_commande = :date_commande
+             WHERE id = :id AND deleted_at IS NULL
+               AND EXISTS (
+                   SELECT 1 FROM customers
+                   WHERE id = :active_customer_id AND deleted_at IS NULL
+               )'
+        );
+        $statement->execute([
+            ':customer_id' => $customerId,
+            ':active_customer_id' => $customerId,
+            ':date_commande' => $date,
+            ':id' => $orderId,
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
+
     /** @return array<string, mixed>|null */
     public function findDetail(int $id): ?array
     {
