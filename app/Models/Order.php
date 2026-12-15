@@ -36,9 +36,11 @@ class Order extends ActiveRecord
             $erreurs['customer_id'] = 'obligatoire';
         }
 
-        $lines = $data['lines'] ?? null;
-        if (!is_array($lines) || $lines === []) {
-            $erreurs['lines'] = 'ajoutez au moins une ligne';
+        if (array_key_exists('lines', $data)) {
+            $lines = $data['lines'];
+            if (!is_array($lines) || $lines === []) {
+                $erreurs['lines'] = 'ajoutez au moins une ligne';
+            }
         }
 
         $status = $data['statut'] ?? 'en cours';
