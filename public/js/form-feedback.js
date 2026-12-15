@@ -31,6 +31,8 @@ const showNetworkError = (form, message) => {
 
 document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) => {
     const draftKey = 'pending-order-draft:' + new URL(form.action, window.location.href).pathname;
+    let requestInFlight = false;
+    let retryButton = null;
     const saveDraft = () => {
         const entries = Array.from(new FormData(form).entries())
             .filter(([name]) => name !== 'csrf_token' && name !== 'submission_key');
@@ -59,6 +61,8 @@ document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) =
     form.addEventListener('change', saveDraft);
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (requestInFlight) return;
+        requestInFlight = true;
         saveDraft();
         const button = event.submitter instanceof HTMLButtonElement
             ? event.submitter
@@ -69,6 +73,7 @@ document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) =
             button.textContent = button.dataset.loadingLabel || 'Enregistrement…';
         }
         form.setAttribute('aria-busy', 'true');
+        if (retryButton) retryButton.hidden = true;
         try {
             const body = new FormData(form);
             if (event.submitter instanceof HTMLButtonElement && event.submitter.name) {
@@ -96,6 +101,17 @@ document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) =
                 button.disabled = false;
                 button.textContent = originalLabel;
             }
+            if (!retryButton) {
+                retryButton = document.createElement('button');
+                retryButton.type = 'button';
+                retryButton.className = 'action-button';
+                retryButton.textContent = 'Réessayer l’envoi';
+                retryButton.addEventListener('click', () => form.requestSubmit());
+                form.append(retryButton);
+            }
+            retryButton.hidden = false;
+        } finally {
+            requestInFlight = false;
         }
     });
 });
