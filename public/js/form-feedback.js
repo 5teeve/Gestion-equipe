@@ -1,3 +1,22 @@
+const connectionNotice = document.createElement('div');
+connectionNotice.className = 'connection-notice';
+connectionNotice.setAttribute('role', 'status');
+connectionNotice.setAttribute('aria-live', 'polite');
+connectionNotice.hidden = true;
+document.body.prepend(connectionNotice);
+
+const updateConnectionNotice = () => {
+    const online = navigator.onLine;
+    connectionNotice.hidden = online;
+    connectionNotice.textContent = online
+        ? ''
+        : 'Vous êtes hors ligne. Vérifiez votre connexion avant d’envoyer un formulaire.';
+};
+
+window.addEventListener('online', updateConnectionNotice);
+window.addEventListener('offline', updateConnectionNotice);
+updateConnectionNotice();
+
 document.querySelectorAll('form[data-loading-form]').forEach((form) => {
     let submitting = false;
     form.addEventListener('submit', (event) => {

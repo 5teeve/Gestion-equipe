@@ -1442,6 +1442,22 @@ td.empty-state span:last-child {
     font-size: 13.5px;
 }
 
+.connection-notice {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--notice-border);
+    background: var(--notice-bg);
+    color: var(--notice-text);
+    text-align: center;
+    font-weight: 600;
+}
+
+.connection-notice[hidden] {
+    display: none;
+}
+
 .notice {
     border: 1px solid var(--notice-border);
     background: var(--notice-bg);
