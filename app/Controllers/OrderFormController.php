@@ -36,8 +36,13 @@ class OrderFormController
         $returnTo = $this->safeReturnTo($this->scalarString($data->return_to ?? '/orders'));
         $rawCustomerId = $this->scalarString($data->customer_id ?? '');
         $rawDate = trim($this->scalarString($data->date_commande ?? ''));
+        $submissionKey = $this->scalarString($data->submission_key ?? '');
         $customerId = filter_var($rawCustomerId, FILTER_VALIDATE_INT);
         $errors = [];
+        if (preg_match('/^[a-f0-9]{64}$/', $submissionKey) !== 1) {
+            $errors['form'] = 'Le formulaire a expiré. Rechargez la page avant de réessayer.';
+            $submissionKey = null;
+        }
         $customers = $this->order->customers();
         $customerIds = array_map(static function (array $customer): int {
             return (int) $customer['id'];
@@ -106,7 +111,7 @@ class OrderFormController
             if ($csrfValid) {
                 $this->app->response()->status(422);
             }
-            $this->renderForm($errors, $customers, $old, $returnTo);
+            $this->renderForm($errors, $customers, $old, $returnTo, $submissionKey);
             return;
         }
 
@@ -114,11 +119,12 @@ class OrderFormController
             (int) $customerId,
             (int) $this->session->get('user_id'),
             $rawDate . ' 00:00:00',
-            $validLines
+            $validLines,
+            $submissionKey
         );
         if (isset($result['errors'])) {
             $this->app->response()->status(422);
-            $this->renderForm($result['errors'], $customers, $old, $returnTo);
+            $this->renderForm($result['errors'], $customers, $old, $returnTo, $submissionKey);
             return;
         }
 
@@ -132,7 +138,13 @@ class OrderFormController
      * @param array<int, array{id: int, nom: string}> $customers
      * @param array{customer_id: string, date_commande: string, lines: array<int, array{product_id: string, quantity: string}>} $old
      */
-    private function renderForm(array $errors, array $customers, array $old, string $returnTo): void
+    private function renderForm(
+        array $errors,
+        array $customers,
+        array $old,
+        string $returnTo,
+        ?string $submissionKey = null
+    ): void
     {
         $token = $this->session->get('csrf_token');
         if (!is_string($token)) {
@@ -146,6 +158,7 @@ class OrderFormController
             'old' => $old,
             'csrf_token' => $token,
             'return_to' => $returnTo,
+            'submission_key' => $submissionKey ?? bin2hex(random_bytes(32)),
         ]);
     }
 

@@ -130,15 +130,37 @@ class Order extends ActiveRecord
      * @param array<int, array{product_id: int, quantity: int}> $lines
      * @return array{order_id?: int, errors?: array<string, string>}
      */
-    public function createOrder(int $customerId, int $userId, string $date, array $lines): array
+    public function createOrder(
+        int $customerId,
+        int $userId,
+        string $date,
+        array $lines,
+        ?string $submissionKey = null
+    ): array
     {
         $errors = [];
-        if ($customerId < 1 || $userId < 1 || $lines === []) {
+        if ($customerId < 1 || $userId < 1 || $lines === []
+            || ($submissionKey !== null && preg_match('/^[a-f0-9]{64}$/', $submissionKey) !== 1)) {
             return ['errors' => ['form' => 'Vérifiez le client et ajoutez au moins une ligne.']];
         }
 
         $this->db->beginTransaction();
         try {
+            if ($submissionKey !== null) {
+                $previous = $this->db->prepare(
+                    'SELECT id, user_id FROM orders WHERE submission_key = :submission_key'
+                );
+                $previous->execute([':submission_key' => $submissionKey]);
+                $existingOrder = $previous->fetch(PDO::FETCH_ASSOC);
+                if (is_array($existingOrder)) {
+                    $this->db->commit();
+                    if ((int) $existingOrder['user_id'] === $userId) {
+                        return ['order_id' => (int) $existingOrder['id']];
+                    }
+                    return ['errors' => ['form' => 'Cette demande a déjà été traitée.']];
+                }
+            }
+
             $customerStatement = $this->db->prepare(
                 'SELECT 1 FROM customers WHERE id = :id AND deleted_at IS NULL'
             );
@@ -196,8 +218,8 @@ class Order extends ActiveRecord
             $total = round($total, 2);
 
             $orderStatement = $this->db->prepare(
-                'INSERT INTO orders (customer_id, user_id, id_statut, date_commande, total)
-                 VALUES (:customer_id, :user_id, :status_id, :order_date, :total)'
+                'INSERT INTO orders (customer_id, user_id, id_statut, date_commande, total, submission_key)
+                 VALUES (:customer_id, :user_id, :status_id, :order_date, :total, :submission_key)'
             );
             $orderStatement->execute([
                 ':customer_id' => $customerId,
@@ -205,6 +227,7 @@ class Order extends ActiveRecord
                 ':status_id' => (int) $statusId,
                 ':order_date' => $date,
                 ':total' => $total,
+                ':submission_key' => $submissionKey,
             ]);
             $orderId = (int) $this->db->lastInsertId();
 

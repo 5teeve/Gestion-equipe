@@ -23,7 +23,7 @@ class OrderDetailDataTest extends TestCase
              CREATE TABLE users (id INTEGER PRIMARY KEY, nom TEXT);
              CREATE TABLE statut (id INTEGER PRIMARY KEY, val TEXT);
              CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, user_id INTEGER, id_statut INTEGER,
-                 date_commande TEXT, total NUMERIC, deleted_at TEXT);
+                 date_commande TEXT, total NUMERIC, deleted_at TEXT, submission_key TEXT UNIQUE);
              CREATE TABLE order_lines (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, quantite INTEGER, prix_unitaire NUMERIC);
              CREATE TABLE order_history (id INTEGER PRIMARY KEY, order_id INTEGER, user_id INTEGER,
                  ancien_statut_id INTEGER, nouveau_statut_id INTEGER, created_at TEXT);
@@ -37,7 +37,8 @@ class OrderDetailDataTest extends TestCase
                          INSERT INTO statut VALUES (1, 'en cours');
                          INSERT INTO statut VALUES (2, 'payée');
                          INSERT INTO statut VALUES (3, 'annulée');
-                         INSERT INTO orders VALUES (1, 1, 1, 1, '2026-12-01 10:00:00', 5000, NULL);
+                         INSERT INTO orders (id, customer_id, user_id, id_statut, date_commande, total, deleted_at)
+                         VALUES (1, 1, 1, 1, '2026-12-01 10:00:00', 5000, NULL);
                          INSERT INTO order_lines VALUES (1, 1, 1, 2, 2500);
                          INSERT INTO order_history VALUES (1, 1, 1, NULL, 1, CURRENT_TIMESTAMP);");
     }
@@ -63,7 +64,8 @@ class OrderDetailDataTest extends TestCase
 
     public function testCustomerOrderListCanBeScopedToTheSignedInEmployee(): void
     {
-        $this->db->exec("INSERT INTO orders VALUES (2, 1, 2, 1, '2026-12-02 10:00:00', 1000, NULL);");
+        $this->db->exec("INSERT INTO orders (id, customer_id, user_id, id_statut, date_commande, total, deleted_at)
+                         VALUES (2, 1, 2, 1, '2026-12-02 10:00:00', 1000, NULL);");
         $customerModel = new Customer($this->db);
 
         $orders = $customerModel->ordersForCustomer(1, 1);
@@ -115,6 +117,20 @@ class OrderDetailDataTest extends TestCase
         self::assertArrayHasKey('lines.1.quantity', $errors);
         self::assertSame(1, (int) $this->fetchColumn('SELECT COUNT(*) FROM orders'));
         self::assertSame(5, (int) $this->fetchColumn('SELECT stock FROM products WHERE id = 1'));
+    }
+
+    public function testRetryingOrderCreationWithSameKeyDoesNotCreateDuplicate(): void
+    {
+        $orderModel = new Order($this->db);
+        $key = str_repeat('a', 64);
+        $payload = [['product_id' => 1, 'quantity' => 2]];
+
+        $first = $orderModel->createOrder(1, 1, '2026-12-08 00:00:00', $payload, $key);
+        $retry = $orderModel->createOrder(1, 1, '2026-12-08 00:00:00', $payload, $key);
+
+        self::assertSame($first['order_id'] ?? null, $retry['order_id'] ?? null);
+        self::assertSame(1, (int) $this->fetchColumn("SELECT COUNT(*) FROM orders WHERE submission_key = '$key'"));
+        self::assertSame(2, (int) $this->fetchColumn('SELECT COUNT(*) FROM order_lines'));
     }
 
     public function testChangingStatusAddsAnAuditEntryToTheHistory(): void

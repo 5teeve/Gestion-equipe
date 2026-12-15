@@ -75,6 +75,7 @@ CREATE TABLE orders (
     date_commande DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     total NUMERIC NOT NULL DEFAULT 0 CHECK (total >= 0),
     deleted_at DATETIME,
+    submission_key CHAR(64) UNIQUE,
     FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
     FOREIGN KEY (id_statut) REFERENCES statut(id) ON DELETE RESTRICT

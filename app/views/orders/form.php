@@ -7,6 +7,7 @@
 /** @var array{customer_id: string, date_commande: string, lines: array<int, array{product_id: string, quantity: string}>} $old */
 /** @var string $csrf_token */
 /** @var string $return_to */
+/** @var string $submission_key */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -42,9 +43,10 @@ require __DIR__ . '/../partials/sidebar.php';
         <?php if (!$customers): ?><p class="form-alert" role="alert">Aucun client actif n’est disponible.</p><?php endif; ?>
         <?php if (!$products): ?><p class="form-alert" role="alert">Aucun produit actif n’est disponible.</p><?php endif; ?>
 
-        <form class="customer-form order-form" method="post" action="<?= $escape($base_url) ?>orders" data-loading-form>
+        <form class="customer-form order-form" method="post" action="<?= $escape($base_url) ?>orders" data-loading-form data-network-safe>
             <input type="hidden" name="csrf_token" value="<?= $escape($csrf_token) ?>">
             <input type="hidden" name="return_to" value="<?= $escape($return_to) ?>">
+            <input type="hidden" name="submission_key" value="<?= $escape($submission_key) ?>">
 
             <div class="customer-field">
                 <label for="order-customer">Client <span aria-hidden="true">*</span></label>
