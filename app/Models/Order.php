@@ -25,6 +25,43 @@ class Order extends ActiveRecord
         parent::__construct($databaseConnection, 'orders');
     }
 
+    /** @param array<string, mixed> $data
+     *  @return array<string, string>
+     */
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        $customerId = filter_var($data['customer_id'] ?? null, FILTER_VALIDATE_INT);
+        if (!is_int($customerId) || $customerId < 1) {
+            $erreurs['customer_id'] = 'obligatoire';
+        }
+
+        $lines = $data['lines'] ?? null;
+        if (!is_array($lines) || $lines === []) {
+            $erreurs['lines'] = 'ajoutez au moins une ligne';
+        }
+
+        $status = $data['statut'] ?? 'en cours';
+        if (!is_string($status) || !in_array($status, ['en cours', 'payée', 'annulée'], true)) {
+            $erreurs['statut'] = 'valeur non autorisée';
+        }
+
+        $date = $data['date_commande'] ?? null;
+        if (!is_string($date)) {
+            $erreurs['date_commande'] = 'format AAAA-MM-JJ attendu';
+        } else {
+            $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+            $dateErrors = DateTimeImmutable::getLastErrors();
+            if ($parsedDate === false
+                || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
+                || $parsedDate->format('Y-m-d') !== $date) {
+                $erreurs['date_commande'] = 'format AAAA-MM-JJ attendu';
+            }
+        }
+
+        return $erreurs;
+    }
+
     /** @return array{items: array<int, array<string, mixed>>, total: int} */
     public function paginate(int $page, int $perPage, string $search, int $statusId, int $customerId, string $from, string $to, string $sort, string $direction, string $deleted, ?string $overdueCutoff = null): array
     {
