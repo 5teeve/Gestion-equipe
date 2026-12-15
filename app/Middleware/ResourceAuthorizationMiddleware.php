@@ -35,6 +35,9 @@ class ResourceAuthorizationMiddleware
         $isApi = strpos($path, '/api/') === 0 || $path === '/api';
         // /api/v1/orders/5 -> /orders/5 : mêmes règles de droits que les pages web.
         $resourcePath = $isApi ? (preg_replace('#^/api(?:/v\d+)?#', '', $path) ?: '/') : $path;
+        if ($isApi) {
+            $resourcePath = preg_replace('#^/commandes(?=/|$)#', '/orders', $resourcePath) ?: '/';
+        }
         $method = strtoupper((string) $request->method);
         $role = (string) $this->session->get('role');
         $userId = (int) $this->session->get('user_id');
@@ -49,6 +52,12 @@ class ResourceAuthorizationMiddleware
         if ($method === 'GET' && preg_match('#^/orders/(\d+)$#', $resourcePath, $orderMatch) === 1
             && !$this->orderExists((int) $orderMatch[1])) {
             return $this->deny(404, 'Commande introuvable.', $isApi);
+        }
+
+        if ($isApi && in_array($method, ['PUT', 'DELETE'], true)
+            && preg_match('#^/orders/(\d+)$#', $resourcePath, $orderMatch) === 1
+            && !$this->activeOrderExists((int) $orderMatch[1])) {
+            return $this->deny(404, 'Commande introuvable.', true);
         }
 
         if ($method === 'GET' && preg_match('#^/products/(\d+)$#', $resourcePath, $productMatch) === 1
@@ -88,6 +97,13 @@ class ResourceAuthorizationMiddleware
     private function orderExists(int $orderId): bool
     {
         $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id');
+        $statement->execute([':id' => $orderId]);
+        return $statement->fetchColumn() !== false;
+    }
+
+    private function activeOrderExists(int $orderId): bool
+    {
+        $statement = $this->db->prepare('SELECT 1 FROM orders WHERE id = :id AND deleted_at IS NULL');
         $statement->execute([':id' => $orderId]);
         return $statement->fetchColumn() !== false;
     }
@@ -166,7 +182,9 @@ class ResourceAuthorizationMiddleware
         if (preg_match('#^/orders/(\d+)(?:/(update|delete|restore|force-delete))?$#', $path, $matches) === 1) {
             $orderId = (int) $matches[1];
             $routeAction = $matches[2] ?? '';
-            if (($method === 'GET' && $routeAction === '') || ($method === 'POST' && $routeAction === 'update')) {
+            if (($method === 'GET' && $routeAction === '')
+                || ($method === 'POST' && $routeAction === 'update')
+                || ($method === 'PUT' && $routeAction === '')) {
                 return $this->authorization->canAccessOrder(
                     $this->db,
                     $orderId,
@@ -180,6 +198,9 @@ class ResourceAuthorizationMiddleware
                 'restore' => 'order.restore',
                 'force-delete' => 'order.force_delete',
             ][$routeAction] ?? null;
+            if ($method === 'DELETE' && $routeAction === '') {
+                return $this->authorization->allows('order.delete', $role);
+            }
             return $method === 'POST' && $permission !== null
                 && $this->authorization->allows($permission, $role);
         }
