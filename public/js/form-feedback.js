@@ -17,7 +17,61 @@ window.addEventListener('online', updateConnectionNotice);
 window.addEventListener('offline', updateConnectionNotice);
 updateConnectionNotice();
 
-document.querySelectorAll('form[data-loading-form]').forEach((form) => {
+const showNetworkError = (form, message) => {
+    let notice = form.querySelector('[data-network-error]');
+    if (!notice) {
+        notice = document.createElement('p');
+        notice.className = 'form-alert';
+        notice.setAttribute('role', 'alert');
+        notice.dataset.networkError = 'true';
+        form.prepend(notice);
+    }
+    notice.textContent = message;
+};
+
+document.querySelectorAll('form.order-form[data-network-safe]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = event.submitter instanceof HTMLButtonElement
+            ? event.submitter
+            : form.querySelector('button[type="submit"]');
+        const originalLabel = button instanceof HTMLButtonElement ? button.textContent || '' : '';
+        if (button instanceof HTMLButtonElement) {
+            button.disabled = true;
+            button.textContent = button.dataset.loadingLabel || 'Enregistrement…';
+        }
+        form.setAttribute('aria-busy', 'true');
+        try {
+            const body = new FormData(form);
+            if (event.submitter instanceof HTMLButtonElement && event.submitter.name) {
+                body.append(event.submitter.name, event.submitter.value);
+            }
+            const response = await fetch(form.action, {
+                method: form.method || 'POST',
+                body,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'fetch' },
+            });
+            const html = await response.text();
+            if (!response.ok || !response.redirected) {
+                document.open();
+                document.write(html);
+                document.close();
+                return;
+            }
+            window.location.assign(response.url);
+        } catch (error) {
+            showNetworkError(form, 'Envoi impossible : la connexion a échoué. Vos saisies sont conservées. Vérifiez le réseau puis réessayez.');
+            form.removeAttribute('aria-busy');
+            if (button instanceof HTMLButtonElement) {
+                button.disabled = false;
+                button.textContent = originalLabel;
+            }
+        }
+    });
+});
+
+document.querySelectorAll('form[data-loading-form]:not(.order-form[data-network-safe])').forEach((form) => {
     let submitting = false;
     form.addEventListener('submit', (event) => {
         if (submitting) {
